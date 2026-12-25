@@ -4,7 +4,7 @@
 
 Cyber-Analyst is a local investigation lab for testing what evidence supports that link. Start with two nearly identical cases. Review the firewall and cloud records, make a decision, then reveal the application trace. Compare what changed and what remains unknown.
 
-**Status · Week 9.** The authenticated browser now shows the investigation queue, source health and saved decisions. Select a web request or an independent alert to inspect the evidence known at that cutoff. The CLI records material changes. All exercises use synthetic data.
+**Status · Week 10.** The analyst case view shows why a decision changed. Compare event and receipt times, open a redacted record, then replay the moment a second gateway mapping breaks the link between a web request and a cloud read. All investigations use synthetic data.
 
 ## Replay all ten investigations
 
@@ -35,14 +35,14 @@ docker compose up --build -d web
 python scripts/check_stack.py
 ~~~
 
-To populate the queue with four synthetic investigations, run these commands and enter the generated `NORTH_PASSWORD` from your local `.env` at the prompt.
+To populate the queue with six synthetic investigations, run these commands and enter the generated `NORTH_PASSWORD` from your local `.env` at the prompt.
 
 ~~~sh
 docker compose --profile tools build importer
 python scripts/demo_reviews.py
 ~~~
 
-Open [the lab](http://127.0.0.1:8080/) as `north`. Select **Web request** and **Cloud alert**, then inspect **Sources**. Sign out and try `south` with `SOUTH_PASSWORD` for the catalog-only reader view. Both users see Case 014 under Datasets with different summaries. Keep credentials private and leave HTTP bound to loopback. See the [review walkthrough and API](docs/runbooks/review-api.md) and [Windows and Ubuntu runbook](docs/runbooks/local-lab.md).
+Open [the lab](http://127.0.0.1:8080/) as `north`. Search for `b5e1304f` and select **Web request**. Follow **Compare claim revisions** to see the conflicting gateway records. Switch the cutoff to 10:08 UTC, then **Reset to latest** to see why the 10:09 decision changed. Sign out and try `south` with `SOUTH_PASSWORD` for the catalog-only reader view. Both users see Case 014 under Datasets with different summaries. Keep credentials private and leave HTTP bound to loopback. See the [review walkthrough and API](docs/runbooks/review-api.md) and [Windows and Ubuntu runbook](docs/runbooks/local-lab.md).
 
 ## Import and replay six records
 

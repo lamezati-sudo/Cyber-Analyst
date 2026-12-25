@@ -34,7 +34,7 @@ The first release succeeds when an independent reviewer can import the records, 
 
 **Decision on scope.** The more recent web-to-cloud preview supersedes the earlier recommendation to build full Entra federation first. Both investigations belong in the project. Build them in sequence. The full lab must still meet all 32 checks in section 8. No genuine customer data, public deployment, live cloud subscription or operational response permission is needed to start.
 
-**Current state.** The [local lab](docs/runbooks/local-lab.md) includes authenticated workspaces, PostgreSQL and a [browser queue](docs/runbooks/review-api.md). The [import CLI](docs/runbooks/evidence-import.md) stores versioned observations and reports source health. The [queue and scorer](docs/runbooks/queue.md) support all ten synthetic investigations, scoped evidence and repeat delivery checks. Live collection and external alert delivery remain planned work.
+**Current state.** The [local lab](docs/runbooks/local-lab.md) includes authenticated workspaces, PostgreSQL and a [browser queue and case view](docs/runbooks/review-api.md). Reviewers can change cutoffs, inspect redacted records and compare claim revisions. The [import CLI](docs/runbooks/evidence-import.md) stores versioned observations and reports source health. The [queue and scorer](docs/runbooks/queue.md) support all ten synthetic investigations, scoped evidence and repeat delivery checks. Live collection and external alert delivery remain planned work.
 
 ### Start here — first 90 minutes of week 1
 
@@ -218,6 +218,7 @@ Create migrations in dependency order. Add `organization_id` to every tenant-own
 | 005 | Claims, claim revisions, findings, evidence links | Stable logical claim and finding IDs, versioned decisions, unique revision sequences and source references. |
 | 006 | Cases, case items, notes, audit log, export metadata | Distinguish analyst records from computed conclusions. Record who changed what and when. |
 | 007 | Published decisions and reviewer views | Pin queue entries to saved decisions. Exclude private notes, original bytes and unpublished experiments. |
+| 008 | Evidence inspection, claim states and note metadata | Read only published observations and states. Limit source fields and scope every lookup to a workspace and saved decision. |
 
 **Evidence integrity and repeats**
 
@@ -257,8 +258,9 @@ Use a versioned API and documented request and response schemas. The following p
 | `GET /api/v1/cases` | Authorized queue with pagination, priority, reason and update time. |
 | `GET /api/v1/cases/{id}?as_of=...` | One consistent snapshot of claims, unresolved links, source coverage, evidence references and recommended checks. |
 | `GET /api/v1/cases/{id}/timeline` | Stable cursor, time range, source filters, event or arrival order and same cutoff as the case. |
-| `GET /api/v1/evidence/{id}` | Normalized view and permitted redacted source fields. Restrict original evidence access separately. |
-| `GET /api/v1/claims/{id}/revisions` | Show exactly which evidence changed the conclusion and what remained stable. |
+| `GET /api/v1/cases/{id}/history` | List eligible cutoff metadata and the selected analysis’s claims and own note count. Require `analysis_id`. |
+| `GET /api/v1/evidence/{id}` | Require `case_id` and `analysis_id`. Normalized view and permitted redacted source fields. Restrict original evidence access separately. |
+| `GET /api/v1/claims/{id}/revisions` | Require `case_id` and `analysis_id`. Show exactly which evidence changed the conclusion and what remained stable. |
 | `POST /api/v1/cases/{id}/notes` | Authenticated, validated plain-text note with actor and timestamp. |
 | `POST /api/v1/cases/{id}/exports` | Authorized, audited Markdown or JSON snapshot tied to a cutoff and rule versions. |
 
@@ -403,12 +405,18 @@ Local checks passed 133 backend tests, 23 root Python tests, 23 public Node chec
 
 ### Week 10 · Mar 8–14 · Analyst case view · 11 h
 
-- [ ] Put the decision, supporting reason, unresolved impact and next evidence above the timeline. Show priority separately from confidence. Distinguish reported events, derived links and analyst notes with text labels.
-- [ ] Implement a timeline with event versus receipt order, source filters, visible timezone, cutoff selector and a reset to the latest snapshot. Show missing data without hiding observed events.
-- [ ] Add an evidence drawer with normalized fields, authorized redacted source fields, provenance and exact matching attributes. Add a revision comparison for W6.
-- [ ] Test the narrowest supported layout, keyboard navigation, loading and error states, long resource names and malicious-looking log text rendered inertly.
+- [x] Put the decision, supporting reason, unresolved impact and next evidence above the timeline. Show priority separately from confidence. Distinguish reported events, derived links and analyst notes with text labels.
+- [x] Implement a timeline with event versus receipt order, source filters, visible timezone, cutoff selector and a reset to the latest snapshot. Show missing data without hiding observed events.
+- [x] Add an evidence drawer with normalized fields, authorized redacted source fields, provenance and exact matching attributes. Add a revision comparison for W6.
+- [x] Test the narrowest supported layout, keyboard navigation, loading and error states, long resource names and malicious-looking log text rendered inertly.
 
 **Pass when** a reviewer can explain W1 versus W2 using only visible evidence, then show which claim W6 withdrew and why. Every evidence reference must resolve within its authorized scope.
+
+**Verification record.** [Case walkthrough](docs/runbooks/review-api.md#reproduce-a-decision-in-the-browser) · [Migration 008](backend/migrations/versions/008_inspection.py) · [Inspection tests](backend/tests/test_inspection.py) · [Chrome checks](frontend/smoke.mjs). The displayed SDK and S3 request IDs matched in W1 and differed in W2. In W6 two gateway records assigned different interaction IDs to one edge request. At 10:09 UTC the web attribution was withdrawn while the cloud read remained supported. Returning to 10:08 hid the later record. All ten exercises resolved their evidence references and produced zero additional queue updates on replay.
+
+Local checks passed 144 backend tests, 23 root Python tests, 23 public Node checks, nine private regressions and ten frontend tests. Chrome verified desktop and mobile navigation, session isolation, keyboard focus, a delayed response, error recovery and long markup-like text at 320 pixels. The existing lab upgraded from 007 to 008. CLI replay and the review API agreed. A disposable deployment recovered after database interruption.
+
+**Schedule review.** Week 10 was allocated 11 hours. Approximately 12 minutes elapsed from creating the migration through the final disposable browser checks in this assisted session. Keep 58 hours planned for weeks 11–16. The browser shows only the current user’s note count. Note text and handoffs remain in the CLI.
 
 ### Week 11 · Mar 15–21 · Notes, exports and handoff · 10 h
 
@@ -511,7 +519,7 @@ Compare the proposed engine against a conservative exact-identifier baseline and
 
 ### Local operator commands
 
-Run from the repository root. Compose waits for PostgreSQL and runs migrations 001–007 and the synthetic workspace seed before starting the API. The second bootstrap checks that existing demo workspaces can be reused safely. See the [import guide](docs/runbooks/evidence-import.md), [investigation guide](docs/runbooks/investigation.md), [replay guide](docs/runbooks/revisions.md) and [queue guide](docs/runbooks/queue.md) for the interactive CLI.
+Run from the repository root. Compose waits for PostgreSQL and runs migrations 001–008 and the synthetic workspace seed before starting the API. The second bootstrap checks that existing demo workspaces can be reused safely. See the [import guide](docs/runbooks/evidence-import.md), [investigation guide](docs/runbooks/investigation.md), [replay guide](docs/runbooks/revisions.md) and [queue guide](docs/runbooks/queue.md) for the interactive CLI.
 
 ```powershell
 python scripts/setup_lab.py
@@ -650,4 +658,4 @@ Time spent and revised estimate
 Next smallest task
 ```
 
-**Next implementation assignment.** Start week 10 with the analyst case view. Build on the pinned queue decision to add timeline controls, evidence inspection and revision comparison.
+**Next implementation assignment.** Start week 11 with authenticated notes tied to a saved decision and its authorized evidence references. Record authorship and audit events before building exports.

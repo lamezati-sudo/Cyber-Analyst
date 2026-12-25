@@ -18,6 +18,16 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from app.bundle import Problem, instant
 from app.database import memberships, users
+from app.inspection import (
+    Bound,
+    Context,
+    ContextQuery,
+    Evidence,
+    Revisions,
+    context,
+    evidence,
+    revisions,
+)
 from app.links import shift
 from app.review_models import (
     Decision,
@@ -368,3 +378,23 @@ def register(router: APIRouter, account: Callable[[Request], UUID]) -> None:
         case_id: UUID, review: Access, query: Annotated[TimelineQuery, Query()]
     ) -> TimelinePage:
         return timeline_page(review, case_id, query)
+
+    @router.get("/cases/{case_id}/history")
+    def history(case_id: UUID, review: Access, query: Annotated[ContextQuery, Query()]) -> Context:
+        return context(
+            review, snapshot(review, case_id, SnapshotQuery(analysis_id=query.analysis_id)), query
+        )
+
+    @router.get("/evidence/{evidence_id}")
+    def inspect_record(
+        evidence_id: UUID, review: Access, query: Annotated[Bound, Query()]
+    ) -> Evidence:
+        saved = snapshot(review, query.case_id, SnapshotQuery(analysis_id=query.analysis_id))
+        return evidence(review, saved, evidence_id)
+
+    @router.get("/claims/{claim_id}/revisions")
+    def compare_claim(
+        claim_id: UUID, review: Access, query: Annotated[Bound, Query()]
+    ) -> Revisions:
+        saved = snapshot(review, query.case_id, SnapshotQuery(analysis_id=query.analysis_id))
+        return revisions(review, saved, claim_id)

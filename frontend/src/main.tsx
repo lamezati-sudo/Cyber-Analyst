@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AccessError, loadWorkspace } from './api';
-import { Icon, Investigations } from './workspace';
+import { Investigations } from './workspace';
+import { Icon } from './display';
 import './style.css';
 
 type Lab = Awaited<ReturnType<typeof loadWorkspace>>;

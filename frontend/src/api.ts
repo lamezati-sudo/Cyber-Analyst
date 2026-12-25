@@ -44,6 +44,10 @@ export type Review = {
 };
 export type Observation = {
   ref: string;
+  raw_reference: string;
+  source_id: string;
+  warnings: string[];
+  rule_actions: string[];
   time: string;
   available_at: string;
   outcome: string | null;
@@ -64,7 +68,50 @@ export type Snapshot = {
   catalog_version: string;
   coverage: { resource: string; action: string; status: string }[];
   limits: string[];
-  links: { status: string; kind: string; reasons: string[] }[];
+  links: Link[];
+};
+export type Link = {
+  kind: string;
+  status: string;
+  confidence: string;
+  matched: string[];
+  reasons: string[];
+  evidence: string[];
+  valid_from: string;
+  valid_to: string;
+  rule_version: string;
+};
+type Cutoff = { analysis_id: string; as_of: string; rule_version: string };
+type Claim = {
+  sequence: number;
+  state: { kind: string; status: string; reason: string; evidence: string[]; conflicts: string[] };
+};
+type History = Page<Cutoff> & { claims: Record<string, Claim>; own_notes: number };
+export type Revisions = Envelope & {
+  claim_id: string;
+  changes: (Claim & Cutoff & { added: string[]; removed: string[]; unchanged: string[] })[];
+};
+export type Evidence = Envelope & {
+  raw_id: string;
+  source: string;
+  source_event_id: string;
+  producer: string;
+  run_id: string;
+  line: number;
+  ingested_at: string;
+  digest: string;
+  manifest_digest: string;
+  parser_version: string;
+  normalization_version: string;
+  original_time: string;
+  original_availability: string;
+  event_time: string;
+  available_at: string;
+  category: string;
+  action: string;
+  outcome: string | null;
+  fields: Record<string, string | string[] | number | null>;
+  matches: Link[];
 };
 export type Delivery = {
   dataset_id: string;
@@ -99,17 +146,48 @@ export async function review<T>(path: string, signal: AbortSignal, workspace: st
   return data;
 }
 
+export async function detailRecord<T extends Evidence | Revisions>(
+  item: Review,
+  kind: 'evidence' | 'claims',
+  id: string,
+  signal: AbortSignal,
+  workspace: string,
+) {
+  const path = kind + '/' + encodeURIComponent(id) + (kind === 'claims' ? '/revisions' : '');
+  const query = new URLSearchParams({ case_id: item.case_id, analysis_id: item.analysis_id });
+  const record = await review<T>(path + '?' + query, signal, workspace);
+  if (
+    record.case_id !== item.case_id ||
+    record.analysis_id !== item.analysis_id ||
+    (kind === 'claims' ? (record as Revisions).claim_id : (record as Evidence).raw_id) !== id
+  )
+    throw new AccessError();
+  return record;
+}
+
 export async function decision(item: Review, signal: AbortSignal, workspace: string) {
   const path = 'cases/' + encodeURIComponent(item.case_id);
   const pin = 'analysis_id=' + encodeURIComponent(item.analysis_id);
-  const [snapshot, timeline] = await Promise.all([
+  const historyPath = path + '/history?' + pin + '&limit=100';
+  const [snapshot, history] = await Promise.all([
     review<Snapshot>(path + '?' + pin, signal, workspace),
-    review<Page<Observation>>(path + '/timeline?' + pin + '&limit=10', signal, workspace),
+    review<History>(historyPath, signal, workspace),
   ]);
-  for (const data of [snapshot, timeline]) {
+  for (const data of [snapshot, history]) {
     if (data.case_id !== item.case_id || data.analysis_id !== item.analysis_id)
       throw new AccessError('Workspace unavailable');
   }
   if (snapshot.dataset_id !== item.dataset_id) throw new AccessError('Workspace unavailable');
-  return { snapshot, timeline };
+  while (history.next_cursor) {
+    const page = await review<History>(
+      historyPath + '&cursor=' + encodeURIComponent(history.next_cursor),
+      signal,
+      workspace,
+    );
+    if (page.case_id !== item.case_id || page.analysis_id !== item.analysis_id)
+      throw new AccessError();
+    history.items.push(...page.items);
+    history.next_cursor = page.next_cursor;
+  }
+  return { snapshot, history };
 }

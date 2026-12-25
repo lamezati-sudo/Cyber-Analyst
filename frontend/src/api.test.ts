@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { AccessError, decision, loadWorkspace, review, type Review } from './api';
+import { AccessError, decision, detailRecord, loadWorkspace, review, type Review } from './api';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -59,4 +59,39 @@ it('pins both requests to one decision and rejects a response from a different c
 it('distinguishes a request budget from an invalid login', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 429 })));
   await expect(review('cases', new AbortController().signal, 'lab')).rejects.toThrow(/limit/);
+});
+
+it.each(['evidence', 'claims'] as const)(
+  'rejects a different %s record even within the same decision',
+  async (kind) => {
+    const item = { case_id: 'case', analysis_id: 'pin' } as Review;
+    const fetch = vi
+      .fn()
+      .mockResolvedValue(
+        Response.json({ ...item, schema_version: 'review-v1', raw_id: 'wrong', claim_id: 'wrong' }),
+      );
+    vi.stubGlobal('fetch', fetch);
+    await expect(
+      detailRecord(item, kind, 'expected', new AbortController().signal, 'north'),
+    ).rejects.toBeInstanceOf(AccessError);
+    expect(fetch.mock.calls[0][0]).toContain('case_id=case&analysis_id=pin');
+  },
+);
+
+it('keeps the same saved case while browsing older cutoff pages', async () => {
+  const item = { case_id: 'case', analysis_id: 'pin', dataset_id: 'bundle' } as Review;
+  const head = { ...item, schema_version: 'review-v1' };
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json(head))
+    .mockResolvedValueOnce(
+      Response.json({ ...head, items: [{ analysis_id: 'pin' }], next_cursor: 'a+b' }),
+    )
+    .mockResolvedValueOnce(
+      Response.json({ ...head, items: [{ analysis_id: 'older' }], next_cursor: null }),
+    );
+  vi.stubGlobal('fetch', fetch);
+  const data = await decision(item, new AbortController().signal, 'north');
+  expect(data.history.items.map((c) => c.analysis_id)).toEqual(['pin', 'older']);
+  expect(fetch.mock.calls[2][0]).toContain('history?analysis_id=pin&limit=100&cursor=a%2Bb');
 });
