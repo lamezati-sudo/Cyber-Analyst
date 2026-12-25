@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased · Separate request follow-ups
+
+- Added evidence links and temporary review marks for unresolved SDK outcomes and attribution of successful reads. The primary recommendation, queue rules and saved export formats are unchanged.
+- Added a [fictional exercise](docs/evaluation/w2-review.md) with a delayed service result and checks for cutoff changes, duplicate updates and byte-stable handoffs.
+
 ## Unreleased · Full MVP acceptance
 
 - Published a [32-check acceptance matrix](docs/acceptance/full-mvp.md) for one pinned synthetic candidate, including per-check limits, evidence and a reproducible NovaBank handoff.

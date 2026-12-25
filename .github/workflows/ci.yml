@@ -128,6 +128,7 @@ jobs:
         run: sleep 61
       - run: python3 scripts/check_investigations.py
       - run: python3 scripts/check_mvp_lab.py
+      - run: python3 scripts/check_followup.py
       - run: python3 scripts/check_restore.py
       - if: always()
         run: docker compose --profile test --profile tools down --volumes

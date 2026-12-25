@@ -71,6 +71,8 @@ export type Snapshot = {
   links: Link[];
 };
 export type Link = {
+  origin: string;
+  candidate: string | null;
   kind: string;
   status: string;
   confidence: string;

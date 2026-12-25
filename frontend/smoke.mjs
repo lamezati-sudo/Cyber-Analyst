@@ -125,6 +125,12 @@ async function investigate(page) {
     const sdk = await field('Application', 'sdk request id');
     const cloud = await field('CloudTrail', 'request id');
     assert.equal(sdk === cloud, match);
+    const questions = detail.getByRole('region', { name: 'Open questions' });
+    assert.equal(await questions.getByRole('checkbox').count(), match ? 0 : 2);
+    if (!match) {
+      await questions.getByLabel(/Which SDK attempt/).waitFor();
+      await questions.getByLabel(/What happened/).waitFor();
+    }
   }
   console.log('W1 and W2 explained by the displayed SDK and S3 request IDs.');
   await choose('b5e1304f0d93c671', 'web');

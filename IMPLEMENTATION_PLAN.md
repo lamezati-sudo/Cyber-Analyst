@@ -686,6 +686,22 @@ Do not describe fixture support as live collection. If a connector is limited to
 
 **Schedule review.** About seven minutes of assisted local checks and evidence preparation preceded final packaging and remote verification. No M5 implementation hours remain. Human evaluation, the W2 usability follow-up and license selection remain separate. No live connector, real-data pilot or release is authorized by this milestone.
 
+### W2 follow-up · Separate the two open questions
+
+**Scope.** The [release review](docs/releases/0.1.0.md#feedback-and-next-milestone) identified a workflow gap. An analyst could investigate a successful read and forget to request the original SDK attempt’s outcome. A later denial must leave any unrelated success open for attribution. This iteration changes the saved decision view only. No migration, rule, policy or report format changes.
+
+- [x] Add a regression before implementing the checklist. Cover missing evidence, mismatched identifiers, duplicate candidates and supported results in [frontend tests](frontend/src/follow-up.test.ts).
+- [x] Add a [separate public control](fixtures/followup/098ca9453c28edab/) with distinct fictional identifiers and a denial available at 10:09 UTC. Keep the W1–W10 inputs frozen.
+- [x] Show both evidence requests at 10:08. Link each question to its own record. Reset temporary marks on cutoff changes. Verify that only the read remains open at 10:09.
+- [x] Verify both saved handoff formats byte for byte and rule out extra escalations and duplicate queue updates on review and replay.
+- [x] Repeat the W1–W10 queue checks and the release benchmark. The saved results matched across 33 synthetic cases and 70 checkpoints. The new control is scored separately.
+- [x] Run the deployed browser regression and repeat acceptance checks. Document the outcome and include a request for independent feedback in the README.
+- [ ] Observe an independent reviewer explaining the identifiers and next records without coaching. Record consented, non-identifying findings before expanding scope.
+
+**Verification.** Chrome at 375 pixels opened each cited record by keyboard and restored focus. W2 retained its two queue entries. The control’s single case moved from coverage review to an observed operation once. Replaying both cutoffs left the queue unchanged, preserved both earlier JSON and Markdown downloads byte for byte and produced zero escalations. [Checklist and answer guide](docs/runbooks/handoffs.md#verify-the-w2-checklist) · [Browser exercise](docs/evaluation/w2-review.md) · [Integration check](scripts/check_followup.py) · [Input manifest](docs/evaluation/w2-inputs.json).
+
+**Schedule and limits.** About ten minutes of assisted implementation and local checks preceded packaging and remote verification. No further coding is scheduled for this iteration. Allow ten minutes per independent walkthrough plus setup and debrief. The 14 frontend tests, 164 backend tests, browser regression and 32-check acceptance matrix passed locally. These checks establish behavior on fictional data. They do not measure analyst accuracy or speed.
+
 ## 9. Pilot and longer-term development
 
 After the full lab, choose work based on measured analyst needs. Keep production safeguards in every stage. A pilot using real data requires prior authorization, a documented purpose, privacy and retention review, access controls, protected transport and storage, tested recovery and a named operator. Use dedicated approved accounts. No pilot is authorized by this plan.
@@ -721,4 +737,4 @@ Time spent and revised estimate
 Next smallest task
 ```
 
-**Next implementation assignment.** The synthetic M1–M5 acceptance work is complete. The next small follow-up is to test the W2 identifier explanation with an independent reviewer when one is available. Keep the [W2 follow-up checklist](docs/releases/0.1.0.md#feedback-and-next-milestone) open as a separate usability task. Volunteer evaluation and licensing remain open. Do not tag a release without the owner's decision.
+**Next implementation assignment.** Use the [short W2 exercise](docs/evaluation/w2-review.md) with an independent reviewer when one is available. Check whether they distinguish the two identifiers, request each missing record and keep the separate success open after the denial. Keep this informal feedback separate from the timed volunteer evaluation. Licensing remains open. Do not tag a release without the owner's decision.

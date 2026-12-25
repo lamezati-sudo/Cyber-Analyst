@@ -19,6 +19,7 @@ import {
 } from './api';
 import { Icon, Priority, clock, date, short, failure, label, type Context } from './display';
 import { Handoff } from './handoff';
+import { followUps } from './follow-up';
 
 type Props = Context & { item: Review; bundle: string };
 type Data = Awaited<ReturnType<typeof decision>>;
@@ -108,6 +109,36 @@ function References({ refs }: { refs: string[] }) {
         );
       })}
     </div>
+  );
+}
+
+function FollowUpChecklist({ snapshot }: { snapshot: Data['snapshot'] }) {
+  const { reads, attempts } = followUps(snapshot);
+  if (!reads.length && !attempts.length) return null;
+  return (
+    <section className="followUp" aria-label="Open questions">
+      <h4>Open questions</h4>
+      <p>Check each question as you review it. Marks reset when you leave this view.</p>
+      {reads.map((ref) => (
+        <div key={ref}>
+          <label>
+            <input type="checkbox" /> Which SDK attempt explains this successful read?
+          </label>
+          <p>Find the application record with the same request ID as this CloudTrail event.</p>
+          <References refs={[ref]} />
+        </div>
+      ))}
+      {attempts.map((ref) => (
+        <div key={ref}>
+          <label>
+            <input type="checkbox" /> What happened to this SDK attempt?
+          </label>
+          <p>Request the service audit event matching the application’s SDK request ID.</p>
+          <References refs={[ref]} />
+        </div>
+      ))}
+      <p>Save a separate cited note for each open question. Review marks stay out of exports.</p>
+    </section>
   );
 }
 
@@ -398,6 +429,7 @@ function Saved({ data, choose, ...props }: Props & { data: Data; choose: (id: st
           <p>{s.limits[1]}</p>
           <strong>Next evidence</strong>
           <p>{s.next_record}</p>
+          <FollowUpChecklist snapshot={s} />
           <a className="jump" href="#case-handoff">
             Notes and exports ↓
           </a>

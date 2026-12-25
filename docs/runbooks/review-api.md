@@ -24,7 +24,7 @@ Search using the bundle prefix in each row. Open the indicated signal. Each queu
 | Case | Search | Signal | What to verify |
 | --- | --- | --- | --- |
 | W1 | `afa2e416` | Web request | Open the **Application** and **CloudTrail** references. Compare the SDK request ID to the S3 request ID. The identifiers and required context match. The read succeeded on a route that should never read that bucket. Escalation is justified. Delivery to a client remains unproven. |
-| W2 | `569fc6a8` | SDK attempt | Compare the same two fields. The IDs differ despite similar times and a successful read. Inspect **SDK to S3** under **Derived links** for the rejected match. Investigate the cloud read separately. |
+| W2 | `569fc6a8` | SDK attempt | Compare the same two fields. The IDs differ despite similar times and a successful read. Inspect **SDK to S3** under **Derived links** for the rejected match. Use [Open questions](handoffs.md#verify-the-w2-checklist) to investigate the read and the original attempt separately. |
 | W6 | `b5e1304f` | Web request | Choose 10:08 UTC and inspect the single gateway event. Choose **Reset to latest** and **Compare claim revisions**. Open both conflicting references. The same edge ID maps to different interaction IDs. At 10:09, **Web read linked** was withdrawn. **Cloud read** stayed supported. |
 
 Under **Reported events**, change event time to receipt time, then select **Gateway** to see the late arrival. Receipt means simulated availability. The drawer lists actual ingestion separately. A zero count describes the selected evidence only. Clear the filter to restore all observed events. The browser sorts the full saved decision locally, breaking ties by reference. The standalone timeline API below limits the requested time window.

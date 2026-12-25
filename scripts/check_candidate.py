@@ -75,6 +75,12 @@ def verify() -> None:
     ):
         raise SystemExit("M4 does not extend the recorded detection candidate")
     paths = {**paths, **investigation["objects"]}
+    followup = json.loads((ROOT / "docs/evaluation/w2-inputs.json").read_bytes())
+    if followup["previous"] != {"frontend/src": paths["frontend/src"]} or set(
+        followup["objects"]
+    ) != {"frontend/src", "fixtures/followup"}:
+        raise SystemExit("W2 does not extend the recorded investigation candidate")
+    paths = {**paths, **followup["objects"]}
     actual = {}
     for line in git("ls-tree", "HEAD", "--", *paths).splitlines():
         meta, path = line.split("\t", 1)
@@ -83,7 +89,7 @@ def verify() -> None:
         raise SystemExit(
             "Frozen files differ. Evaluate the recorded candidate or freeze a new one."
         )
-    print("Verified", len(paths), "M4 inputs extending", investigation["base"])
+    print("Verified", len(paths), "W2 follow-up inputs extending", followup["base"])
 
 
 if __name__ == "__main__":

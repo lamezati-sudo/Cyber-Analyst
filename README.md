@@ -18,6 +18,8 @@ Cyber-Analyst is a local investigation lab. Compare two nearly identical inciden
 
 **Scope** · All evidence is fictional. The lab works with bounded files on a trusted computer. It has no live network collector, vulnerability scanner or alert delivery service. It cannot establish exploitation, theft or a human identity from a successful read. See the [support matrix](docs/support-matrix.md) and [security review](docs/evaluation/security-review.md).
 
+**Independent reviewers wanted** · [Try the ten-minute handoff exercise](docs/evaluation/w2-review.md) and tell us where the evidence or wording was unclear. Use only the fictional lab records.
+
 The [independent evaluation kit](docs/evaluation/review.md) includes matched exercises, a local searchable timeline and a grading rubric. Human evaluation is pending. No project license has been selected.
 
 ## Choose a starting point

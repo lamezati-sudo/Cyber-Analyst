@@ -18,6 +18,18 @@ Review **Computed claims and citations** alongside **Supported links** and **Rej
 
 The suggested next record addresses the primary route decision. Check each observed operation before closing a case. If a cloud success has no matching SDK request, review that read independently. If an application attempt still lacks a result, request its service audit record. A later denial for one request leaves any separate success open for attribution. Add a cited assessment for each unresolved thread and check that the receiving analyst can identify the next source to consult. The private note body stays out of the export.
 
+### Verify the W2 checklist
+
+Use the [review exercise](../evaluation/w2-review.md) to load both examples. In **SDK attempt**, open **Open questions** under **Next evidence**. Each reference opens the cited record. Compare the application’s `sdk_request_id` with CloudTrail’s `request_id`. Shared timing, role and object do not establish that they belong to the same operation.
+
+| Bundle and cutoff (UTC) | What remains open |
+| --- | --- |
+| W2 `569fc6a8`, 10:08 | Find the SDK record for the successful read. Separately request the service audit result for the original SDK attempt. |
+| Control `098ca945`, 10:08 | Both questions are open. The later denial is unavailable at this cutoff. |
+| Control `098ca945`, 10:09 | The denial answers only the original attempt. Find the SDK record behind the separate successful read. |
+
+The control opens at 10:09, when the denial updated the existing case. Choose 10:08 to see both questions and **Reset to latest** to compare. Repeating the exercise adds no duplicate update. Checking a question records your progress only while this view is open. A check mark cannot resolve a claim, change priority or update the exported recommendation. Save cited notes for the next shift.
+
 ## Disclosure boundary
 
 - A report describes the published investigation for one authorized workspace, case, dataset and analysis. The saved decision includes the observations and competing explanations visible at that cutoff. It excludes later evidence, quarantined inputs, unpublished experiments and unobserved traffic.

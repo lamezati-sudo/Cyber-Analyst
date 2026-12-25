@@ -517,6 +517,32 @@ footer,
   margin: 12px 0 2px;
   font-size: 12px;
 }
+.followUp {
+  margin-top: 14px;
+  padding: 12px;
+  background: white;
+  border-radius: 6px;
+}
+.followUp h4 {
+  margin: 0;
+  color: #105c54;
+  font-size: 15px;
+}
+.followUp > div {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+  margin-top: 8px;
+}
+.followUp label {
+  font-weight: 600;
+  cursor: pointer;
+}
+.followUp input {
+  accent-color: var(--teal);
+}
+.followUp .ref {
+  overflow-wrap: anywhere;
+}
 .jump {
   display: inline-block;
   color: var(--teal);

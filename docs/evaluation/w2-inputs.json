@@ -1,0 +1,10 @@
+{
+  "base": "77190c5e2831cb32670ec95cd847887d84d61b0b",
+  "previous": {
+    "frontend/src": "d0a06772d0cef723543ba93f4507e49252c223f3"
+  },
+  "objects": {
+    "frontend/src": "54384d2b774685159958798ebe09cf4a7a145e24",
+    "fixtures/followup": "8fab473bb184afa174f55a6fc5689d5d1c902f81"
+  }
+}
