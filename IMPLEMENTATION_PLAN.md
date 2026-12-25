@@ -34,7 +34,7 @@ The first release succeeds when an independent reviewer can import the records, 
 
 **Decision on scope.** The more recent web-to-cloud preview supersedes the earlier recommendation to build full Entra federation first. Both investigations belong in the project. Build them in sequence. The full lab must still meet all 32 checks in section 8. No genuine customer data, public deployment, live cloud subscription or operational response permission is needed to start.
 
-**Current state.** The [local lab](docs/runbooks/local-lab.md) includes authenticated workspaces, PostgreSQL and a [browser queue and case view](docs/runbooks/review-api.md). Reviewers can change cutoffs, inspect redacted records, compare claim revisions, cite evidence in notes and [export a frozen handoff](docs/runbooks/handoffs.md). The [Week 12 security review](docs/evaluation/security-review.md) covers isolation, recovery and a bounded performance measurement. The [frozen benchmark](docs/evaluation/results.md) reproduced across two clean runs. The [walkthrough](docs/walkthrough.mp4) and [reviewer kit](docs/evaluation/review.md) are ready. Human evaluation and licensing remain pending. The [import CLI](docs/runbooks/evidence-import.md) stores versioned observations and reports source health. The [queue and scorer](docs/runbooks/queue.md) support all ten synthetic investigations, scoped evidence and repeat delivery checks. Live collection and external alert delivery remain planned work.
+**Current state.** The [local lab](docs/runbooks/local-lab.md) includes authenticated workspaces, PostgreSQL and a [browser queue and case view](docs/runbooks/review-api.md). Reviewers can change cutoffs, inspect redacted records, compare claim revisions, cite evidence in notes and [export a frozen handoff](docs/runbooks/handoffs.md). The [Week 12 security review](docs/evaluation/security-review.md) covers isolation, recovery and a bounded performance measurement. The [frozen benchmark](docs/evaluation/results.md) reproduced across two clean runs. The [walkthrough](docs/walkthrough.mp4) and [reviewer kit](docs/evaluation/review.md) are ready. The [0.1.0 local candidate](docs/releases/0.1.0.md) passed the release checks. Human evaluation and licensing remain pending. The [import CLI](docs/runbooks/evidence-import.md) stores versioned observations and reports source health. The [queue and scorer](docs/runbooks/queue.md) support all ten synthetic investigations, scoped evidence and repeat delivery checks. Live collection and external alert delivery remain planned work.
 
 ### Start here — first 90 minutes of week 1
 
@@ -493,12 +493,18 @@ All 164 backend tests, 23 root Python tests, 23 public Node checks, nine private
 
 ### Week 16 · Apr 19–25 · Release review · 8 h
 
-- [ ] Rerun all checks against the exact candidate commit. Fix only blockers and rerun affected tests plus the complete acceptance suite.
-- [ ] Review every release item in section 7. Produce a versioned changelog, benchmark package, sample report, known limitations and rollback notes.
-- [ ] Prepare the local release candidate and proposed tag `v0.1.0`. Publish to GitHub and share externally only when the project owner chooses to release it.
-- [ ] Triage reviewer feedback. Preserve reproducible issues and schedule the next smallest milestone. Keep the graduation demonstration stable during exams.
+- [x] Rerun all checks against the exact candidate commit. Fix only blockers and rerun affected tests plus the complete acceptance suite.
+- [x] Review every release item in section 7. Produce a versioned changelog, benchmark package, sample report, known limitations and rollback notes.
+- [x] Prepare the local release candidate and proposed tag `v0.1.0`. Publish to GitHub and share externally only when the project owner chooses to release it.
+- [x] Triage reviewer feedback. Preserve reproducible issues and schedule the next smallest milestone. Keep the graduation demonstration stable during exams.
 
 **Pass when** the release record states what shipped, what was tested, what remains unverified and how to repeat the result.
+
+**Verification record.** All six [GitHub Actions jobs](https://github.com/lamezati-sudo/Cyber-Analyst/actions/runs/51749390851) passed on [ffcfe41](https://github.com/lamezati-sudo/Cyber-Analyst/commit/ffcfe41d3f8a475042812e4381692b268d24e1c5). The [release review](docs/releases/0.1.0.md) links the [changelog](CHANGELOG.md), [sample report](docs/evaluation/handoff.md), evaluation and recovery steps. The acceptance run covered 164 backend tests, all 12 W1–W4 CLI checkpoints and W1–W4 and W6 in Chrome. The [restore rehearsal](docs/runbooks/recovery.md) matched all 33 non-session tables, archived report bytes and the API queue. The prior login cookie failed as required.
+
+**Package checks.** The three local ZIPs rebuilt byte for byte. From separate extractions, all four offline commands ran, the lab retained all six analyses and nine queue entries across restarts (including three separate exposure reviews), and the benchmark scored 10/10 with no additional replay updates. Two clean benchmark runs reproduced the same result ID. The original lab remained online. The proposed tag is `v0.1.0`. No tag, GitHub Release or package upload was created.
+
+**Review outcome.** No submitted issues, pull requests, review comments or completed human trials were available. The [remaining W2 usability issue](docs/releases/0.1.0.md#feedback-and-next-milestone) is scheduled for the first iteration after exams. The demonstration, rules and fixtures remain unchanged. Candidate preparation and verification took about 16 minutes of assisted session time against the eight-hour allocation. Licensing and volunteer evaluation remain pending.
 
 ## 6. Tests, benchmark and independent review
 
@@ -564,14 +570,14 @@ The test service uses a separate ephemeral database. CI runs the frontend checks
 
 ### Release checklist
 
-- [ ] Start from the exact candidate commit and clean test volumes. Verify initial install, safe restart, duplicate import and teardown without deleting unrelated data.
-- [ ] Record the offline exercise and backend workflow as separate deliverables. The screenshots and demonstration must match the tagged build.
-- [ ] Include a support matrix with **synthetic only**, **native format tested**, **authorized lab verified** or **unsupported** for each source. Describe missing configuration, licensing and possible costs for later live connectors.
-- [ ] Include the evaluation method, actual results, known failure cases, CI status, one redacted report and a short architecture decision explaining why IP and time are insufficient.
-- [ ] Include `README.md`, `LICENSE` after choosing the license, `CONTRIBUTING.md`, `SECURITY.md`, a changelog and issue templates requesting synthetic reproductions only.
-- [ ] Review configuration defaults, dependency notices, repository history and sample files. Keep private captures, identity mappings, reviewer identities, secrets and contact information out of the public package.
-- [ ] Record the last known good tag, compatible schema version, backup procedure and restore test. If release verification fails, revert to a compatible known state using tested procedures and preserve evidence.
-- [ ] Provide separate issue categories for incorrect attribution, parser gaps, lost evidence, duplicate findings and usability. Add a regression fixture for every corrected decision error.
+- [x] Start from the exact candidate commit and clean test volumes. Verify initial install, safe restart, duplicate import and teardown without deleting unrelated data.
+- [x] Record the offline exercise and backend workflow as separate deliverables. The candidate retains the verified demonstration and UI. Recheck both before tagging any later build.
+- [x] Include a support matrix with **synthetic only**, **native format tested**, **authorized lab verified** or **unsupported** for each source. Describe missing configuration, licensing and possible costs for later live connectors.
+- [x] Include the evaluation method, actual results, known failure cases, CI status, one redacted report and a short architecture decision explaining why IP and time are insufficient.
+- [x] Include `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, a changelog and issue templates requesting synthetic reproductions only. The Week 15 licensing decision remains open. Include `LICENSE` only after the owner chooses one.
+- [x] Review configuration defaults, dependency notices, repository history and sample files. Keep private captures, identity mappings, reviewer identities, secrets and contact information out of the public package.
+- [x] Record the last known good tag, compatible schema version, backup procedure and restore test. If release verification fails, revert to a compatible known state using tested procedures and preserve evidence.
+- [x] Provide separate issue categories for incorrect attribution, parser gaps, lost evidence, duplicate findings and usability. Add a regression fixture for every corrected decision error.
 
 ### One-minute demonstration
 
@@ -686,4 +692,4 @@ Time spent and revised estimate
 Next smallest task
 ```
 
-**Next implementation assignment.** Prepare the Week 16 release review. Keep volunteer results and licensing marked pending until resolved. Do not tag a release without the owner's decision.
+**Next implementation assignment.** Keep the graduation demo stable through exams. Then test a [two-operation follow-up checklist](docs/releases/0.1.0.md#feedback-and-next-milestone) with W2 and a new synthetic control before starting M1. Volunteer evaluation and licensing remain open. Do not tag a release without the owner's decision.
