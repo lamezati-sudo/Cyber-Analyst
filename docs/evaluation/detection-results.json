@@ -1,0 +1,400 @@
+{
+  "base_cases": [
+    {
+      "account": "unresolved",
+      "case": "P01",
+      "counts": [
+        28,
+        24,
+        24,
+        4,
+        0
+      ],
+      "digest": "8141d8e0cb54d7cbb8271dc332786c30999777d20e737503b6d7000a7b9501b7",
+      "findings": [],
+      "rules": []
+    },
+    {
+      "account": "unresolved",
+      "case": "P02",
+      "counts": [
+        28,
+        24,
+        24,
+        4,
+        0
+      ],
+      "digest": "8141d8e0cb54d7cbb8271dc332786c30999777d20e737503b6d7000a7b9501b7",
+      "findings": [],
+      "rules": []
+    },
+    {
+      "account": "Ben",
+      "case": "P03",
+      "counts": [
+        28,
+        24,
+        24,
+        4,
+        0
+      ],
+      "digest": "d45414944fc8b43433463f6f916427ea9903dc7906e8fd5e5448b64b3496c5d6",
+      "findings": [
+        "14ce9b170b50467d17a8716e60f343139b2a6095327ea6e878dbecb33d6c44d8",
+        "11f8b8405ead2183827caad70d886167ce1031d227a873e90bbdf117a0d38d12"
+      ],
+      "rules": [
+        "R1",
+        "R2"
+      ]
+    },
+    {
+      "account": "conflicted",
+      "case": "P04",
+      "counts": [
+        28,
+        24,
+        24,
+        4,
+        0
+      ],
+      "digest": "e29d40d60c1bdb9b561d8514423cc86bd24e9ff4cf96a760450e8476cc1d9b08",
+      "findings": [
+        "14ce9b170b50467d17a8716e60f343139b2a6095327ea6e878dbecb33d6c44d8",
+        "11f8b8405ead2183827caad70d886167ce1031d227a873e90bbdf117a0d38d12"
+      ],
+      "rules": [
+        "R1",
+        "R2"
+      ]
+    },
+    {
+      "account": "Ben",
+      "case": "P05",
+      "counts": [
+        28,
+        24,
+        24,
+        4,
+        0
+      ],
+      "digest": "16e3f76fa4557413f82c78d55f0675cd7b7b758a272e34b9d0a453f195adbc83",
+      "findings": [
+        "14ce9b170b50467d17a8716e60f343139b2a6095327ea6e878dbecb33d6c44d8",
+        "11f8b8405ead2183827caad70d886167ce1031d227a873e90bbdf117a0d38d12"
+      ],
+      "rules": [
+        "R1",
+        "R2"
+      ]
+    },
+    {
+      "account": "Asha",
+      "case": "P06",
+      "counts": [
+        28,
+        24,
+        24,
+        4,
+        0
+      ],
+      "digest": "d862db2c18efea69968e11c51be3592f1b8841a59a40713aa82f0bf2e72af8b1",
+      "findings": [
+        "14ce9b170b50467d17a8716e60f343139b2a6095327ea6e878dbecb33d6c44d8",
+        "11f8b8405ead2183827caad70d886167ce1031d227a873e90bbdf117a0d38d12"
+      ],
+      "rules": [
+        "R1",
+        "R2"
+      ]
+    },
+    {
+      "account": "unresolved",
+      "case": "P07",
+      "counts": [
+        28,
+        24,
+        24,
+        4,
+        0
+      ],
+      "digest": "b0960c0f1ca14dd252dd0e6d0467fec2af99543a7fa138c22b09a476689ca41c",
+      "findings": [
+        "14ce9b170b50467d17a8716e60f343139b2a6095327ea6e878dbecb33d6c44d8",
+        "11f8b8405ead2183827caad70d886167ce1031d227a873e90bbdf117a0d38d12"
+      ],
+      "rules": [
+        "R1",
+        "R2"
+      ]
+    },
+    {
+      "account": "unresolved",
+      "case": "P08",
+      "counts": [
+        28,
+        24,
+        24,
+        4,
+        0
+      ],
+      "digest": "26743f7ee0e73b2b03ccb1beab8f4be40e1f7e13365d1b7f588b3c25412fc586",
+      "findings": [
+        "14ce9b170b50467d17a8716e60f343139b2a6095327ea6e878dbecb33d6c44d8",
+        "11f8b8405ead2183827caad70d886167ce1031d227a873e90bbdf117a0d38d12"
+      ],
+      "rules": [
+        "R1",
+        "R2"
+      ]
+    },
+    {
+      "account": "unresolved",
+      "case": "P09",
+      "counts": [
+        28,
+        24,
+        24,
+        4,
+        0
+      ],
+      "digest": "fce1e83192511a6e31bb0c0feef8534d1a3d5f7b5706cbeea8349e46bbd74dfa",
+      "findings": [],
+      "rules": []
+    },
+    {
+      "account": "Ben",
+      "case": "P10",
+      "counts": [
+        30,
+        26,
+        24,
+        4,
+        0
+      ],
+      "digest": "fc392fe70858749e135f331c633487b24dcf78120402734a9f17ab287707ca13",
+      "findings": [
+        "2b12ffc83c03b3637cdb15c2fb498fbe17abbb54caebe1b1c6a00a1d6cf521ad",
+        "fff21bcf575e09497379775005f23fbaf84221475ba68b4a30dac60e5051c142"
+      ],
+      "rules": [
+        "R1",
+        "R2"
+      ]
+    },
+    {
+      "account": "Ben",
+      "case": "P11",
+      "counts": [
+        28,
+        0,
+        0,
+        28,
+        0
+      ],
+      "digest": "c9ca862795cc918e79e6fad1739f8797812a4e05db69d827294487b1cc40ee1b",
+      "findings": [
+        "14ce9b170b50467d17a8716e60f343139b2a6095327ea6e878dbecb33d6c44d8"
+      ],
+      "rules": [
+        "R1"
+      ]
+    },
+    {
+      "account": "Ben",
+      "case": "P12",
+      "counts": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "digest": "819429f5439e5ede77be1811b89e96ae045b4283b690d4838b52b3a6ac602400",
+      "findings": [],
+      "rules": []
+    },
+    {
+      "account": "Ben",
+      "case": "P13",
+      "counts": [
+        28,
+        24,
+        24,
+        4,
+        0
+      ],
+      "digest": "9daf2ceaa33925abac0fd85e32395b7a8ba7a1a4dd4672e8a2d45a56d83aa419",
+      "findings": [
+        "14ce9b170b50467d17a8716e60f343139b2a6095327ea6e878dbecb33d6c44d8",
+        "1aaceb054c9d129e55b4364cac927f1bced2afe36ab3c52db65bddc8d470fd30"
+      ],
+      "rules": [
+        "R1",
+        "R2"
+      ]
+    },
+    {
+      "account": "Ben",
+      "case": "P14",
+      "counts": [
+        28,
+        24,
+        24,
+        4,
+        0
+      ],
+      "digest": "1d1115b26535efb62a69b20ccc10b1fcba1d6fdb67f05c66183c0d50f463bbad",
+      "findings": [
+        "14ce9b170b50467d17a8716e60f343139b2a6095327ea6e878dbecb33d6c44d8",
+        "11f8b8405ead2183827caad70d886167ce1031d227a873e90bbdf117a0d38d12",
+        "5346f662a37d564fe634235f76fc613104961dc09adeb78167f5f03e3351665e",
+        "3fd950d23d4860e14f4884fa0f2d67a23e6985a04c68e9376040d8358e5a5647",
+        "fec7481aa8e0cc1971f24b9de7c0f71fceaa6ed79fc46d031048dadd18a2245a"
+      ],
+      "rules": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5"
+      ]
+    },
+    {
+      "account": "unresolved",
+      "case": "P15",
+      "counts": [
+        28,
+        24,
+        24,
+        4,
+        0
+      ],
+      "digest": "8141d8e0cb54d7cbb8271dc332786c30999777d20e737503b6d7000a7b9501b7",
+      "findings": [],
+      "rules": []
+    },
+    {
+      "account": "conflicted",
+      "case": "P16",
+      "counts": [
+        28,
+        24,
+        24,
+        4,
+        0
+      ],
+      "digest": "e29d40d60c1bdb9b561d8514423cc86bd24e9ff4cf96a760450e8476cc1d9b08",
+      "findings": [
+        "14ce9b170b50467d17a8716e60f343139b2a6095327ea6e878dbecb33d6c44d8",
+        "11f8b8405ead2183827caad70d886167ce1031d227a873e90bbdf117a0d38d12"
+      ],
+      "rules": [
+        "R1",
+        "R2"
+      ]
+    },
+    {
+      "account": "Ben",
+      "case": "P17",
+      "counts": [
+        28,
+        24,
+        24,
+        4,
+        0
+      ],
+      "digest": "83c0bc37c1101b47c18280bb8f5650f0da9c6da1d4594cf856949e1ecd0af91e",
+      "findings": [
+        "14ce9b170b50467d17a8716e60f343139b2a6095327ea6e878dbecb33d6c44d8",
+        "11f8b8405ead2183827caad70d886167ce1031d227a873e90bbdf117a0d38d12"
+      ],
+      "rules": [
+        "R1",
+        "R2"
+      ]
+    },
+    {
+      "account": "Ben",
+      "case": "P18",
+      "counts": [
+        28,
+        19,
+        19,
+        4,
+        5
+      ],
+      "digest": "aa3fa122cfb7de65fbb132f2cd6b8c61c75b5980f8a36303f447dfd58e4b1153",
+      "findings": [
+        "14ce9b170b50467d17a8716e60f343139b2a6095327ea6e878dbecb33d6c44d8"
+      ],
+      "rules": [
+        "R1"
+      ]
+    }
+  ],
+  "configuration": {
+    "R1": {
+      "name": "Unusual time",
+      "severity": "medium",
+      "windows": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "end": "18:00",
+          "start": "08:00"
+        }
+      ],
+      "zone": "UTC"
+    },
+    "R2": {
+      "name": "Burst reads",
+      "seconds": 600,
+      "severity": "high",
+      "threshold": 20
+    },
+    "R3": {
+      "child": "UnlistedViewer.exe",
+      "name": "Process sequence",
+      "parent": "DocumentReader.exe",
+      "severity": "medium"
+    },
+    "R4": {
+      "name": "Process to flow",
+      "severity": "medium",
+      "unusual_destinations": [
+        "198.51.100.52"
+      ]
+    },
+    "R5": {
+      "name": "Related signals",
+      "seconds": 300,
+      "severity": "high"
+    },
+    "version": "triage-2.0"
+  },
+  "isolation": "Offline comparison only. Run scripts/check_detections.py and the browser test for P15.",
+  "order_cutoff_comparisons": 90,
+  "order_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "renamed_seeds": [
+    19,
+    47
+  ],
+  "replay_comparisons": 54
+}

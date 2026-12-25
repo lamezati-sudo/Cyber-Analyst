@@ -34,7 +34,7 @@ The first release succeeds when an independent reviewer can import the records, 
 
 **Decision on scope.** The more recent web-to-cloud preview supersedes the earlier recommendation to build full Entra federation first. Both investigations belong in the project. Build them in sequence. The full lab must still meet all 32 checks in section 8. No genuine customer data, public deployment, live cloud subscription or operational response permission is needed to start.
 
-**Current state.** The [local lab](docs/runbooks/local-lab.md) includes authenticated workspaces, PostgreSQL and a [browser queue and case view](docs/runbooks/review-api.md). Reviewers can change cutoffs, inspect redacted records, compare claim revisions, cite evidence in notes and [export a frozen handoff](docs/runbooks/handoffs.md). The [Week 12 security review](docs/evaluation/security-review.md) covers isolation, recovery and a bounded performance measurement. The [frozen benchmark](docs/evaluation/results.md) reproduced across two clean runs. The [walkthrough](docs/walkthrough.mp4) and [reviewer kit](docs/evaluation/review.md) are ready. The [network and endpoint replay](docs/runbooks/endpoint.md) checks one local process against Zeek evidence while preserving the separate cloud decision. The [identity replay](docs/runbooks/cloud-identity.md) reconstructs a disputed directory binding from read-only synthetic exports and archives four revisions in PostgreSQL. The [0.1.0 local candidate](docs/releases/0.1.0.md) passed the release checks. Human evaluation and licensing remain pending. The [import CLI](docs/runbooks/evidence-import.md) stores versioned observations and reports source health. The [queue and scorer](docs/runbooks/queue.md) support all ten synthetic investigations, scoped evidence and repeat delivery checks. Live collection and external alert delivery remain planned work.
+**Current state.** The [local lab](docs/runbooks/local-lab.md) includes authenticated workspaces, PostgreSQL and a [browser queue and case view](docs/runbooks/review-api.md). Reviewers can change cutoffs, inspect redacted records, compare claim revisions, cite evidence in notes and [export a frozen handoff](docs/runbooks/handoffs.md). The [Week 12 security review](docs/evaluation/security-review.md) covers isolation, recovery and a bounded performance measurement. The [frozen benchmark](docs/evaluation/results.md) reproduced across two clean runs. The [walkthrough](docs/walkthrough.mp4) and [reviewer kit](docs/evaluation/review.md) are ready. The [five-rule benchmark](docs/runbooks/detections.md) covers P01–P18 with saved reviews and browser evidence lookup. The [network and endpoint replay](docs/runbooks/endpoint.md) checks one local process against Zeek evidence while preserving the separate cloud decision. The [identity replay](docs/runbooks/cloud-identity.md) reconstructs a disputed directory binding from read-only synthetic exports and archives four revisions in PostgreSQL. The [0.1.0 local candidate](docs/releases/0.1.0.md) passed the release checks. Human evaluation and licensing remain pending. The [import CLI](docs/runbooks/evidence-import.md) stores versioned observations and reports source health. The [queue and scorer](docs/runbooks/queue.md) support all ten synthetic investigations, scoped evidence and repeat delivery checks. Live collection and external alert delivery remain planned work.
 
 ### Start here — first 90 minutes of week 1
 
@@ -635,11 +635,17 @@ Implement the original rules behind one versioned interface. Require a positive 
 | R4 · Process to flow | Explain which process and connection attributes matched | Shared address or conflicting hosts must weaken or prevent linkage |
 | R5 · Related signals | Group only sufficiently linked independent signals into a review candidate | Unrelated concurrent alerts, duplicated evidence and missing sources |
 
-- [ ] Complete P10–P13 and P15–P18. Check retries, denial-only activity, absent bucket coverage, approved export, isolation, order permutations, partial retrieval and ambiguous outcomes.
-- [ ] Verify P10 counts 30 unique requests, 26 successes, 24 distinct successful keys and four denials. P12 keeps known issuance but unknown object coverage. P18 separates 19 successful keys, four denials and five unknowns.
-- [ ] Verify all 18 P scenarios with inputs generated separately from labels. Add scoped identifier randomization and repeat P16 with the ten specified seeds.
+- [x] Complete P10–P13 and P15–P18. Check retries, denial-only activity, absent bucket coverage, approved export, isolation, order permutations, partial retrieval and ambiguous outcomes.
+- [x] Verify P10 counts 30 unique requests, 26 successes, 24 distinct successful keys and four denials. P12 keeps known issuance but unknown object coverage. P18 separates 19 successful keys, four denials and five unknowns.
+- [x] Verify all 18 P scenarios with inputs generated separately from labels. Add scoped identifier randomization and repeat P16 with the ten specified seeds.
 
 **Exit demonstration.** Explain a correct burst alert on a legitimate export without turning it into a compromise assertion. Publish the complete rule and test matrix.
+
+**Verification record.** The [rule and test matrix](docs/runbooks/detections.md) links the configuration, tests, scorer and [recorded results](docs/evaluation/detection-results.json). Run `python -m benchmarks.detection.demo` to inspect P13. Ticket J1 fits all 24 successful keys. Keep the burst and investigate four denials separately. The approval leaves compromise and transfer unproven.
+
+- [x] R1 through R5 passed positive, negative, incomplete and duplicate controls. The rule tests cover overnight shifts, daylight-saving changes, 19/20/21 keys, relationship conflicts and independent signals.
+- [x] The scorer reproduced 18 base cases, 36 scoped identifier variants, 54 duplicate replays and 90 cutoff comparisons. The plan gives ten seeds without numeric values. P16 uses 0 through 9.
+- [x] P15 reused dataset and analysis IDs in two workspaces. PostgreSQL, authenticated HTTP and browser checks verified counts, search, exact lookup and JSON download. A saw 35 records and no T1. B saw 36 including T1.
 
 ### M4 · Multi-source investigations and case ownership
 
@@ -700,4 +706,4 @@ Time spent and revised estimate
 Next smallest task
 ```
 
-**Next implementation assignment.** M3 adds five versioned rules and completes the P01–P18 benchmark. Start with the time-window rule and its timezone controls. Keep the [W2 follow-up checklist](docs/releases/0.1.0.md#feedback-and-next-milestone) open as a separate usability task. Volunteer evaluation and licensing remain open. Do not tag a release without the owner's decision.
+**Next implementation assignment.** M4 adds multi-source investigation pivots and case ownership. Start with indexed entry points and preserve time filters between views. Keep the [W2 follow-up checklist](docs/releases/0.1.0.md#feedback-and-next-milestone) open as a separate usability task. Volunteer evaluation and licensing remain open. Do not tag a release without the owner's decision.

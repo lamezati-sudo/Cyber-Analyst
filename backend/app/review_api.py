@@ -16,6 +16,7 @@ from uuid import UUID
 import sqlalchemy as sa
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
+from app import detections
 from app.bundle import Problem, instant
 from app.database import memberships, users
 from app.inspection import (
@@ -373,6 +374,12 @@ def register(
     @router.get("/cases")
     def cases(review: Access, query: Annotated[PageQuery, Query()]) -> QueuePage:
         return queue_page(review, query)
+
+    @router.get("/detections/{dataset_id}")
+    def detection_report(
+        dataset_id: UUID, review: Access, query: Annotated[detections.Filters, Query()]
+    ) -> Doc:
+        return detections.report(review.conn, review.org, review.user, dataset_id, query)
 
     @router.get("/sources")
     def sources(review: Access, query: Annotated[PageQuery, Query()]) -> SourcePage:

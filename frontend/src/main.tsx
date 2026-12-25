@@ -4,6 +4,7 @@ import { AccessError, loadWorkspace } from './api';
 import { Investigations } from './workspace';
 import { Icon } from './display';
 import './style.css';
+import { Detections } from './detections';
 
 type Lab = Awaited<ReturnType<typeof loadWorkspace>>;
 type View = 'Queue' | 'Sources' | 'Datasets';
@@ -139,7 +140,9 @@ function App() {
             {view === 'Datasets' ? (
               <section className="panel catalog">
                 {lab.datasets.length === 0 && <p>No datasets assigned.</p>}
-                {lab.datasets.map((d) => (
+                {lab.datasets.map((d) => canReview && d.summary === 'Saved detection review' ? (
+                  <Detections key={lab.workspace.id + d.id} dataset={d} workspace={lab.workspace.id} deny={unavailable} />
+                ) : (
                   <article key={d.id}>
                     <Icon name="Datasets" />
                     <div>

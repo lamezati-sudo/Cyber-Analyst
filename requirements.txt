@@ -1,4 +1,5 @@
-# Fixture validation only. The command-line exercise requires no packages.
+# Fixture validation and portable IANA time-zone data for the detection tests.
+tzdata==2026.6
 jsonschema==4.26.0
 attrs==26.1.0
 jsonschema-specifications==2025.9.1

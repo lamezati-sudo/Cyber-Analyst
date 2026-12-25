@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased · Five detection rules
+
+- Compare 18 synthetic [detection scenarios](docs/runbooks/detections.md) under a saved configuration. Inspect time, read volume, process relationships, network corroboration and related signals.
+- Distinguish retries, denials, unknown outcomes and partial responses. Keep approved activity visible for review.
+- Save a scoped review, search the supporting records and download the redacted report from Datasets. The stack tests exercise two workspaces with colliding identifiers.
+
 ## Unreleased · Network and endpoint evidence
 
 - Replay [P14](docs/runbooks/endpoint.md) across synthetic Zeek and Sysmon exports. Compare the local process and flow evidence with a separately established cloud account.

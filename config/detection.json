@@ -1,0 +1,31 @@
+{
+  "version": "triage-2.0",
+  "R1": {
+    "name": "Unusual time",
+    "severity": "medium",
+    "zone": "UTC",
+    "windows": [{"days": [0, 1, 2, 3, 4], "start": "08:00", "end": "18:00"}]
+  },
+  "R2": {
+    "name": "Burst reads",
+    "severity": "high",
+    "threshold": 20,
+    "seconds": 600
+  },
+  "R3": {
+    "name": "Process sequence",
+    "severity": "medium",
+    "parent": "DocumentReader.exe",
+    "child": "UnlistedViewer.exe"
+  },
+  "R4": {
+    "name": "Process to flow",
+    "severity": "medium",
+    "unusual_destinations": ["198.51.100.52"]
+  },
+  "R5": {
+    "name": "Related signals",
+    "severity": "high",
+    "seconds": 300
+  }
+}

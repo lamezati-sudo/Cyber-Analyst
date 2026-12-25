@@ -21,6 +21,7 @@ The [independent evaluation kit](docs/evaluation/review.md) includes matched exe
 | Goal | What you need |
 |---|---|
 | [Compare evidence offline](#try-the-investigation) | Node.js 24. No packages, credentials or Docker. |
+| [Investigate a burst during an approved export](docs/runbooks/detections.md) | Run `python -m benchmarks.detection.demo` with Python 3.11+. Try five rules across 18 synthetic cases. |
 | [Trace one flow across two sensors](docs/runbooks/endpoint.md) | Run `python -m backend.endpoint` with Python 3.11+. Use Docker to save or resume an import. |
 | [Investigate a disputed cloud account](docs/runbooks/cloud-identity.md) | Run `python -m backend.identity` with Python 3.11+. Docker is optional for saving the handoffs. |
 | [Explore the browser and export a case](#start-the-local-lab) | Docker with Linux containers and Compose, Python 3.11+ and a browser. No cloud account or real credentials. |

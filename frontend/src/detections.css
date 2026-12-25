@@ -1,0 +1,19 @@
+.detections {
+  padding: 18px 21px;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.detections .spread { flex-wrap: wrap; gap: 10px; }
+.detections .run { margin-top: 20px; }
+.detections p, .detections dt, .detections time { color: var(--muted); font-size: 13px; }
+.detections h3 { margin: 20px 0 8px; }
+.detections dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 10px; }
+.detections dl div { background: #eff7f6; padding: 12px; border-radius: 8px; }
+.detections dd { font-weight: 600; font-size: 19px; margin: 0; color: var(--teal); }
+.detections input { display: block; width: min(100%, 370px); padding: 8px; border-radius: 6px; border: 1px solid #adc0ce; margin: 6px 0 10px; }
+.detections .records { max-height: 320px; overflow-y: auto; }
+.detections .records > div, .detections .finding { border-top: 1px solid var(--line); padding: 10px 0; }
+.detections .records > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 18px; }
+.detections .textButton { display: inline-flex; margin-right: 8px; }
+.detections details { margin-top: 6px; }
+.detections .records time { margin-left: auto; }

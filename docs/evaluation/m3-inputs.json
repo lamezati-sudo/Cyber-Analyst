@@ -1,0 +1,12 @@
+{
+  "base": "fa559210eb3374249408ebfb4bd2f47bbf68b02d",
+  "base_app": "3d2fa28f4912afa4d14f96ccfbb96899ec95d41b",
+  "base_ui": "ad72806b94f9d7ebb8cbf8180a420e76ba6c304a",
+  "objects": {
+    "backend/app": "167edf19cbcecae4456207975e3100a7d508713e",
+    "backend/detection": "391c86badc210c58ee6a3b0d684e46d2166ad543",
+    "benchmarks/detection": "195bccea213f5b5f62ada714dc9888a7b66ee104",
+    "config/detection.json": "c3d2cd9bc87d21b13102ecfd52ec0d6ab3efc999",
+    "frontend/src": "5919aeb62ce9cc9f6581a5fab0ac7362dd6257e1"
+  }
+}

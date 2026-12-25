@@ -52,6 +52,21 @@ def verify() -> None:
     }:
         raise SystemExit("M2 does not extend the recorded identity candidate")
     paths = {**paths, **endpoint["objects"]}
+    detection = json.loads((ROOT / "docs/evaluation/m3-inputs.json").read_bytes())
+    if (
+        detection["base_app"] != paths["backend/app"]
+        or detection["base_ui"] != paths["frontend/src"]
+        or set(detection["objects"])
+        != {
+            "backend/app",
+            "frontend/src",
+            "backend/detection",
+            "benchmarks/detection",
+            "config/detection.json",
+        }
+    ):
+        raise SystemExit("M3 does not extend the recorded endpoint candidate")
+    paths = {**paths, **detection["objects"]}
     actual = {}
     for line in git("ls-tree", "HEAD", "--", *paths).splitlines():
         meta, path = line.split("\t", 1)
@@ -60,7 +75,7 @@ def verify() -> None:
         raise SystemExit(
             "Frozen files differ. Evaluate the recorded candidate or freeze a new one."
         )
-    print("Verified", len(paths), "M2 inputs extending", endpoint["base"])
+    print("Verified", len(paths), "M3 inputs extending", detection["base"])
 
 
 if __name__ == "__main__":

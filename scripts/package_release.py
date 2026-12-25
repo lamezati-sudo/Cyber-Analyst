@@ -22,6 +22,7 @@ BENCHMARK = (
     "benchmarks/web/expected/",
     "benchmarks/identity/",
     "benchmarks/endpoint/",
+    "benchmarks/detection/",
     "compose.yaml",
     "config/",
     "fixtures/",
