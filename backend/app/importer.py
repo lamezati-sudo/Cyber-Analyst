@@ -21,6 +21,7 @@ from app.cli import stable_id
 from app.database import create_engine, datasets, memberships, users
 from app.health import summary
 from app.storage_v1 import coverage, deployments, events, normalized, quarantine, runs
+from app.storage_v4 import selectors
 
 VERSION = LAB_VERSION
 COUNTERS = ("accepted", "rejected", "duplicate", "conflicting")
@@ -171,9 +172,25 @@ def store_record(
 
 
 def record_coverage(
-    conn: sa.Connection, org: UUID, dataset: UUID, run: UUID, bundle: Bundle
+    conn: sa.Connection, org: UUID, dataset: UUID, run: UUID, bundle: Bundle, reliable: bool = True
 ) -> None:
     for item in bundle.coverage:
+        if "action" in item:
+            if not reliable:
+                continue
+            conn.execute(
+                insert(selectors)
+                .values(
+                    organization_id=org,
+                    dataset_id=dataset,
+                    id=uuid5(dataset, json.dumps(item, sort_keys=True)),
+                    run_id=run,
+                    available_at=instant(item["available_at"]),
+                    declaration=item,
+                )
+                .on_conflict_do_nothing()
+            )
+            continue
         conn.execute(
             insert(coverage)
             .values(
@@ -271,7 +288,14 @@ def ingest(db: sa.Engine, actor: Actor, bundle: Bundle, batch_size: int = 50) ->
                 counts[result] += 1
             done = end == len(bundle.lines)
             if done and current["finished_at"] is None:
-                record_coverage(conn, org, dataset, run, bundle)
+                record_coverage(
+                    conn,
+                    org,
+                    dataset,
+                    run,
+                    bundle,
+                    not (counts["rejected"] or counts["conflicting"]),
+                )
             if current["finished_at"] is None:
                 conn.execute(
                     runs.update()
@@ -407,6 +431,10 @@ def main() -> int:
         "--checkpoints", action="store_true", help="Use the operator policy checkpoints"
     )
     case.add_argument("--json", action="store_true", help="Print structured reports")
+    commands.add_parser(
+        "queue", help="List latest local reviews and material update counts"
+    ).add_argument("dataset", type=UUID)
+    commands.add_parser("rules", help="Inspect the installed triage catalog")
     commands.add_parser("history", help="List saved decisions in evidence time").add_argument(
         "dataset", type=UUID
     )
@@ -452,7 +480,16 @@ def main() -> int:
             reports = investigate(db, actor, args.dataset, args.as_of)
             print(json.dumps(reports, sort_keys=True) if args.json else render(reports))
             return 0
-        if args.command == "rerun":
+        if args.command == "queue":
+            from app.queue import queue
+
+            result = queue(db, actor, args.dataset)
+        elif args.command == "rules":
+            from app.queue import rules
+
+            with db.connect() as conn:
+                result = rules(conn, actor)
+        elif args.command == "rerun":
             from app.cases import investigate
 
             result = dict(

@@ -248,6 +248,10 @@ def load(root: Path, key: str) -> Bundle:
         if spec.files[0].count == 0 and not spec.coverage:
             raise Problem("Supply explicit coverage for an empty delivery")
         for interval in obj["coverage"]:
+            if "action" in interval or "available_at" in interval:
+                if not interval.get("action") or not interval.get("available_at"):
+                    raise Problem("Provide both selector action and availability")
+                instant(interval["available_at"])
             interval["bucket"] = interval.pop("scope")
     elif not validator("manifest").is_valid(obj):
         raise Problem("Check bundle-v1 manifest, dataset ID and file list")

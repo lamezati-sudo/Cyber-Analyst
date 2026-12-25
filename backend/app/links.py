@@ -6,7 +6,7 @@ from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-RULE = "web-cloud-2"
+RULE = "web-cloud-3"
 TICK = timedelta(microseconds=1)
 FIELDS = ("account", "region", "role", "action", "bucket", "key")
 MAX_LINKS = 10000

@@ -11,7 +11,7 @@
 | [Operator policy](../config/lab-policy.json) and [schema](../schemas/v1/policy.schema.json) | The synthetic organization, trusted gateway, route, clock tolerance and three checkpoints |
 | [Answer schema](../schemas/v1/expected.schema.json) | Grading vocabulary and distinct forms for materialized and planned cases |
 | [Validation code](../benchmarks/web/validate.py) | Format, chronology, coverage, relationship integrity, leakage checks and visible evidence at each cutoff |
-| [Case keys](../benchmarks/web/expected/) | Four cases with evidence IDs by cutoff, six future specifications with setup and decision criteria |
+| [Case keys](../benchmarks/web/expected/) | Four starter cases with evidence IDs by cutoff and six extended cases with setup and decision criteria |
 
 **Serialization.** Use UTF-8. The generator sorts object keys and writes LF-terminated JSON Lines. Digests cover the exact event file bytes. Use only manifest.json and events.jsonl inside an opaque 16-lowercase-hex directory. The digest detects changed bytes relative to the manifest. It cannot authenticate the source. Never reuse the dataset ID as a predictor.
 
@@ -42,7 +42,7 @@ Each materialized key contains exactly three checkpoints. Each checkpoint lists 
 | retired_build | Historical finding is distinct from the current deployment |
 | unverified_coverage | Missing selector or delivery evidence prevents a reliable activity total |
 
-W01–W04 are the four frozen starter bundles. The v1 validator still reports six planned scenarios. W06 now runs separately as a [bundle-v2 example](../fixtures/adapters/b5e1304f0d93c671/) because the starter profile requires an unambiguous trace. The [host check](../scripts/check_revisions.py) grades it against the original W06 criteria and verifies that both candidates survive. W05 and W07–W10 remain planned.
+W01–W04 are the four frozen starter bundles. The v1 validator still reports six planned scenarios. W05–W10 now run as [extended bundles](../fixtures/adapters/) using their original criteria. The [host scorer](../scripts/score.py) maps the opaque inputs to those criteria outside the engine. See the [queue guide](runbooks/queue.md) for cutoff times, scoped coverage, duplicate handling and the two-workspace exercise.
 
 ## Vendor field checks before live use
 

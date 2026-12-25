@@ -32,6 +32,7 @@ def summary(conn: sa.Connection, organization: UUID, dataset: UUID) -> dict[str,
     select = (
         sa.select(
             events.c.source,
+            normalized.c.action,
             events.c.ingested_at,
             normalized.c.event_time,
             normalized.c.available_at,
@@ -54,12 +55,17 @@ def summary(conn: sa.Connection, organization: UUID, dataset: UUID) -> dict[str,
         for c in declarations:
             start, end = instant(c["start"]), instant(c["end"])
             target = c.get("scope", c.get("bucket"))
-            window = [r for r in matching if start <= r.event_time < end]
+            window = [
+                r
+                for r in matching
+                if start <= r.event_time < end and (not c.get("action") or c["action"] == r.action)
+            ]
             field = {"cloudtrail": "bucket", "inventory": "component"}.get(name, "service")
             count = sum(getattr(r, field) == target for r in window)
             uncertain = any(getattr(r, field) is None for r in window)
             conflict = any(
                 d.get("scope", d.get("bucket")) == target
+                and d.get("action") == c.get("action")
                 and d["status"] != c["status"]
                 and instant(d["start"]) < end
                 and instant(d["end"]) > start
@@ -80,6 +86,7 @@ def summary(conn: sa.Connection, organization: UUID, dataset: UUID) -> dict[str,
             scopes.append(
                 dict(
                     scope=target,
+                    action=c.get("action"),
                     start=c["start"],
                     end=c["end"],
                     declared=c["status"],

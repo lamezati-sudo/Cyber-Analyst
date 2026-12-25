@@ -74,7 +74,7 @@ def create_app(engine: sa.Engine | None = None) -> FastAPI:
     def ready() -> Response:
         try:
             with db.connect() as conn:
-                if conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == "005":
+                if conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == "006":
                     conn.execute(
                         sa.select(users.c.id, memberships.c.role)
                         .select_from(users.join(memberships))

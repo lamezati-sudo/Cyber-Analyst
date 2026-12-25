@@ -4,7 +4,18 @@
 
 Cyber-Analyst is a local investigation lab for testing what evidence supports that link. Start with two nearly identical cases. Review the firewall and cloud records, make a decision, then reveal the application trace. Compare what changed and what remains unknown.
 
-**Status · Week 7.** The authenticated CLI saves decisions, compares individual claims and preserves the analyst's original handoff when late evidence changes a conclusion. The browser shows the workspace catalog. All exercises use synthetic data.
+**Status · Week 8.** The authenticated CLI can open a case from an independent alert, check an export ticket, distinguish a retired build and flag missing S3 coverage. It saves decision history and updates the queue when evidence changes. The browser shows the workspace catalog. All exercises use synthetic data.
+
+## Replay all ten investigations
+
+With Docker Compose running Linux containers and Python 3.11 or later, run these commands from the repository root. Use `python3` on Ubuntu.
+
+~~~sh
+python scripts/setup_lab.py
+python scripts/score.py
+~~~
+
+The scorer starts a temporary test database, compares decisions with external answer keys and repeats each delivery. It exits unsuccessfully on disagreement. [See the ten case results](docs/evaluation/queue.txt) or [inspect the queue and rule catalog](docs/runbooks/queue.md).
 
 ## What changes when the gateway contradicts itself?
 
@@ -75,7 +86,7 @@ node --test tests/reference.test.js tests/regression.test.js
 
 On macOS or Linux, use `python3` to create the environment and `.venv/bin/python` for its interpreter. To regenerate separate copies for comparison, run `python benchmarks/web/generate.py --output private/reproduced` with your environment active.
 
-Expected output includes four byte-reproducible bundles, 12 validated checkpoints and six planned scenario definitions. Tests cover cutoff comparisons, reordered records, changed identifiers, invalid dates, untrusted fields, inconsistent references and answers citing evidence from the future.
+The frozen v1 validator reports four starter bundles, 12 checkpoints and six planned scenario definitions. Those six scenarios now run as extended bundles through the ten-case scorer. Tests cover cutoff comparisons, reordered records, changed identifiers, invalid dates, untrusted fields, inconsistent references and answers citing evidence from the future.
 
 ## Explore the project
 
@@ -84,7 +95,7 @@ Expected output includes four byte-reproducible bundles, 12 validated checkpoint
 | [Analyst brief](docs/analyst-brief.md) and [review guide](docs/reviewer-guide.md) | Run a fictional investigation before reading the answers |
 | [Decision record](docs/decisions/001-release-scope.md) | Understand the intended release and the first two decisions |
 | [Scenario data](fixtures/public/) and [contract guide](docs/fixture-contract.md) | Inspect source boundaries, policy, record format and grading rules |
-| [Benchmark keys](benchmarks/web/expected/) | Review four starter cases, the extended W6 exercise and five planned scenarios |
+| [Benchmark keys](benchmarks/web/expected/) | Review the decision requirements for all ten synthetic cases |
 | [Threat model](docs/threat-model.md) and [verification log](docs/baseline.md) | Review assumptions, test evidence and limitations |
 | [Implementation plan](IMPLEMENTATION_PLAN.md) | Follow the weekly build and acceptance checks |
 

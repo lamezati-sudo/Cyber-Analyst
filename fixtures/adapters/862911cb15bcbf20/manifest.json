@@ -1,0 +1,42 @@
+{
+  "schema_version": "bundle-v2",
+  "dataset_id": "862911cb15bcbf20",
+  "clock": "simulated",
+  "files": [
+    {
+      "path": "events.jsonl",
+      "adapter": "lab-v2",
+      "count": 1,
+      "sha256": "c3f69f21cd006a199cac31da12f848ee7b23573ee0aa7e2f18344a0da4d06266"
+    }
+  ],
+  "coverage": [
+    {
+      "source": "cloudtrail",
+      "scope": "statements",
+      "action": "GetObject",
+      "start": "2027-01-04T10:00:00Z",
+      "end": "2027-01-04T10:06:00Z",
+      "available_at": "2027-01-04T10:07:00Z",
+      "status": "unavailable"
+    },
+    {
+      "source": "cloudtrail",
+      "scope": "archive",
+      "action": "GetObject",
+      "start": "2027-01-04T10:00:00Z",
+      "end": "2027-01-04T10:06:00Z",
+      "available_at": "2027-01-04T10:07:00Z",
+      "status": "covered"
+    },
+    {
+      "source": "cloudtrail",
+      "scope": "statements",
+      "action": "PutObject",
+      "start": "2027-01-04T10:00:00Z",
+      "end": "2027-01-04T10:06:00Z",
+      "available_at": "2027-01-04T10:07:00Z",
+      "status": "covered"
+    }
+  ]
+}

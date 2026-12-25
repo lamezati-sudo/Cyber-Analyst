@@ -21,6 +21,8 @@ class File(Strict):
 
 
 class Interval(Strict):
+    action: Name | None = None
+    available_at: str | None = None
     source: Literal[
         "waf", "gateway", "application", "deployment", "inventory", "cloudtrail", "source_alert"
     ]
@@ -77,6 +79,11 @@ class Span(Strict):
 
 
 class Alert(Strict):
+    activity_id: LocalID | None = None
+    request_id: Name | None = None
+    account: Name | None = None
+    region: Name | None = None
+    environment: Name | None = None
     vendor_alert_id: Name
     severity: Literal["informational", "low", "medium", "high", "critical"]
     resource: Name

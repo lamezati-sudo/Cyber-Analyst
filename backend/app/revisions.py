@@ -8,7 +8,9 @@ import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import insert
 
 from app.bundle import Problem, digest
+from app.catalog_v1 import RULES
 from app.importer import Actor, authorize, scope
+from app.queue import log
 from app.storage_v2 import analyses
 from app.storage_v3 import annotations, claims, evidence, findings, revisions, snapshots
 
@@ -42,14 +44,21 @@ def materialize(dataset: UUID, report: Document, previous: States) -> States:
             add(kind, "route", refs, [], "unresolved", "request_id_mismatch")
         else:
             for ref in refs:
-                unresolved = kind == "link_unresolved"
+                unresolved = kind in (
+                    "link_unresolved",
+                    "object_scope_unknown",
+                    "network_gap_visible",
+                    "coverage_gaps_visible",
+                )
                 add(
                     kind,
                     ref,
                     [ref],
                     [],
                     "unresolved" if unresolved else "supported",
-                    report["reason"] if unresolved else "observed",
+                    (report["reason"] if kind == "link_unresolved" else "unverified_coverage")
+                    if unresolved
+                    else "observed",
                 )
     mappings = paths.get("conflict_visible", {})
     for kind, subjects in paths.items():
@@ -145,6 +154,41 @@ def save(
                 for ref in state[role]:
                     citations.append(dict(**snapshot, claim_id=claim, raw_id=raw[ref], role=role))
         states[key] = dict(sequence=sequence, state=state)
+    for value in states.values():
+        removed = value["state"]
+        if removed["kind"] == "object_scope_unknown" and not removed["active"]:
+            attempt = removed["subject"]
+            coverage = next(c for c in report["coverage"] if c["attempt"] == attempt)
+            operation = next(
+                (
+                    link
+                    for link in report["links"]
+                    if link["kind"] == "sdk_s3"
+                    and link["origin"] == attempt
+                    and link["status"] == "supported"
+                ),
+                None,
+            )
+            report["work"].append(
+                dict(
+                    rule="collection",
+                    subject=attempt,
+                    scope={k: v for k, v in coverage.items() if k != "attempt"},
+                    disposition="operation_observed" if operation else "selector_verified",
+                    priority="low",
+                    evidence=operation["evidence"] if operation else [attempt],
+                )
+            )
+        if removed["kind"] == "web_read_linked" and removed["status"] == "withdrawn":
+            report["work"].append(
+                dict(
+                    rule="route_read",
+                    subject=removed["subject"],
+                    disposition=RULES["route_read"]["configuration"]["on_loss"],
+                    priority="medium",
+                    evidence=sorted(set(removed["evidence"] + removed["conflicts"])),
+                )
+            )
     conn.execute(snapshots.insert().values(**snapshot, report=report, states=states))
     conn.execute(
         findings.insert().values(
@@ -305,4 +349,5 @@ def review(
                 content=content,
             )
         )
+        log(conn, actor, dataset, analysis, command, content, record)
         return dict(id=str(record), analysis_id=str(analysis), kind=command, content=content)

@@ -3,7 +3,7 @@ Run python scripts/check_revisions.py in the disposable Compose project.
 
 Time      Reason                Decision
 09:40:00  missing_edge          No route escalation
-09:51:00  missing_edge          No route escalation
+09:51:00  exposure_review       Review exposure
 10:03:01  awaiting_operation    No route escalation
 10:07:00  awaiting_trace        No route escalation
 10:08:00  matched_success       Escalate for review

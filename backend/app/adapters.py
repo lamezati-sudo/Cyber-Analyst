@@ -63,7 +63,7 @@ def select_adapter(bundle: Bundle, lab_version: str = LAB_VERSION) -> Adapter:
         return S3Adapter(bundle.available_at)
     if bundle.adapter in {"lab-v1", "lab-v2"}:
         return LabAdapter(
-            lab_version if bundle.adapter == "lab-v1" else "lab-v2.1", bundle.adapter == "lab-v2"
+            lab_version if bundle.adapter == "lab-v1" else "lab-v2.2", bundle.adapter == "lab-v2"
         )
     raise Problem("Unsupported source adapter")
 

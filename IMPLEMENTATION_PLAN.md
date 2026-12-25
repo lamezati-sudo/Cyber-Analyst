@@ -34,7 +34,7 @@ The first release succeeds when an independent reviewer can import the records, 
 
 **Decision on scope.** The more recent web-to-cloud preview supersedes the earlier recommendation to build full Entra federation first. Both investigations belong in the project. Build them in sequence. The full lab must still meet all 32 checks in section 8. No genuine customer data, public deployment, live cloud subscription or operational response permission is needed to start.
 
-**Current state.** The [local lab](docs/runbooks/local-lab.md) includes authenticated workspaces, PostgreSQL and a React catalog. The [import CLI](docs/runbooks/evidence-import.md) stores versioned observations and reports source health. The [case command](docs/runbooks/investigation.md) evaluates the first four synthetic investigations at a selected cutoff. Live collection and alert delivery remain planned work.
+**Current state.** The [local lab](docs/runbooks/local-lab.md) includes authenticated workspaces, PostgreSQL and a React catalog. The [import CLI](docs/runbooks/evidence-import.md) stores versioned observations and reports source health. The [queue and scorer](docs/runbooks/queue.md) support all ten synthetic investigations, scoped evidence and repeat delivery checks. Live collection and external alert delivery remain planned work.
 
 ### Start here — first 90 minutes of week 1
 
@@ -371,13 +371,19 @@ All 114 backend tests passed, including concurrent retries, a backfilled record,
 
 ### Week 8 · Feb 22–28 · Queue, coverage and policy · 12 h
 
-- [ ] Implement migration 006 and a small versioned rule catalog. Store each rule’s inputs, exclusions, priority, configuration and test cases.
-- [ ] Implement W5 and W7 so independent runtime and cloud alerts can open a case without WAF or vulnerability data. Include one cloud-first sequence.
-- [ ] Implement W8–W10 for legitimate export context, tenant overlap, an old build and unknown S3 coverage. Check coverage per resource, action and interval.
-- [ ] Group repeated deliveries under a stable case and rule key. Preserve original source alerts. Require evidence of shared activity before merging separate incidents. Record a local queue update only on a material transition.
-- [ ] Build a command that replays all ten cases and returns an error exit status when actual results differ from the answer key. Keep the scorer external to the engine.
+- [x] Implement migration 006 and a small versioned rule catalog. Store each rule’s inputs, exclusions, priority, configuration and test cases.
+- [x] Implement W5 and W7 so independent runtime and cloud alerts can open a case without WAF or vulnerability data. Include one cloud-first sequence.
+- [x] Implement W8–W10 for legitimate export context, tenant overlap, an old build and unknown S3 coverage. Check coverage per resource, action and interval.
+- [x] Group repeated deliveries under a stable case and rule key. Preserve original source alerts. Require evidence of shared activity before merging separate incidents. Record a local queue update only on a material transition.
+- [x] Build a command that replays all ten cases and returns an error exit status when actual results differ from the answer key. Keep the scorer external to the engine.
 
 **Pass when** the automated report includes all W cases, explicit failures and zero duplicate queue entries on an exact replay. A package finding by itself remains an exposure review.
+
+**Verification record.** [Migration 006](backend/migrations/versions/006_queue.py) · [Catalog](backend/app/catalog_v1.py) · [Queue tests](backend/tests/test_queue.py) · [Scorer](scripts/score.py) · [Report](docs/evaluation/queue.txt) · [Walkthrough](docs/runbooks/queue.md). W1–W10 passed twice on fresh databases. Exact delivery replay produced zero additional queue entries in every case. W5 opened from runtime evidence. W7 opened before any edge observation. W8 preserved a high-priority review and applied the export ticket only in the authorized workspace. W9 kept a retired finding separate. W10 retained the unknown selector scope. A negative grader test verified an unsuccessful exit and explicit mismatch details.
+
+All 127 backend tests passed. They include isolated catalog permissions, separate and shared activities, repeated concurrent reviews, scoped interval boundaries, late evidence and audit metadata. The existing lab upgraded from 005 to 006. Local checks also covered 23 root Python tests, 23 public Node checks, nine private regressions and four frontend tests.
+
+**Schedule review.** Week 8 was allocated 12 hours. Approximately five minutes elapsed from creating the migration tables to recording the first ten-case report in this assisted session. Keep 80 hours planned for weeks 9–16. The queue currently runs in the CLI.
 
 ### Week 9 · Mar 1–7 · Investigation API and queue · 11 h
 
@@ -498,7 +504,7 @@ Compare the proposed engine against a conservative exact-identifier baseline and
 
 ### Local operator commands
 
-Run from the repository root. Compose waits for PostgreSQL and runs migrations 001–005 and the synthetic workspace seed before starting the API. The second bootstrap checks that existing demo workspaces can be reused safely. See the [import guide](docs/runbooks/evidence-import.md), [investigation guide](docs/runbooks/investigation.md) and [replay guide](docs/runbooks/revisions.md) for the interactive CLI.
+Run from the repository root. Compose waits for PostgreSQL and runs migrations 001–006 and the synthetic workspace seed before starting the API. The second bootstrap checks that existing demo workspaces can be reused safely. See the [import guide](docs/runbooks/evidence-import.md), [investigation guide](docs/runbooks/investigation.md), [replay guide](docs/runbooks/revisions.md) and [queue guide](docs/runbooks/queue.md) for the interactive CLI.
 
 ```powershell
 python scripts/setup_lab.py
@@ -511,7 +517,7 @@ docker compose --profile test run --build --rm test
 docker compose --profile test stop
 ```
 
-The test service uses a separate ephemeral database. CI runs the frontend checks and the browser smoke test. The future replay command should list W1–W10, show each outcome and exit nonzero for unmet assertions. Keep secrets out of CI logs.
+The test service uses a separate ephemeral database. CI runs the frontend checks and the browser smoke test. Run `python scripts/score.py --check` for the ten investigations and transcript comparison. Keep secrets out of CI logs.
 
 ### Release checklist
 
@@ -637,4 +643,4 @@ Time spent and revised estimate
 Next smallest task
 ```
 
-**Next implementation assignment.** Start week 8 with migration 006, the versioned rule catalog and independent alert cases. Verify queue behavior, coverage and exposure decisions against the external W1–W10 scorer.
+**Next implementation assignment.** Start week 9 with scoped source, queue, snapshot and timeline APIs. Render the queue and coverage panel, then compare the browser with the CLI under both workspaces.

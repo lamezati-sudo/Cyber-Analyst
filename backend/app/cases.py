@@ -11,13 +11,17 @@ import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import insert
 
 from app.bundle import Problem, decode, digest, instant, validator
+from app.catalog_v1 import WORKSPACES
 from app.database import organizations
 from app.importer import Actor, authorize, scope
 from app.investigation import evaluate
 from app.links import RULE, Event, Policy, visible
+from app.queue import publish, rules
 from app.revisions import States, frozen, save
 from app.storage_v1 import events, normalized, runs
 from app.storage_v2 import analyses, entities, observations, references, relationships
+from app.storage_v4 import selectors
+from app.triage import assess
 
 MAX_EVENTS = 1000
 MAX_STEPS = 64
@@ -74,7 +78,13 @@ def persist(
     summary: dict[str, Any],
 ) -> tuple[UUID, bool]:
     payload = json.dumps(
-        [RULE, config, cutoff.isoformat(), [(r.ref, str(raw[r.ref]), r.parser) for r in rows]],
+        [
+            RULE,
+            config,
+            summary["selectors"],
+            cutoff.isoformat(),
+            [(r.ref, str(raw[r.ref]), r.parser) for r in rows],
+        ],
         sort_keys=True,
     )
     signature = digest(payload.encode())
@@ -164,13 +174,32 @@ def investigate(
         if rerun:
             saved = frozen(conn, actor, dataset, rerun)["report"]
             cutoffs = [instant(saved["as_of"])]
-        if (
-            conn.scalar(
-                sa.select(organizations.c.name).where(organizations.c.id == actor.organization)
-            )
-            != config["organization"]
-        ):
+        workspace = conn.scalar(
+            sa.select(organizations.c.name).where(organizations.c.id == actor.organization)
+        )
+        if not workspace or workspace not in WORKSPACES:
             raise Problem("No approved investigation policy for this workspace")
+        config = {
+            **config,
+            "organization": workspace,
+            "catalog_version": rules(conn, actor)["version"],
+        }
+        if rerun:
+            declarations = saved.get("selectors", [])
+        else:
+            declarations = list(
+                conn.scalars(
+                    sa.select(selectors.c.declaration)
+                    .where(
+                        scope(selectors, actor.organization, dataset),
+                        selectors.c.available_at <= max(cutoffs),
+                    )
+                    .order_by(selectors.c.id)
+                    .limit(101)
+                )
+            )
+        if len(declarations) > 100:
+            raise Problem("Limit selector history to 100 scoped declarations")
         if not conn.scalar(
             sa.select(runs.c.id).where(scope(runs, actor.organization, dataset)).limit(1)
         ):
@@ -239,7 +268,11 @@ def investigate(
         raw = {event.ref: r.id for event, r in zip(data, records, strict=True)}
         # Build every evidence-time prefix even on a cold request for the last
         # decision. Simultaneous arrivals form one atomic evidence set.
-        steps = sorted(set(cutoffs) | {max(r.available, r.time) for r in data})
+        steps = sorted(
+            set(cutoffs)
+            | {max(r.available, r.time) for r in data}
+            | {instant(d["available_at"]) for d in declarations}
+        )
         if len(steps) > MAX_STEPS or len(steps) * len(data) > 20000:
             raise Problem("Reduce the number of evidence arrivals or choose an earlier cutoff")
         previous: States = {}
@@ -250,6 +283,14 @@ def investigate(
             rows = visible(data, cutoff)
             try:
                 report = evaluate(rows, policy, cutoff)
+                assess(
+                    report,
+                    rows,
+                    policy,
+                    cutoff,
+                    workspace,
+                    [d for d in declarations if instant(d["available_at"]) <= cutoff],
+                )
             except ValueError as exc:
                 raise Problem("Check case size and source identity uniqueness") from exc
             total_links += len(report["links"])
@@ -263,6 +304,8 @@ def investigate(
                 snapshot = frozen(conn, actor, dataset, analysis)
                 previous = snapshot["states"]
                 by_cutoff[cutoff] = snapshot["report"]
+                if not rerun:
+                    publish(conn, actor, dataset, analysis, cutoff, snapshot["report"], raw)
                 continue
             for item in report["evidence"]:
                 item["raw_reference"] = str(raw[item["ref"]])
@@ -274,6 +317,8 @@ def investigate(
             )
             report = json.loads(json.dumps(report))
             previous = save(conn, actor, dataset, analysis, report, previous, raw)
+            if not rerun:
+                publish(conn, actor, dataset, analysis, cutoff, report, raw)
             by_cutoff[cutoff] = report
         summaries = [by_cutoff[t] for t in cutoffs]
     return summaries
@@ -331,6 +376,12 @@ def render(reports: list[dict[str, Any]]) -> str:
         output.append("Claims and references")
         for key, refs in sorted(report["claims"].items()):
             output.append(f"  {key}  {' '.join(refs)}")
+        for entry in report["work"]:
+            output.append(f"Review  {entry['rule']}  {entry['priority']}  {entry['disposition']}")
+        for coverage in report["coverage"]:
+            output.append(
+                f"Coverage  {coverage['resource']}  {coverage['action']}  {coverage['status']}"
+            )
         output.extend(report["limits"])
         output.append(f"Next  {report['next_record']}  ({' to '.join(report['window'])})")
     return "\n".join(output)
