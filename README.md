@@ -4,7 +4,11 @@
 
 Cyber-Analyst is a local investigation lab for testing what evidence supports that link. Start with two nearly identical cases. Review the firewall and cloud records, make a decision, then reveal the application trace. Compare what changed and what remains unknown.
 
-**Status · Week 5.** Run the offline investigation or import synthetic evidence into PostgreSQL. The CLI preserves original records and reports source coverage, warnings and import failures. It includes a synthetic AWS CloudTrail example. The web app shows the workspace catalog. Live collection and automated incident decisions remain future milestones.
+**Status · Week 6.** The authenticated CLI now investigates a web request across firewall, gateway, application and cloud records at a chosen cutoff. It explains accepted and rejected links, cites the evidence and recommends the next check. The browser shows the workspace catalog. All exercises use synthetic data.
+
+## See the first investigation
+
+At 10:07 UTC, two datasets show the same allowed web request and successful cloud read. At 10:08, the SDK request ID matches the cloud request in only one dataset. The other read remains independent. [Read the recorded comparison](docs/evaluation/first-investigation.txt) or [run all four cases](docs/runbooks/investigation.md).
 
 ## Start the local lab
 
@@ -28,6 +32,12 @@ docker compose run --rm --no-deps importer --user north import 3d28ef10c64185bb 
 ~~~
 
 On a fresh lab, the first run accepts six records. Run the second command again to see six duplicates and zero new events. Refresh the browser to see the dataset. The [evidence import guide](docs/runbooks/evidence-import.md) explains source references, inspection permissions, quarantine and recovery.
+
+Replace DATASET_UUID with the returned `dataset_id`. This sample has a linked but denied operation. Check how the evidence changes at each cutoff.
+
+~~~sh
+docker compose run --rm --no-deps importer --user north case DATASET_UUID --checkpoints
+~~~
 
 ## Try the source adapters
 

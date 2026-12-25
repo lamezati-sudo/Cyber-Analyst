@@ -99,6 +99,8 @@ def grant_import(conn: sa.Connection) -> None:
           EXECUTE format('ALTER ROLE lab_import PASSWORD %L',current_setting('lab.import_password'));
         END $$;
         GRANT SELECT ON users, memberships, integrations TO lab_import;
+        GRANT SELECT (id, name) ON organizations TO lab_import;
+        GRANT SELECT, INSERT ON analyses, entities, observations, relationships, evidence_references TO lab_import;
         GRANT SELECT, INSERT ON datasets, import_runs, source_events, quarantine,
             normalized_events, coverage_intervals, deployments TO lab_import;
         GRANT UPDATE (accepted, rejected, duplicate, conflicting, checkpoint, issues, finished_at)

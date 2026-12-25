@@ -1,6 +1,8 @@
 name: cyber-analyst
 x-manifest: &manifest ./schemas/v1/manifest.schema.json:/contracts/manifest.schema.json:ro
 x-event: &event ./schemas/v1/event.schema.json:/contracts/event.schema.json:ro
+x-policy: &policy ./config/lab-policy.json:/contracts/lab-policy.json:ro
+x-policy-schema: &policy-schema ./schemas/v1/policy.schema.json:/contracts/policy.schema.json:ro
 
 x-backend: &backend
   build:
@@ -53,6 +55,8 @@ services:
     volumes:
       - *manifest
       - *event
+      - *policy
+      - *policy-schema
       - ./fixtures/adapters:/examples:ro
       - type: bind
         source: ${LAB_BUNDLE_ROOT:-./fixtures/public}
@@ -105,6 +109,8 @@ services:
     volumes:
       - *manifest
       - *event
+      - *policy
+      - *policy-schema
       - ./fixtures/public:/bundles:ro
       - ./fixtures/adapters:/examples:ro
     build:

@@ -34,7 +34,7 @@ The first release succeeds when an independent reviewer can import the records, 
 
 **Decision on scope.** The more recent web-to-cloud preview supersedes the earlier recommendation to build full Entra federation first. Both investigations belong in the project. Build them in sequence. The full lab must still meet all 32 checks in section 8. No genuine customer data, public deployment, live cloud subscription or operational response permission is needed to start.
 
-**Current state.** The [local lab](docs/runbooks/local-lab.md) includes authenticated workspaces, PostgreSQL and a React catalog. The [import CLI](docs/runbooks/evidence-import.md) stores versioned observations and reports source health. The [field comparison](docs/source-capabilities.md) distinguishes simulated records from a synthetic CloudTrail envelope. Live collection and alert delivery remain planned work.
+**Current state.** The [local lab](docs/runbooks/local-lab.md) includes authenticated workspaces, PostgreSQL and a React catalog. The [import CLI](docs/runbooks/evidence-import.md) stores versioned observations and reports source health. The [case command](docs/runbooks/investigation.md) evaluates the first four synthetic investigations at a selected cutoff. Live collection and alert delivery remain planned work.
 
 ### Start here — first 90 minutes of week 1
 
@@ -341,12 +341,18 @@ The local suites passed 65 backend tests, 21 fixture contracts, 23 public Node c
 
 ### Week 6 · Feb 8–14 · First complete investigation · 12 h
 
-- [ ] Add scoped identifier indexes and migration 004. Implement event-time lookup, as-of filtering and candidate matching as pure domain functions.
-- [ ] Build each link independently, starting with the SDK-to-S3 operation, then the gateway-to-application mapping, then the edge decision. Attach the matching fields, rule version, validity and reasons for rejected alternatives.
-- [ ] Add a CLI case summary with supported links, unresolved candidates, evidence references, known limits and next evidence. Use the route policy to explain the significance of an unexpected read.
-- [ ] Compare W1–W4 with the baseline evidence and expected outcomes. Repeat with randomized identifiers, new dates, different arrival orders and unrelated background records. Verify intermediate cutoffs as well as final output.
+- [x] Add scoped identifier indexes and migration 004. Implement event-time lookup, as-of filtering and candidate matching as pure domain functions.
+- [x] Build each link independently, starting with the SDK-to-S3 operation, then the gateway-to-application mapping, then the edge decision. Attach the matching fields, rule version, validity and reasons for rejected alternatives.
+- [x] Add a CLI case summary with supported links, unresolved candidates, evidence references, known limits and next evidence. Use the route policy to explain the significance of an unexpected read.
+- [x] Compare W1–W4 with the baseline evidence and expected outcomes. Repeat with randomized identifiers, new dates, different arrival orders and unrelated background records. Verify intermediate cutoffs as well as final output.
 
 **Pass when** W1 and W2 differ only after decisive evidence arrives, W3 preserves independent cloud activity, and W4 counts an attempted operation without claiming access. Save the first end-to-end transcript.
+
+**Verification record.** [Transcript](docs/evaluation/first-investigation.txt) · [Matching rules](backend/app/links.py) · [Assessment](backend/app/investigation.py) · [Migration 004](backend/migrations/versions/004_relationships.py) · [Database tests](backend/tests/test_cases.py) · [CLI comparison](scripts/check_cases.py). All 12 checkpoints matched the baseline evidence, required and forbidden claims and reasons. W1 and W2 had identical observations and decisions through 10:07 UTC. At 10:08 W1 supported one unexpected read. W2 retained the independent cloud read after an SDK identifier mismatch. W3 retained the cloud read after a block. W4 supported a denied attempt and zero observed successful reads.
+
+Three seeded variations per case added 36 checkpoint comparisons with renamed identifiers, changed dates, shuffled inputs and unrelated cloud activity. Three additional arrival orders exercised intermediate visibility. Local checks passed 105 backend tests, 21 fixture contracts, 23 public Node checks and four frontend tests. The original nine private regressions passed separately. The web path is an evidence-based attribution within the simulated scope. Customer delivery and theft remain unresolved.
+
+**Schedule review.** Week 6 was allocated 12 hours. Approximately 16 minutes elapsed between the migration implementation and local transcript verification in this assisted session. Keep 104 hours planned for weeks 7–16. Test material changes and conflicting mappings before expanding the case set.
 
 ### Week 7 · Feb 15–21 · Revisions and conflicting evidence · 12 h
 
@@ -486,7 +492,7 @@ Compare the proposed engine against a conservative exact-identifier baseline and
 
 ### Local operator commands
 
-Run from the repository root. Compose waits for PostgreSQL and runs migrations 001–003 and the synthetic workspace seed before starting the API. The second bootstrap checks that existing demo workspaces can be reused safely. See the [import guide](docs/runbooks/evidence-import.md) for the interactive CLI.
+Run from the repository root. Compose waits for PostgreSQL and runs migrations 001–004 and the synthetic workspace seed before starting the API. The second bootstrap checks that existing demo workspaces can be reused safely. See the [import guide](docs/runbooks/evidence-import.md) and [investigation guide](docs/runbooks/investigation.md) for the interactive CLI.
 
 ```powershell
 python scripts/setup_lab.py
@@ -625,4 +631,4 @@ Time spent and revised estimate
 Next smallest task
 ```
 
-**Next implementation assignment.** Start week 6 with scoped identifier lookup and migration 004. Test the event availability cutoff before matching the first SDK and S3 observations. Keep denied and unknown outcomes distinct.
+**Next implementation assignment.** Start week 7 with migration 005 and stable claim identities. Test that an incompatible second trusted mapping withdraws the affected web link and leaves the original cloud observation intact.

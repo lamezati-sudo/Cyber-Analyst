@@ -397,6 +397,16 @@ def main() -> int:
     parser.add_argument("--user", required=True)
     commands = parser.add_subparsers(required=True, dest="command")
     commands.add_parser("health").add_argument("dataset", type=UUID)
+    case = commands.add_parser("case", help="Explain the evidence visible at a cutoff")
+    case.add_argument("dataset", type=UUID)
+    times = case.add_mutually_exclusive_group(required=True)
+    times.add_argument(
+        "--as-of", metavar="TIMESTAMP", help="Inclusive cutoff with an explicit offset"
+    )
+    times.add_argument(
+        "--checkpoints", action="store_true", help="Use the operator policy checkpoints"
+    )
+    case.add_argument("--json", action="store_true", help="Print structured reports")
     ingest_cmd = commands.add_parser("import")
     ingest_cmd.add_argument("bundle")
     ingest_cmd.add_argument("--batch-size", type=int, default=50)
@@ -421,6 +431,12 @@ def main() -> int:
         )
         db = create_engine()
         actor = authenticate(db, args.user, password)
+        if args.command == "case":
+            from app.cases import investigate, render
+
+            reports = investigate(db, actor, args.dataset, args.as_of)
+            print(json.dumps(reports, sort_keys=True) if args.json else render(reports))
+            return 0
         if args.command == "import":
             result = ingest(
                 db,

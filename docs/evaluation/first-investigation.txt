@@ -1,0 +1,79 @@
+Cyber-Analyst  /  First investigation  /  Synthetic records
+Run python scripts/check_cases.py in the disposable Compose project.
+The host prints selected CLI fields. Only deterministic dataset and synthetic source IDs are shown.
+All times are UTC on 2027-01-04. The comparison uses source IDs for reproducibility.
+
+W1  /  afa2e416834b5d60
+$ importer --user north import afa2e416834b5d60
+$ importer --user north case 84b4e2f6-358f-530a-a5bc-539f39a8cbff --checkpoints --json
+  10:03:01  awaiting_operation  No route escalation
+  Observed reads 0  |  linked attempts 0  |  linked reads 0  |  denials 0  |  escalations 0
+  Evidence  0c2dd2e1c94ab87b 8ab83ca9b1c0ed0b f3ca75d594298b2c
+  10:07:00  awaiting_trace  No route escalation
+  Observed reads 1  |  linked attempts 0  |  linked reads 0  |  denials 0  |  escalations 0
+  Evidence  0c2dd2e1c94ab87b 8ab83ca9b1c0ed0b cd39f80a60dde661 f3ca75d594298b2c
+  10:08:00  matched_success  Escalate for review
+  Observed reads 1  |  linked attempts 1  |  linked reads 1  |  denials 0  |  escalations 1
+  Evidence  0c2dd2e1c94ab87b 46aa6910136eab87 471bf23d095c612b 8ab83ca9b1c0ed0b cd39f80a60dde661 f3ca75d594298b2c
+  sdk_s3  supported  clock_tolerance, service_request_id, account, region, role, action, bucket, key
+  application_gateway  supported  clock_tolerance, trusted_gateway, policy_scope, active_deployment, interaction_id, service, environment, build
+  edge_gateway  supported  final_allow, clock_tolerance, trusted_gateway, policy_scope, edge_id, service, environment
+  /summary should never invoke GetObject on statements. A supported request path reached a successful operation.
+  Next  Review the authorization decision and response or egress evidence.
+
+W2  /  569fc6a88dab3247
+$ importer --user north import 569fc6a88dab3247
+$ importer --user north case 1b5bc5e7-471d-5bf7-b670-0946d8d32e34 --checkpoints --json
+  10:03:01  awaiting_operation  No route escalation
+  Observed reads 0  |  linked attempts 0  |  linked reads 0  |  denials 0  |  escalations 0
+  Evidence  0c2dd2e1c94ab87b 8ab83ca9b1c0ed0b f3ca75d594298b2c
+  10:07:00  awaiting_trace  No route escalation
+  Observed reads 1  |  linked attempts 0  |  linked reads 0  |  denials 0  |  escalations 0
+  Evidence  0c2dd2e1c94ab87b 8ab83ca9b1c0ed0b cd39f80a60dde661 f3ca75d594298b2c
+  10:08:00  request_id_mismatch  No route escalation
+  Observed reads 1  |  linked attempts 0  |  linked reads 0  |  denials 0  |  escalations 0
+  Evidence  0c2dd2e1c94ab87b 46aa6910136eab87 471bf23d095c612b 8ab83ca9b1c0ed0b cd39f80a60dde661 f3ca75d594298b2c
+  sdk_s3  unresolved  service_request_id_mismatch
+  application_gateway  supported  clock_tolerance, trusted_gateway, policy_scope, active_deployment, interaction_id, service, environment, build
+  edge_gateway  supported  final_allow, clock_tolerance, trusted_gateway, policy_scope, edge_id, service, environment
+  /summary should never invoke GetObject on statements. No successful unexpected operation is attributed to this route.
+  Next  Find an SDK attempt for the cloud request ID and review this read separately.
+
+W3  /  cc7da5962140f2ae
+$ importer --user north import cc7da5962140f2ae
+$ importer --user north case b37d409a-b4f9-552e-951d-567b3babb3d6 --checkpoints --json
+  10:03:01  blocked_at_edge  No route escalation
+  Observed reads 0  |  linked attempts 0  |  linked reads 0  |  denials 0  |  escalations 0
+  Evidence  0c2dd2e1c94ab87b 8ab83ca9b1c0ed0b f3ca75d594298b2c
+  10:07:00  blocked_at_edge  No route escalation
+  Observed reads 1  |  linked attempts 0  |  linked reads 0  |  denials 0  |  escalations 0
+  Evidence  0c2dd2e1c94ab87b 8ab83ca9b1c0ed0b cd39f80a60dde661 f3ca75d594298b2c
+  10:08:00  blocked_at_edge  No route escalation
+  Observed reads 1  |  linked attempts 0  |  linked reads 0  |  denials 0  |  escalations 0
+  Evidence  0c2dd2e1c94ab87b 8ab83ca9b1c0ed0b cd39f80a60dde661 f3ca75d594298b2c
+  edge_gateway  unresolved  blocked_at_edge, missing_candidate
+  /summary should never invoke GetObject on statements. No successful unexpected operation is attributed to this route.
+  Next  Check independent workload activity for the same interval.
+
+W4  /  3d28ef10c64185bb
+$ importer --user north import 3d28ef10c64185bb
+$ importer --user north case e11d1cba-2f1f-5797-8f26-641199c6af0d --checkpoints --json
+  10:03:01  awaiting_operation  No route escalation
+  Observed reads 0  |  linked attempts 0  |  linked reads 0  |  denials 0  |  escalations 0
+  Evidence  0c2dd2e1c94ab87b 8ab83ca9b1c0ed0b f3ca75d594298b2c
+  10:07:00  awaiting_trace  No route escalation
+  Observed reads 0  |  linked attempts 0  |  linked reads 0  |  denials 1  |  escalations 0
+  Evidence  0c2dd2e1c94ab87b 8ab83ca9b1c0ed0b cd39f80a60dde661 f3ca75d594298b2c
+  10:08:00  matched_denial  No route escalation
+  Observed reads 0  |  linked attempts 1  |  linked reads 0  |  denials 1  |  escalations 0
+  Evidence  0c2dd2e1c94ab87b 46aa6910136eab87 471bf23d095c612b 8ab83ca9b1c0ed0b cd39f80a60dde661 f3ca75d594298b2c
+  sdk_s3  supported  clock_tolerance, service_request_id, account, region, role, action, bucket, key
+  application_gateway  supported  clock_tolerance, trusted_gateway, policy_scope, active_deployment, interaction_id, service, environment, build
+  edge_gateway  supported  final_allow, clock_tolerance, trusted_gateway, policy_scope, edge_id, service, environment
+  /summary should never invoke GetObject on statements. The linked attempt was denied.
+  Next  Review the application authorization decision for the denied operation.
+
+Limits
+Observed counts cover visible records only. Collection completeness is unverified.
+No response or egress evidence establishes client delivery, transfer size or theft.
+A rule match or advisory cannot establish exploitation, intent or operator identity.

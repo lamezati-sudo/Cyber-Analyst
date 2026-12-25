@@ -17,6 +17,8 @@ Enter the generated `NORTH_PASSWORD` from your private `.env` at the prompt. Nev
 
 On a fresh volume this example accepts six observations. Repeat the last command. The new run should have a different run ID, the same dataset ID and six duplicates. Refresh the [local catalog](http://127.0.0.1:8080/) as north to see the bundle. The catalog also shows the original Case 014. Use the CLI to review provenance.
 
+For the four starter datasets, [run a case investigation](investigation.md) using the returned dataset UUID. The case command applies the operator's route policy after import. It keeps correlation decisions separate from source parsing.
+
 ## Follow a record
 
 Copy `dataset_id` and `example_reference` from the result. Replace the uppercase placeholders below. An issue's `reference` also works with inspect.

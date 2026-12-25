@@ -78,6 +78,7 @@ jobs:
       - run: docker compose --profile test run --build --rm test
       - run: docker compose --profile tools build importer
       - run: python3 scripts/check_import.py
+      - run: python3 scripts/check_cases.py
       - run: python3 scripts/check_stack.py --cycle
       - uses: actions/setup-node@v6
         with: {node-version: '24'}
