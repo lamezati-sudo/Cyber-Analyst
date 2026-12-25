@@ -14,7 +14,7 @@ python -m benchmarks.identity.generate --check
 python -m benchmarks.identity.score
 ~~~
 
-The first command reads only the pages available at that time. The second shows all four handoffs. JSON includes the visible evidence index, arrival times, per-request policy context, conflicting mappings and links from each session to the exact object records. All times are UTC. Find the original records by looking up the short references in the [operator catalog](../../config/identity.json) and opening the named [export](../../fixtures/identity/). There is no identity panel in the browser yet.
+The first command reads only the pages available at that time. The second shows all four handoffs. JSON includes the visible evidence index, arrival times, per-request policy context, conflicting mappings and links from each session to the exact object records. All times are UTC. Find the original records by looking up the short references in the [operator catalog](../../config/identity.json) and opening the named [export](../../fixtures/identity/). After an authenticated save, the browser Sources page shows delivery counts and lag for all seven feeds. The four identity decisions are available through the CLI.
 
 | Cutoff | What changed | Defensible conclusion |
 |---|---|---|

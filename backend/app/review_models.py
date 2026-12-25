@@ -110,7 +110,11 @@ class Interval(Contract):
 
 
 class SourceHealth(Contract):
-    source: Source
+    # The identity archive publishes delivery counts only. Its rows cannot become web case evidence.
+    source: (
+        Source
+        | Literal["cloud", "signins", "directory", "mapping", "resolution", "bucket", "trust"]
+    )
     accepted: int
     last_accepted_at: AwareDatetime | None
     last_available_at: AwareDatetime | None

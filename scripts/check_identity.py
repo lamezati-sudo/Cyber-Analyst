@@ -9,6 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from backend.identity.handoff import history, inputs, render  # noqa: E402
+from check_stack import SESSION, Browser  # noqa: E402
 from identity_lab import ROOT, TIMES, run  # noqa: E402
 
 
@@ -67,6 +68,34 @@ def main():
         cwd=ROOT,
     )
     assert counts.splitlines() == [b"38|1|1", b"4"]
+    # A new feed must not invalidate the browser's complete source list.
+    port = os.environ.get("LAB_PORT", env["LAB_PORT"])
+    browser = Browser(f"http://127.0.0.1:{port}")
+    browser.login({"username": "north", "password": env["NORTH_PASSWORD"]})
+    try:
+        body = browser.request("/api/v1/sources?limit=100", [200])
+        (delivery,) = [
+            row for row in json.loads(body)["items"] if row["parser_version"] == "saml-lab-1.0"
+        ]
+        assert {s["source"]: s["accepted"] for s in delivery["sources"]} == {
+            "cloud": 30,
+            "signins": 2,
+            "directory": 1,
+            "mapping": 2,
+            "resolution": 1,
+            "bucket": 1,
+            "trust": 1,
+        }
+        for marker in (
+            b"accessKeyId",
+            b"ASIA",
+            b"sessionToken",
+            b"secretAccessKey",
+            b"issuer_alias",
+        ):
+            assert marker not in body
+    finally:
+        browser.request(SESSION, [204], method="DELETE")
     print("Identity archive passed. 38 observations, four stable handoffs and reader denied.")
 
 

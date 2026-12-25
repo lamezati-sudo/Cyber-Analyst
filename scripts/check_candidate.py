@@ -25,6 +25,23 @@ def verify() -> None:
     paths = snapshot["objects"]
     if not paths or "backend/app" not in paths or "config/lab-policy.json" not in paths:
         raise SystemExit("Incomplete candidate manifest")
+    # Keep the published Web candidate intact. M1 changes just the delivery
+    # source type in the app tree and pins the separate identity inputs.
+    identity = json.loads((ROOT / "docs/evaluation/m1-inputs.json").read_bytes())
+    if (
+        identity["base"] != snapshot["candidate"]
+        or identity["base_app"] != paths["backend/app"]
+        or set(identity["objects"])
+        != {
+            "backend/app",
+            "backend/identity",
+            "benchmarks/identity",
+            "config/identity.json",
+            "fixtures/identity",
+        }
+    ):
+        raise SystemExit("M1 does not extend the recorded Web candidate")
+    paths = {**paths, **identity["objects"]}
     actual = {}
     for line in git("ls-tree", "HEAD", "--", *paths).splitlines():
         meta, path = line.split("\t", 1)
@@ -33,7 +50,7 @@ def verify() -> None:
         raise SystemExit(
             "Frozen files differ. Evaluate the recorded candidate or freeze a new one."
         )
-    print("Verified", len(paths), "frozen inputs for", snapshot["candidate"])
+    print("Verified", len(paths), "M1 inputs extending", snapshot["candidate"])
 
 
 if __name__ == "__main__":
