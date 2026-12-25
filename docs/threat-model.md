@@ -1,6 +1,6 @@
 # Threat model · Local investigation preview
 
-**Scope** · NovaBank Lab and Harbor Lab use synthetic evidence on one trusted computer. The [workspace runbook](runbooks/local-lab.md) documents sessions, membership and network boundaries. The [import guide](runbooks/evidence-import.md) covers file limits, original bytes, role restrictions and transaction recovery. The standalone fixture exercise remains public. The [security review](evaluation/security-review.md) records the checks and their limits.
+**Scope** · NovaBank Lab and Harbor Lab use synthetic evidence on one trusted computer. The [workspace runbook](runbooks/local-lab.md) documents sessions, membership and network boundaries. The [import guide](runbooks/evidence-import.md) covers file limits, original bytes, role restrictions and transaction recovery. The standalone fixture exercise remains public. The [security review](evaluation/security-review.md) records the checks and their limits. See [private reporting](../SECURITY.md) for a suspected failure, [source support](support-matrix.md) for parser boundaries and the [sample handoff](evaluation/handoff.md) for the export surface.
 
 ## What needs protection
 

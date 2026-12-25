@@ -1,0 +1,7 @@
+{
+  "run_id": "01fa424143fc00aec712e6dbf84c9c70bd9522a07506fdf1bd894cbcd822de6a",
+  "candidate_commit": "35ad2af0a605310ca3de0d71bccdef07bb6047f6",
+  "elapsed_seconds": 55.139,
+  "repeat_elapsed_seconds": 40.271,
+  "scope": "Compose test run including startup, migrations, imports, analysis, replay and serialization. Excludes build, teardown and grading."
+}

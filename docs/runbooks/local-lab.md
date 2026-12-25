@@ -56,7 +56,44 @@ The analyst opens the investigation queue. The reader opens Datasets. A clean qu
 - Run `docker compose stop` to stop services. Repeat `docker compose up --build -d web` to resume. The named database volume persists. Keep its original `.env`. Setup preserves existing files. Changing a password in the file does not rotate it in PostgreSQL.
 - If port 8080 is busy, set an available `LAB_PORT` in `.env` and repeat startup. Use the same port in the browser. Clear conflicting exported variables first. Never publish expanded Compose configuration, the environment file, browser cookies or database logs.
 - If the database stops, run `docker compose start db` and repeat the smoke test. During an outage neither a valid cookie nor a new login can retrieve workspace data. An already loaded page may still display earlier results.
-- For another **fresh** exercise use a separate checkout, newly generated secrets and a different Compose project name and port. Avoid deleting a volume to fix authentication.
+
+## Troubleshooting
+
+| Symptom | Check |
+|---|---|
+| The Docker command or daemon is unavailable | Run `docker version` and `docker compose version`. Start the Linux engine and wait for both client and server details. The first build needs network access to registries. |
+| Startup fails before containers start | Run `python scripts/setup_lab.py` and `docker compose --profile test config --quiet` from the repository root. Keep the generated file alongside `compose.yaml`. Clear conflicting shell variables or start a fresh terminal. |
+| Bootstrap exits | Exit code 0 after migration is normal. For a failure check `docker compose ps -a` and inspect `docker compose logs --tail 40 bootstrap` privately. Confirm the project and original credentials. Keep logs private. |
+| Sign-in fails or the page shows 401 | The initial sign-in challenge is expected. Use `127.0.0.1`, the configured port, lowercase usernames and only the password value. Check for expired or revoked sessions. Wait for the rate limit to clear after repeated attempts. |
+| Original credentials are lost | Preserve the old volume. A new password file will not recover access. Start a separate disposable lab using the steps below. |
+| Queue is empty or missing | Sign in as `north` and run the [example loader](review-api.md#open-a-saved-case), then choose **Refresh**. Check that the importer was built in the same Compose project. The reader sees only the catalog. |
+| The lab is not ready after restart | Wait for the database and API to become healthy, then repeat `python scripts/check_stack.py`. If upgrading the code, rebuild the web service and importer. |
+
+## Reset without deleting an existing lab
+
+A reset here means a new workspace, with the original volume retained. Different checkouts alone can still select the same project because the Compose file names it explicitly. Stop the original lab and sign out before switching. Use a new browser profile for the fresh lab because cookies for a host can be shared across ports.
+
+1. In a **new terminal** use a fresh checkout of the same revision. Leave the old checkout and its `.env` intact. Run `docker compose ls -a` and `docker volume ls`. Choose a previously unused project name and an available loopback port. The examples assume `cyber-analyst-practice` and `18081` are unused. Change both as needed.
+2. Set the following variables for this terminal. Keep using this terminal for all commands in the new project.
+
+**Windows PowerShell**
+
+~~~powershell
+$env:COMPOSE_PROJECT_NAME = "cyber-analyst-practice"
+$env:LAB_PORT = "18081"
+~~~
+
+**Ubuntu shell**
+
+~~~sh
+export COMPOSE_PROJECT_NAME=cyber-analyst-practice
+export LAB_PORT=18081
+~~~
+
+3. Repeat the [startup steps](#start-from-the-repository-root) from the new checkout. Setup generates its own credentials. Open the selected port, for example `http://127.0.0.1:18081/`. Verify the queue begins empty before loading examples.
+4. To stop this exercise run `docker compose stop` in the same terminal. Save the project name, port and corresponding checkout for reuse. To resume the original lab, return to its checkout in the original terminal and run `docker compose up -d web`.
+
+This procedure retains both volumes. It does not purge evidence. Removing volumes is destructive. Avoid global cleanup commands and never remove the original volume to troubleshoot credentials.
 
 ## Safety boundary
 

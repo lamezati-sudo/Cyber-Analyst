@@ -1,0 +1,46 @@
+{
+  "candidate": "35ad2af0a605310ca3de0d71bccdef07bb6047f6",
+  "policy": "policy-v1",
+  "schema": "event-v1",
+  "migration": "010",
+  "seeds": [
+    19,
+    47
+  ],
+  "host": {
+    "model": "Dell Inspiron 15 3520",
+    "cpu": "Intel Core i5-1155G7",
+    "cores": 4,
+    "threads": 8,
+    "memory_bytes": 25495838720,
+    "os": "Windows 11 Home 26300",
+    "python": "3.14.6",
+    "node": "24.17.0"
+  },
+  "guest": {
+    "docker": "29.10.2",
+    "compose": "5.8.1",
+    "os": "Linux",
+    "cpus": 8,
+    "memory_bytes": 12406341632,
+    "python": "3.14.11",
+    "postgresql": "17.12"
+  },
+  "objects": {
+    "backend/Dockerfile": "0fab2c4851c196309a117fd33f34fd000dae38ca",
+    "backend/app": "b865ed414028dfca30178d5249c520569ad820e5",
+    "backend/migrations": "c2a2a6b49fe781188aeb7615383a409018e5b5af",
+    "backend/pyproject.toml": "6c9bc457270440cfa9343f42bf66a58ac78369d8",
+    "backend/tests/replay_lab.py": "0f9d636fabdae2342525787bed6e551a1bad5b82",
+    "backend/uv.lock": "eb85f97b8cde44c64d493d200190ae9c87a3cc78",
+    "benchmarks/web/expected": "ce2170b36b6da4be66d7e15b3e0c9adbfc2846b2",
+    "compose.yaml": "8afe713feffcc3084df785f7d3add2f553e6d77b",
+    "config/lab-policy.json": "280807855fa35ff226b947f2b2f7072029885bb0",
+    "fixtures/adapters": "482b05821375d576eb294e811853927d0abd78cf",
+    "fixtures/public": "348cbeddf0b1f9feee54014966e350e94424570f",
+    "frontend/package-lock.json": "183dfd0b06483b46b8d95363c178de4f7fd4ea82",
+    "frontend/src": "ad72806b94f9d7ebb8cbf8180a420e76ba6c304a",
+    "schemas/v1": "2783edd5eeaa34e09644ce4a9a10ab1c0d502958",
+    "scripts/score.py": "93ba8334d11929a34aee30849a91b5b222b94e3d"
+  }
+}

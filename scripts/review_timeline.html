@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-@HASH@'; base-uri 'none'; form-action 'none'">
+<title>Portal review · @CASE@</title>
+<style>
+* { box-sizing: border-box }
+body { margin: auto; max-width: 54rem; padding: 1rem; background: #f4f6f8; color: #142637; font: 1rem/1.5 system-ui, sans-serif }
+header { padding: .6rem 0 1rem }
+b { color: #0b675d; letter-spacing: .1em; font-size: .85rem }
+h1, h2, p { margin: 0 0 .5rem }
+h2 { font-size: 1.2rem; text-transform: capitalize }
+input, button { padding: .55rem; border: 1px solid #526b7f; border-radius: .4rem; font: inherit }
+input { width: min(100%, 25rem) }
+button { color: white; background: #17475c; cursor: pointer }
+output { display: block; padding-top: .5rem }
+article { margin-bottom: 1rem; padding: 1rem; background: white; border: 1px solid #ccd9df; border-left: 4px solid #147d72; border-radius: .5rem }
+dl { display: grid; margin: .5rem 0 0; grid-template-columns: minmax(8rem, 1fr) 3fr; overflow-wrap: anywhere }
+dt, dd { margin: 0; padding: .25rem; border-top: 1px solid #e0e8ee }
+dt { color: #395367 }
+dd { font: .95rem/1.5 ui-monospace, monospace }
+@media (max-width: 32rem) { dl { display: block } dd { border: none } }
+</style>
+</head>
+<body>
+<header>
+<b>NOVABANK LAB · FICTIONAL EVIDENCE</b>
+<h1>Portal review · @CASE@</h1>
+<p>4 January 2027 · 10:08 UTC cutoff · Ordered by occurrence</p>
+<label for="query">Search records by source, field, identifier or time</label><br>
+<input type="search" id="query" autocomplete="off" spellcheck="false">
+<button type="button">Clear</button>
+<output aria-live="polite"></output>
+</header>
+<main>
+@RECORDS@
+</main>
+<script>
+const search = document.querySelector('input');
+const rows = [...document.querySelectorAll('article')];
+const count = document.querySelector('output');
+function filter() {
+  const term = search.value.trim().toLowerCase();
+  for (const row of rows) row.hidden = !row.textContent.toLowerCase().includes(term);
+  count.textContent = rows.filter(row => !row.hidden).length + ' of ' + rows.length + ' records';
+}
+search.addEventListener('input', filter);
+document.querySelector('button').addEventListener('click', () => {
+  search.value = '';
+  filter();
+  search.focus();
+});
+filter();
+</script>
+</body>
+</html>

@@ -2,47 +2,98 @@
 
 **Did a suspicious web request cause a cloud read, or did the two just happen seconds apart?**
 
-Cyber-Analyst is a local investigation lab for testing what evidence supports that link. Start with two nearly identical cases. Review the firewall and cloud records, make a decision, then reveal the application trace. Compare what changed and what remains unknown.
+Cyber-Analyst is a local investigation lab. Compare two nearly identical incidents, inspect the evidence behind each link and replay what the analyst could have known at a particular time. When a late gateway record contradicts an earlier decision, the original handoff remains available alongside the correction.
 
-**Status · Week 12.** The [security and reliability review](docs/evaluation/security-review.md) covers workspace isolation, session revocation, report redaction, recovery and measured case performance in the synthetic lab. [Read an example handoff](docs/evaluation/handoff.md) or [follow the browser walkthrough](docs/runbooks/handoffs.md) to verify how late evidence changes a decision while the original report stays reproducible.
+[Watch the one-minute walkthrough](docs/walkthrough.mp4) · [Read a redacted handoff](docs/evaluation/handoff.md) · [Inspect benchmark results](docs/evaluation/results.md)
 
-## Replay all ten investigations
+**Scope** · All evidence is fictional. The lab works with bounded files on a trusted computer. It has no live network collector, vulnerability scanner or alert delivery service. It cannot establish exploitation, theft or a human identity from a successful read. See the [support matrix](docs/support-matrix.md) and [security review](docs/evaluation/security-review.md).
 
-With Docker Compose running Linux containers and Python 3.11 or later, run these commands from the repository root. Use `python3` on Ubuntu.
+The [independent evaluation kit](docs/evaluation/review.md) includes matched exercises, a local searchable timeline and a grading rubric. Human evaluation is pending. No project license has been selected.
+
+## Choose a starting point
+
+| Goal | What you need |
+|---|---|
+| [Compare evidence offline](#try-the-investigation) | Node.js 24. No packages, credentials or Docker. |
+| [Explore the browser and export a case](#start-the-local-lab) | Docker with Linux containers and Compose, Python 3.11+ and a browser. No cloud account or real credentials. |
+| [Replay ten investigations](#replay-all-ten-investigations) | Docker and Python. The scorer uses a separate temporary database. |
+
+Clone once or extract the repository archive. Run commands from the repository root. On Ubuntu replace `python` with `python3`.
 
 ~~~sh
-python scripts/setup_lab.py
-python scripts/score.py
+git clone https://github.com/lamezati-sudo/Cyber-Analyst.git
+cd Cyber-Analyst
 ~~~
 
-The scorer starts a temporary test database, compares decisions with external answer keys and repeats each delivery. It exits unsuccessfully on disagreement. [See the ten case results](docs/evaluation/queue.txt) or [inspect the queue and rule catalog](docs/runbooks/queue.md).
+## Try the investigation
 
-## What changes when the gateway contradicts itself?
+Read the [analyst brief](docs/analyst-brief.md). Start at 10:07 UTC.
 
-At 10:08 UTC, an allowed request connects to a successful S3 read. At 10:09, a second trusted mapping points to a different interaction. Cyber-Analyst withdraws the attribution and keeps the read, both mappings and the earlier decision. [See the claim diff](docs/evaluation/revisions.txt) or [replay the contradiction](docs/runbooks/revisions.md).
+~~~sh
+node benchmarks/web/inspect.js cloud
+~~~
 
-## See the first investigation
+Both cases show an allowed request and a successful S3 read. Before revealing the next record, decide whether that establishes a connection. Now advance one minute.
 
-At 10:07 UTC, two datasets show the same allowed web request and successful cloud read. At 10:08, the SDK request ID matches the cloud request in only one dataset. The other read remains independent. [Read the recorded comparison](docs/evaluation/first-investigation.txt) or [run all four cases](docs/runbooks/investigation.md).
+~~~sh
+node benchmarks/web/inspect.js trace
+~~~
+
+Follow `edge_id` through the gateway, then `interaction_id` to the application. Compare the application's `sdk_request_id` with the cloud `request_id`. They match in Case 01 and differ in Case 02. Check the operation, workload, resource and time as well. [Compare the recorded decisions](docs/evaluation/first-investigation.txt).
+
+~~~sh
+node benchmarks/web/inspect.js trace 3 4
+~~~
+
+Case 03 was blocked at the edge. Case 04 reached the storage service and was denied. Use `edge` in place of `trace` to return to the earliest checkpoint. The offline exercise prints available records and leaves the judgment to you. The backend below computes and saves decisions.
 
 ## Start the local lab
 
-With Docker Compose running Linux containers and Python 3.11+ installed, run these commands from the repository root. On Ubuntu use `python3` for the two Python commands.
+Start Docker (on Windows, Docker Desktop with Linux containers). The first build downloads public packages and container images. Use a trusted single-user computer and keep the service on loopback.
 
 ~~~sh
 python scripts/setup_lab.py
+docker compose --profile test config --quiet
+python scripts/check_compose.py
 docker compose up --build -d web
 python scripts/check_stack.py
 ~~~
 
-To populate the queue with six synthetic investigations, run these commands and enter the generated `NORTH_PASSWORD` from your local `.env` at the prompt.
+Look for `Readiness, login, isolation and logout passed.` The initial investigation queue is empty. Open the generated `.env` privately in an editor. The next command sequence prompts for the value of `NORTH_PASSWORD`. Enter it at the prompt and keep the file out of screenshots.
 
 ~~~sh
 docker compose --profile tools build importer
 python scripts/demo_reviews.py
 ~~~
 
-Open [the lab](http://127.0.0.1:8080/) as `north`. Search for `b5e1304f` and select **Web request**. Follow **Compare claim revisions** to see the conflicting gateway records. Switch the cutoff to 10:08 UTC, then **Reset to latest** to see why the 10:09 decision changed. Use **Notes and exports** to cite evidence and download a redacted report. Sign out and try `south` with `SOUTH_PASSWORD` for the catalog-only reader view. Both users see Case 014 under Datasets with different summaries. Keep credentials private and leave HTTP bound to loopback. See the [review walkthrough and API](docs/runbooks/review-api.md) and [Windows and Ubuntu runbook](docs/runbooks/local-lab.md).
+The loader prints six bundle IDs, decision reasons and analysis IDs. Open [http://127.0.0.1:8080/](http://127.0.0.1:8080/) and sign in as `north` with the same password.
+
+1. Search for `b5e1304f` and open **Web request**. Choose 10:08 UTC on January 4, 2027. At this cutoff the evidence supports a link to one successful read.
+2. Choose **Reset to latest**, then **Compare claim revisions**. At 10:09 the same edge ID maps to two interactions. The web attribution is withdrawn and the independent cloud read remains. [Inspect the change](docs/evaluation/revisions.txt).
+3. Open **Notes and exports** and export Markdown. Compare the reason `conflicting_mapping`, the evidence ledger and the next check with the [sample handoff](docs/evaluation/handoff.md). Fresh installations generate their own record and report IDs.
+4. Sign out. Try `south` with `SOUTH_PASSWORD` for a catalog-only reader in another workspace. Compare the two summaries of Case 014 under **Datasets**.
+
+The [browser guide](docs/runbooks/review-api.md) also walks through the first two cases. See [cited notes and exports](docs/runbooks/handoffs.md) to reproduce a previous report after an edit.
+
+### Stop, restart or reset
+
+Stop the lab with `docker compose stop`. Keep its `.env` and database volume together. To resume the same lab, run the following commands.
+
+~~~sh
+docker compose up -d web
+python scripts/check_stack.py
+~~~
+
+For a clean reset without losing the original evidence, [start a separate project with fresh storage](docs/runbooks/local-lab.md#reset-without-deleting-an-existing-lab). For port conflicts, missing credentials or startup errors, see [troubleshooting](docs/runbooks/local-lab.md#troubleshooting).
+
+## Replay all ten investigations
+
+~~~sh
+python scripts/setup_lab.py
+python scripts/score.py --check
+~~~
+
+The scorer compares decisions with external keys, repeats every delivery and compares the output with the [published transcript](docs/evaluation/queue.txt). Expect `10 passed, 0 failed.` and zero replay additions. A mismatch returns a nonzero exit code. See the [rule catalog](docs/runbooks/queue.md), [benchmark methods and limitations](docs/evaluation/results.md) and [separate timing measurements](docs/evaluation/security-review.md#bounded-laptop-measurement). Technical tests alone cannot measure time saved by analysts.
 
 ## Import and replay six records
 
@@ -64,19 +115,6 @@ docker compose run --rm --no-deps importer --user north case DATASET_UUID --chec
 ## Try the source adapters
 
 Use the [health walkthrough](docs/runbooks/evidence-import.md#check-source-health) to compare an unavailable gateway with a covered interval that contains no object data events. The [capability report](docs/source-capabilities.md) explains which fields come from simulations, which provider-shaped records were tested and what remains unverified.
-
-## Try the investigation
-
-Read the [analyst brief](docs/analyst-brief.md). From a local checkout with Node.js installed, compare the first two cases at the cloud checkpoint. Decide which record would justify linking the events before revealing the trace.
-
-~~~sh
-node benchmarks/web/inspect.js cloud
-node benchmarks/web/inspect.js trace
-~~~
-
-Use `edge` to return to the earliest checkpoint. Each command prints only the records available at that time. Compare the SDK and service request IDs, then write a short handoff. Use `node benchmarks/web/inspect.js trace 3 4` to compare a firewall block with a denial by the storage service.
-
-The exercise contains fictional data, including simulated arrival times. It does not monitor a network or contact a cloud service.
 
 ## Verify the project
 
@@ -103,7 +141,8 @@ The frozen v1 validator reports four starter bundles, 12 checkpoints and six pla
 | [Decision record](docs/decisions/001-release-scope.md) | Understand the intended release and the first two decisions |
 | [Scenario data](fixtures/public/) and [contract guide](docs/fixture-contract.md) | Inspect source boundaries, policy, record format and grading rules |
 | [Benchmark keys](benchmarks/web/expected/) | Review the decision requirements for all ten synthetic cases |
+| [Schema reference](docs/schema-reference.md) and [support matrix](docs/support-matrix.md) | Follow an observation from the input file to a cited report and check supported sources |
 | [Threat model](docs/threat-model.md) and [verification log](docs/baseline.md) | Review assumptions, test evidence and limitations |
 | [Implementation plan](IMPLEMENTATION_PLAN.md) | Follow the weekly build and acceptance checks |
 
-Please use synthetic examples in issues. Never attach customer records, private logs, session material or credentials.
+See [Contributing](CONTRIBUTING.md) for tests and fictional reproductions. Use [security reporting](SECURITY.md) for sensitive concerns. Keep customer records, private logs, credentials and session material out of public issues.

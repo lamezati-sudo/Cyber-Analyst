@@ -1,6 +1,6 @@
 # Reviewer guide · NovaBank Lab
 
-Use the [analyst brief](analyst-brief.md) for discovery interviews. Keep the independent week 14 exercise separate from these conversations.
+Use the [analyst brief](analyst-brief.md) for discovery interviews. Keep the [matched evaluation sessions](evaluation/review.md) separate from these conversations. The [first technical evaluation](evaluation/results.md#independent-technical-exercise) used the reserved automated case.
 
 ## Discovery interviews
 

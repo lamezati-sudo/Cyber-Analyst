@@ -64,6 +64,18 @@ jobs:
       - run: uv run --locked ruff format --check app migrations tests ../scripts
       - run: uv run --locked mypy
 
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.14'}
+      - run: python scripts/check_candidate.py
+      - run: python scripts/setup_lab.py
+      - run: python scripts/benchmark.py --check
+
   stack:
     runs-on: ubuntu-latest
     timeout-minutes: 15

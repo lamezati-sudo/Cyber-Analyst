@@ -14,6 +14,10 @@ In Markdown, each E-number points to the evidence ledger in the same file. JSON 
 
 Review **Computed claims and citations** alongside **Supported links** and **Rejected or unresolved links**. Each link lists matching attributes, confidence, reasons and supporting observations. Denials are separate from successful activity. An object alias groups a distinct bucket and key seen in successful reads inside this decision. Aliases have no meaning across reports. Missing coverage or an empty denial list cannot rule out activity. A cloud read alone does not establish delivery to a client.
 
+## Keep separate operations in the handoff
+
+The suggested next record addresses the primary route decision. Check each observed operation before closing a case. If a cloud success has no matching SDK request, review that read independently. If an application attempt still lacks a result, request its service audit record. A later denial for one request leaves any separate success open for attribution. Add a cited assessment for each unresolved thread and check that the receiving analyst can identify the next source to consult. The private note body stays out of the export.
+
 ## Disclosure boundary
 
 - A report describes the published investigation for one authorized workspace, case, dataset and analysis. The saved decision includes the observations and competing explanations visible at that cutoff. It excludes later evidence, quarantined inputs, unpublished experiments and unobserved traffic.

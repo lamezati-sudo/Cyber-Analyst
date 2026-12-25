@@ -34,7 +34,7 @@ The first release succeeds when an independent reviewer can import the records, 
 
 **Decision on scope.** The more recent web-to-cloud preview supersedes the earlier recommendation to build full Entra federation first. Both investigations belong in the project. Build them in sequence. The full lab must still meet all 32 checks in section 8. No genuine customer data, public deployment, live cloud subscription or operational response permission is needed to start.
 
-**Current state.** The [local lab](docs/runbooks/local-lab.md) includes authenticated workspaces, PostgreSQL and a [browser queue and case view](docs/runbooks/review-api.md). Reviewers can change cutoffs, inspect redacted records, compare claim revisions, cite evidence in notes and [export a frozen handoff](docs/runbooks/handoffs.md). The [Week 12 security review](docs/evaluation/security-review.md) covers isolation, recovery and a bounded performance measurement. The preview remains feature-frozen for release checks. The [import CLI](docs/runbooks/evidence-import.md) stores versioned observations and reports source health. The [queue and scorer](docs/runbooks/queue.md) support all ten synthetic investigations, scoped evidence and repeat delivery checks. Live collection and external alert delivery remain planned work.
+**Current state.** The [local lab](docs/runbooks/local-lab.md) includes authenticated workspaces, PostgreSQL and a [browser queue and case view](docs/runbooks/review-api.md). Reviewers can change cutoffs, inspect redacted records, compare claim revisions, cite evidence in notes and [export a frozen handoff](docs/runbooks/handoffs.md). The [Week 12 security review](docs/evaluation/security-review.md) covers isolation, recovery and a bounded performance measurement. The [frozen benchmark](docs/evaluation/results.md) reproduced across two clean runs. The [walkthrough](docs/walkthrough.mp4) and [reviewer kit](docs/evaluation/review.md) are ready. Human evaluation and licensing remain pending. The [import CLI](docs/runbooks/evidence-import.md) stores versioned observations and reports source health. The [queue and scorer](docs/runbooks/queue.md) support all ten synthetic investigations, scoped evidence and repeat delivery checks. Live collection and external alert delivery remain planned work.
 
 ### Start here — first 90 minutes of week 1
 
@@ -453,30 +453,43 @@ All 164 backend tests, 23 root Python tests, 23 public Node checks, nine private
 
 ### Week 13 · Mar 29–Apr 4 · Benchmark and release candidate · 11 h
 
-- [ ] Freeze the candidate's rule configuration and fixture versions. Record commit, runtime versions, seeds and test hardware.
-- [ ] Run W1–W10 and the comparison methods in section 6. Include repeated inputs, shuffled ordering and withheld evidence. Test both positive and negative examples.
-- [ ] Create `docs/evaluation/results.md` and a machine-readable report. Include denominators, failure examples, known unsupported fields and instructions to reproduce each result.
-- [ ] Prepare matched exercises, a scoring rubric and a short reviewer feedback form. Keep author notes and the answer key out of the reviewer materials.
+- [x] Freeze the candidate's rule configuration and fixture versions. Record commit, runtime versions, seeds and test hardware.
+- [x] Run W1–W10 and the comparison methods in section 6. Include repeated inputs, shuffled ordering and withheld evidence. Test both positive and negative examples.
+- [x] Create `docs/evaluation/results.md` and a machine-readable report. Include denominators, failure examples, known unsupported fields and instructions to reproduce each result.
+- [x] Prepare matched exercises, a scoring rubric and a short reviewer feedback form. Keep author notes and the answer key out of the reviewer materials.
 
 **Pass when** a second clean run reproduces all deterministic outcomes. Report performance timings separately from correctness results.
+
+**Verification record.** [Candidate manifest](docs/evaluation/candidate.json) · [Results](docs/evaluation/results.md) · [Machine-readable observations](docs/evaluation/results.json) · [Separate timings](docs/evaluation/timings.json). Two new test databases produced identical decisions across 22 fixed, 44 shuffled and four additional challenge checkpoints. The engine recovered 3/3 fixed positive attempts with 0/7 false links and no duplicate updates. The exact comparison tied the fixed result but linked a request after deployment evidence was removed. The temporal comparison produced five false links on the seven unsupported fixed pairs. The evaluator runs in CI.
 
 ### Week 14 · Apr 5–11 · Independent evaluation · 10 h
 
 - [ ] Aim for six to ten volunteers if feasible. Include practitioners and instructors where available. Use the same basic briefing and fictional evidence for all reviewers.
 - [ ] Alternate tool order and case assignment. Record time to a correct handoff, evidence inspected, missed facts, unsupported links and timeouts. Separate data preparation from investigation time.
-- [ ] Run at least one unseen variation from a reviewer if available. Record the initial outcome before changing rules. Obtain consent for any public attribution or quotation.
-- [ ] Turn each confirmed defect into a failing test, apply the smallest correction and rerun the suite. Label previously seen scenarios as regression cases after tuning.
+- [x] Run at least one unseen variation from a reviewer if available. Record the initial outcome before changing rules. Obtain consent for any public attribution or quotation. **Technical exercise only.** The independent author was automated. No human-authored variation was available.
+- [x] Turn each confirmed defect into a failing test, apply the smallest correction and rerun the suite. Label previously seen scenarios as regression cases after tuning.
 
 **Pass when** findings and limitations are documented honestly. If reviewers are unavailable, publish technical test results only and mark human evaluation pending.
 
+**Verification record.** [Facilitator protocol](docs/evaluation/review.md) · [Handout](docs/evaluation/reviewer-brief.md) · [Technical outcome](docs/evaluation/results.md#independent-technical-exercise). Both isolated exercises matched the source and manifest digests. The timeline and assisted lab showed six records per exercise. The private first run was saved before grading. Evidence sets matched at all three cutoffs. The [handoff guide](docs/runbooks/handoffs.md#keep-separate-operations-in-the-handoff) now addresses separate follow-ups where the engine suggests only one. The alert identity grading defect has a [regression test](tests/test_benchmark.py). No engine tuning followed disclosure. Retire the private variation from future blind evaluations.
+
+**Human evaluation pending.** Zero volunteers and zero timed trials. The first two tasks remain open. Technical rehearsals and synthetic rows used by the tests do not count as human feedback. No public attribution or quotations.
+
 ### Week 15 · Apr 12–18 · Distribution and walkthrough · 8 h
 
-- [ ] Finalize the quickstart, setup troubleshooting, schema reference, support matrix, threat model, sample handoff and contribution guide.
-- [ ] Test the README from a fresh checkout with fresh volumes. Confirm a user needs no cloud account or real credentials. Include start, stop, restart and safe data-reset instructions.
-- [ ] Verify the offline command-line exercise from a fresh checkout. Verify the backend demonstration separately. Record the one-minute walkthrough in section 7.
-- [ ] Review repository contents and history for personal information, third-party data, secrets and generated output. Resolve distribution rights and license before publishing.
+- [x] Finalize the quickstart, setup troubleshooting, schema reference, support matrix, threat model, sample handoff and contribution guide.
+- [x] Test the README from a fresh checkout with fresh volumes. Confirm a user needs no cloud account or real credentials. Include start, stop, restart and safe data-reset instructions.
+- [x] Verify the offline command-line exercise from a fresh checkout. Verify the backend demonstration separately. Record the one-minute walkthrough in section 7.
+- [x] Review repository contents and history for personal information, third-party data, secrets and generated output.
+- [ ] Resolve distribution rights and license before publishing a licensed release. The project owner deferred this decision.
 
 **Pass when** a clean install runs the demonstration using only documented instructions and the observed outputs match the published example.
+
+**Verification record.** [Quickstart](README.md) · [Recovery and reset](docs/runbooks/local-lab.md) · [Schema](docs/schema-reference.md) · [Support matrix](docs/support-matrix.md) · [Walkthrough](docs/walkthrough.mp4). A clean candidate checkout ran both offline comparisons and the blocked and denied controls. Fresh credentials and an isolated Docker volume loaded six browser examples. Stop, restart, sign-in and the W6 correction passed. The downloaded Markdown matched the [sample](docs/evaluation/handoff.md) after normalizing only installation-specific UUIDs. The 60-second silent walkthrough uses synthetic records, captured browser views, the export and the benchmark. No provider credentials were needed.
+
+**Distribution review.** The pre-update Git history contained 13 commits and 315 file versions. Checks covered paths, personal email and machine paths, credentials, local password values, raw captures and generated content. The intentional public outputs are synthetic fixtures, handoff examples, evaluation artifacts and the walkthrough. Software dependencies are installed from manifests. No license or release tag was added. Recheck rights and dependency notices before a licensed release.
+
+**Schedule review.** Weeks 13–15 allocated 29 hours. The automated work and local verification took about eleven minutes in this assisted session. Keep the eight-hour Week 16 estimate separate from volunteer time and pending licensing.
 
 ### Week 16 · Apr 19–25 · Release review · 8 h
 
@@ -673,4 +686,4 @@ Time spent and revised estimate
 Next smallest task
 ```
 
-**Next implementation assignment.** Start week 13 by freezing the candidate commit, rule configuration, fixture versions, runtime versions, seeds and test hardware. Reproduce the benchmark before preparing reviewer exercises.
+**Next implementation assignment.** Prepare the Week 16 release review. Keep volunteer results and licensing marked pending until resolved. Do not tag a release without the owner's decision.
