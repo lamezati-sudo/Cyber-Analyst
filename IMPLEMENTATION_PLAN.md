@@ -356,12 +356,18 @@ Three seeded variations per case added 36 checkpoint comparisons with renamed id
 
 ### Week 7 · Feb 15–21 · Revisions and conflicting evidence · 12 h
 
-- [ ] Implement migration 005. Generate stable claims and append material changes. Keep prior snapshots reproducible after a replay or a change in rule version.
-- [ ] Build W6. Supply a trusted mapping, then a second equally authoritative mapping incompatible with it. Retain both candidates. Withdraw only the unsupported web link.
-- [ ] Add historical replay and a diff showing added, removed and unchanged claims. Preserve original notes and handoff snapshots. Distinguish viewing the past from rerunning the case with new rules.
-- [ ] Test blank joins, untrusted gateway, different accounts and environments, multiple attempts, clock boundaries, late delivery, reversals, repeated retries and superseded mappings.
+- [x] Implement migration 005. Generate stable claims and append material changes. Keep prior snapshots reproducible after a replay or a change in rule version.
+- [x] Build W6. Supply a trusted mapping, then a second equally authoritative mapping incompatible with it. Retain both candidates. Withdraw only the unsupported web link.
+- [x] Add historical replay and a diff showing added, removed and unchanged claims. Preserve original notes and handoff snapshots. Distinguish viewing the past from rerunning the case with new rules.
+- [x] Test blank joins, untrusted gateway, different accounts and environments, multiple attempts, clock boundaries, late delivery, reversals, repeated retries and superseded mappings.
 
 **Pass when** the evidence cutoff recreates every W6 decision and the standalone S3 fact survives the withdrawal. Reprocessing identical input produces no new revisions.
+
+**Verification record.** [W6 walkthrough](docs/runbooks/revisions.md) · [Recorded output](docs/evaluation/revisions.txt) · [Migration 005](backend/migrations/versions/005_revisions.py) · [Revision tests](backend/tests/test_revisions.py) · [CLI comparison](scripts/check_revisions.py). The seven synthetic observations produced six evidence cutoffs. At 10:08 UTC the gateway and SDK records supported a web attribution. At 10:09 two incompatible trusted mappings remained visible. The diff added one conflict, withdrew only the web attribution and preserved five claims including the successful S3 read. The earlier handoff and its note matched the saved decision. Repeating the analysis kept the revision count at 11.
+
+All 114 backend tests passed, including concurrent retries, a backfilled record, changed rules and policy, supersession and restoration of support. The 12 original investigation checkpoints still matched. Local checks also passed 21 fixture tests, 23 public Node checks, nine private regressions and four frontend tests. The existing local lab upgraded from 004 to 005. The saved decision history starts with the new rule version.
+
+**Schedule review.** Week 7 was allocated 12 hours. Approximately seven minutes elapsed from creating the schema to recording the local transcript in this assisted session. Keep 92 hours planned for weeks 8–16. Extend the same evidence and revision checks to independent alerts and coverage gaps.
 
 ### Week 8 · Feb 22–28 · Queue, coverage and policy · 12 h
 
@@ -492,7 +498,7 @@ Compare the proposed engine against a conservative exact-identifier baseline and
 
 ### Local operator commands
 
-Run from the repository root. Compose waits for PostgreSQL and runs migrations 001–004 and the synthetic workspace seed before starting the API. The second bootstrap checks that existing demo workspaces can be reused safely. See the [import guide](docs/runbooks/evidence-import.md) and [investigation guide](docs/runbooks/investigation.md) for the interactive CLI.
+Run from the repository root. Compose waits for PostgreSQL and runs migrations 001–005 and the synthetic workspace seed before starting the API. The second bootstrap checks that existing demo workspaces can be reused safely. See the [import guide](docs/runbooks/evidence-import.md), [investigation guide](docs/runbooks/investigation.md) and [replay guide](docs/runbooks/revisions.md) for the interactive CLI.
 
 ```powershell
 python scripts/setup_lab.py
@@ -631,4 +637,4 @@ Time spent and revised estimate
 Next smallest task
 ```
 
-**Next implementation assignment.** Start week 7 with migration 005 and stable claim identities. Test that an incompatible second trusted mapping withdraws the affected web link and leaves the original cloud observation intact.
+**Next implementation assignment.** Start week 8 with migration 006, the versioned rule catalog and independent alert cases. Verify queue behavior, coverage and exposure decisions against the external W1–W10 scorer.

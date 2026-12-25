@@ -6,7 +6,7 @@ from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-RULE = "web-cloud-1"
+RULE = "web-cloud-2"
 TICK = timedelta(microseconds=1)
 FIELDS = ("account", "region", "role", "action", "bucket", "key")
 MAX_LINKS = 10000
@@ -182,11 +182,33 @@ def unique(links: list[Link]) -> list[Link]:
     ]
 
 
+def retired_mappings(gateways: list[Event], policy: Policy) -> dict[str, str]:
+    """Only an explicit correction of the same producer's original event can retire it."""
+    by_id = {(r.producer, r.identifier): r for r in gateways}
+    retired = {}
+    for row in sorted(gateways, key=lambda r: (r.available, r.ref)):
+        old = by_id.get((row.producer, row.value("supersedes")))
+        if (
+            old
+            and row.producer in policy.gateways
+            and row.available > old.available
+            and row.time == old.time
+            and row.value("interaction_id")
+            and all(
+                row.value(k) and row.value(k) == old.value(k)
+                for k in ("service", "environment", "edge_id", "build")
+            )
+        ):
+            retired[old.ref] = row.ref
+    return retired
+
+
 def match(rows: list[Event], policy: Policy) -> list[Link]:
     groups: dict[str, list[Event]] = defaultdict(list)
     for row in sorted(rows, key=lambda r: r.ref):
         groups[row.source].append(row)
     deployments = tuple(groups["deployment"])
+    retired = retired_mappings(groups["gateway"], policy)
     result: list[Link] = []
     citation_count = 0
     for kind, src, dest, key, other in (
@@ -197,6 +219,7 @@ def match(rows: list[Event], policy: Policy) -> list[Link]:
         candidates: list[Link] = []
         for origin in groups[src]:
             options: list[Event | None] = []
+            bindings: dict[tuple[str, ...], str] = {}
             for target in groups[dest]:
                 identifier = origin.value(key)
                 # Include near misses for review, never as a substitute for an identifier.
@@ -210,6 +233,36 @@ def match(rows: list[Event], policy: Policy) -> list[Link]:
                 raise ValueError("Too many alternatives for a lab case")
             for option in options or [None]:
                 option_link = compare(kind, origin, option, policy, deployments)
+                if option and dest == "gateway":
+                    if option.ref in retired:
+                        option_link = replace(
+                            option_link,
+                            status="unresolved",
+                            confidence="unknown",
+                            reasons=("superseded_mapping",),
+                            evidence=tuple(sorted((*option_link.evidence, retired[option.ref]))),
+                        )
+                    elif option_link.status == "supported":
+                        binding = tuple(
+                            option.value(k)
+                            for k in (
+                                "edge_id",
+                                "interaction_id",
+                                "build",
+                                "environment",
+                                "service",
+                            )
+                        )
+                        if binding in bindings:
+                            option_link = replace(
+                                option_link,
+                                status="unresolved",
+                                confidence="unknown",
+                                reasons=("corroborating_mapping",),
+                                evidence=tuple(sorted((*option_link.evidence, bindings[binding]))),
+                            )
+                        else:
+                            bindings[binding] = option.ref
                 citation_count += len(option_link.evidence)
                 if citation_count > MAX_LINKS * 3:
                     raise ValueError("Too many citations for a lab case")

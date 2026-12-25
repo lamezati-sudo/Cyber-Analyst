@@ -4,7 +4,11 @@
 
 Cyber-Analyst is a local investigation lab for testing what evidence supports that link. Start with two nearly identical cases. Review the firewall and cloud records, make a decision, then reveal the application trace. Compare what changed and what remains unknown.
 
-**Status · Week 6.** The authenticated CLI now investigates a web request across firewall, gateway, application and cloud records at a chosen cutoff. It explains accepted and rejected links, cites the evidence and recommends the next check. The browser shows the workspace catalog. All exercises use synthetic data.
+**Status · Week 7.** The authenticated CLI saves decisions, compares individual claims and preserves the analyst's original handoff when late evidence changes a conclusion. The browser shows the workspace catalog. All exercises use synthetic data.
+
+## What changes when the gateway contradicts itself?
+
+At 10:08 UTC, an allowed request connects to a successful S3 read. At 10:09, a second trusted mapping points to a different interaction. Cyber-Analyst withdraws the attribution and keeps the read, both mappings and the earlier decision. [See the claim diff](docs/evaluation/revisions.txt) or [replay the contradiction](docs/runbooks/revisions.md).
 
 ## See the first investigation
 
@@ -80,7 +84,7 @@ Expected output includes four byte-reproducible bundles, 12 validated checkpoint
 | [Analyst brief](docs/analyst-brief.md) and [review guide](docs/reviewer-guide.md) | Run a fictional investigation before reading the answers |
 | [Decision record](docs/decisions/001-release-scope.md) | Understand the intended release and the first two decisions |
 | [Scenario data](fixtures/public/) and [contract guide](docs/fixture-contract.md) | Inspect source boundaries, policy, record format and grading rules |
-| [Benchmark keys](benchmarks/web/expected/) | Review four runnable cases and six planned scenarios after the exercise |
+| [Benchmark keys](benchmarks/web/expected/) | Review four starter cases, the extended W6 exercise and five planned scenarios |
 | [Threat model](docs/threat-model.md) and [verification log](docs/baseline.md) | Review assumptions, test evidence and limitations |
 | [Implementation plan](IMPLEMENTATION_PLAN.md) | Follow the weekly build and acceptance checks |
 

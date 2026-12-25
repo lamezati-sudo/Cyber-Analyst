@@ -86,6 +86,48 @@ def change(row: Event, **data: object) -> Event:
     return replace(row, data={**row.data, **data})
 
 
+@pytest.mark.parametrize("field", ["environment", "build", "service", "edge_id"])
+def test_correction_requires_same_scope(field: str) -> None:
+    correction = replace(
+        change(GATEWAY, supersedes="map", interaction_id="other", **{field: "different"}),
+        identifier="update",
+        available=NOW + timedelta(seconds=1),
+    )
+    links = match([*CHAIN, correction], POLICY)
+    assert all("superseded_mapping" not in link.reasons for link in links)
+
+
+def test_correction_requires_authority_and_later_arrival() -> None:
+    update = replace(change(GATEWAY, supersedes="map", interaction_id="other"), identifier="update")
+    for candidate in (
+        update,
+        replace(update, producer="untrusted", available=NOW + timedelta(seconds=1)),
+        replace(update, time=NOW + timedelta(seconds=1), available=NOW + timedelta(seconds=1)),
+    ):
+        assert all(
+            "superseded_mapping" not in link.reasons for link in match([*CHAIN, candidate], POLICY)
+        )
+    assert evaluate([*CHAIN, update], POLICY, NOW)["reason"] == "conflicting_mapping"
+    assert (
+        evaluate([*CHAIN, replace(GATEWAY, identifier="copy")], POLICY, NOW)["reason"]
+        == "matched_success"
+    )
+
+
+def test_one_conflict_does_not_cancel_an_independent_read() -> None:
+    second = [
+        replace(change(EDGE, edge_id="other"), identifier="edge2"),
+        replace(change(GATEWAY, edge_id="other", interaction_id="span2"), identifier="map2"),
+        replace(change(APP, interaction_id="span2", sdk_request_id="req2"), identifier="app2"),
+        replace(change(CLOUD, request_id="req2"), identifier="evt2"),
+    ]
+    bad = replace(change(GATEWAY, interaction_id="third"), identifier="late")
+    report = evaluate([*CHAIN, *second, bad], POLICY, NOW)
+    assert report["counts"]["successful_reads"] == 2 and report["counts"]["linked_reads"] == 1
+    assert list(report["paths"]["web_read_linked"]) == [second[-1].ref]
+    assert report["counts"]["escalations"] == 1 and report["conflicts"]
+
+
 def test_visibility_and_half_open_validity() -> None:
     future = replace(APP, available=NOW + timedelta(microseconds=1))
     assert visible([future, CLOUD], NOW) == [CLOUD]

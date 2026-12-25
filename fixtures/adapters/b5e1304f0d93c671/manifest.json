@@ -1,0 +1,14 @@
+{
+  "schema_version": "bundle-v2",
+  "dataset_id": "b5e1304f0d93c671",
+  "clock": "simulated",
+  "files": [
+    {
+      "path": "events.jsonl",
+      "adapter": "lab-v2",
+      "count": 7,
+      "sha256": "b87b48ec19aed869be5a15c61c23647a33336c9e52ae6540a9757d179bb1f6f1"
+    }
+  ],
+  "coverage": []
+}

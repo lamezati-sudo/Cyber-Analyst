@@ -42,7 +42,7 @@ Each materialized key contains exactly three checkpoints. Each checkpoint lists 
 | retired_build | Historical finding is distinct from the current deployment |
 | unverified_coverage | Missing selector or delivery evidence prevents a reliable activity total |
 
-W01–W04 are complete synthetic starter cases. W05–W10 have decision requirements only. They need additional event types and validation profiles in weeks 7–8. For example, the W06 contradictory mapping must be accepted by that future profile even though the starter profile deliberately requires an unambiguous complete trace. Do not silently relax v1.
+W01–W04 are the four frozen starter bundles. The v1 validator still reports six planned scenarios. W06 now runs separately as a [bundle-v2 example](../fixtures/adapters/b5e1304f0d93c671/) because the starter profile requires an unambiguous trace. The [host check](../scripts/check_revisions.py) grades it against the original W06 criteria and verifies that both candidates survive. W05 and W07–W10 remain planned.
 
 ## Vendor field checks before live use
 

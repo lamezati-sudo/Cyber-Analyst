@@ -407,6 +407,21 @@ def main() -> int:
         "--checkpoints", action="store_true", help="Use the operator policy checkpoints"
     )
     case.add_argument("--json", action="store_true", help="Print structured reports")
+    commands.add_parser("history", help="List saved decisions in evidence time").add_argument(
+        "dataset", type=UUID
+    )
+    for action, help_text in (
+        ("replay", "Read the saved decision, policy and analyst records"),
+        ("rerun", "Apply current rules to the saved input set"),
+        ("diff", "Compare two saved decisions"),
+        ("note", "Append a single-line note from standard input"),
+        ("handoff", "Freeze this decision with its existing notes"),
+    ):
+        review_cmd = commands.add_parser(action, help=help_text)
+        review_cmd.add_argument("dataset", type=UUID)
+        review_cmd.add_argument("analysis", type=UUID)
+        if action == "diff":
+            review_cmd.add_argument("other", type=UUID)
     ingest_cmd = commands.add_parser("import")
     ingest_cmd.add_argument("bundle")
     ingest_cmd.add_argument("--batch-size", type=int, default=50)
@@ -437,7 +452,33 @@ def main() -> int:
             reports = investigate(db, actor, args.dataset, args.as_of)
             print(json.dumps(reports, sort_keys=True) if args.json else render(reports))
             return 0
-        if args.command == "import":
+        if args.command == "rerun":
+            from app.cases import investigate
+
+            result = dict(
+                rerun_of=str(args.analysis),
+                report=investigate(db, actor, args.dataset, None, rerun=args.analysis)[0],
+            )
+        elif args.command == "history":
+            from app.revisions import history
+
+            result = history(db, actor, args.dataset)
+        elif args.command in ("replay", "diff", "note", "handoff"):
+            from app.revisions import review
+
+            if args.command == "note" and sys.stdin.isatty():
+                print("Synthetic note (one line): ", end="", file=sys.stderr, flush=True)
+            note = sys.stdin.readline(2002).rstrip("\r\n") if args.command == "note" else ""
+            result = review(
+                db,
+                actor,
+                args.dataset,
+                args.analysis,
+                args.command,
+                getattr(args, "other", None),
+                note,
+            )
+        elif args.command == "import":
             result = ingest(
                 db,
                 actor,

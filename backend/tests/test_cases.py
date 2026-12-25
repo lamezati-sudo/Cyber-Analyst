@@ -129,7 +129,7 @@ def test_end_to_end(db: sa.Engine, key: str, reason: str) -> None:
                 .select_from(analyses)
                 .where(analyses.c.dataset_id == dataset)
             )
-            == 3
+            == 5  # Includes the two earlier deployment and inventory arrivals.
         )
         analysis = UUID(final["analysis_id"])
         for table, expected in (

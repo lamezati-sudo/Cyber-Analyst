@@ -9,6 +9,7 @@ from typing import Any
 from app.links import RULE, Event, Policy, match, shift, visible
 
 NEXT = {
+    "conflicting_mapping": "Request authoritative gateway history resolving the conflicting mappings.",
     "awaiting_operation": "Request gateway and SDK records for the counted request.",
     "awaiting_trace": "Obtain the trusted edge mapping and application attempt.",
     "matched_success": "Review the authorization decision and response or egress evidence.",
@@ -95,10 +96,14 @@ def evaluate(events: Iterable[Event], policy: Policy, cutoff: datetime) -> dict[
                 gateways[mapping.candidate] = mapping
 
     handled = set()
+    paths: dict[str, dict[str, list[str]]] = defaultdict(dict)
     traced = set()
     mismatch = set()
     for app in groups["application"]:
         gateway = resolved.get(("application_gateway", app.ref))
+        if gateway:
+            paths["app_handled"][app.ref] = list(gateway.evidence)
+            claims["app_handled"].update(gateway.evidence)
         if not gateway or gateway.candidate not in gateways:
             continue
         edge_link = gateways[gateway.candidate]
@@ -107,7 +112,6 @@ def evaluate(events: Iterable[Event], policy: Policy, cutoff: datetime) -> dict[
             mismatch.add(app.ref)
             continue
         path = set(gateway.evidence + edge_link.evidence)
-        claims["app_handled"].update(path)
         handled.add(app.ref)
         operation = resolved.get(("sdk_s3", app.ref))
         if not operation or not operation.candidate:
@@ -118,6 +122,7 @@ def evaluate(events: Iterable[Event], policy: Policy, cutoff: datetime) -> dict[
         counts["linked_attempts"] += 1
         if cloud.value("outcome") == "success":
             counts["linked_reads"] += 1
+            paths["web_read_linked"][cloud.ref] = sorted(path)
             claims["web_read_linked"].update(path)
             if (edge.value("route"), cloud.value("bucket"), cloud.value("action")) == (
                 policy.route,
@@ -127,11 +132,16 @@ def evaluate(events: Iterable[Event], policy: Policy, cutoff: datetime) -> dict[
                 claims["escalate_linked_read"].update(path)
                 counts["escalations"] += 1
         elif cloud.value("outcome") == "denied":
+            paths["web_attempt_denied"][cloud.ref] = sorted(path)
             claims["web_attempt_denied"].update(path)
 
     conflicts = sorted(
         {ref for link in links if link.status == "conflicted" for ref in link.evidence}
     )
+    for link in links:
+        if link.kind == "edge_gateway" and link.status == "conflicted" and link.candidate:
+            paths["conflict_visible"].setdefault(link.origin, []).append(link.candidate)
+            claims["conflict_visible"].update(link.evidence)
     rejected = [
         link
         for link in links
@@ -166,6 +176,8 @@ def evaluate(events: Iterable[Event], policy: Policy, cutoff: datetime) -> dict[
         reason = "unconfirmed_outcome"
     elif not allowed:
         reason = "blocked_at_edge" if "edge_blocked" in claims else "missing_edge"
+    elif "conflict_visible" in paths:
+        reason = "conflicting_mapping"
     elif conflicts:
         reason = "conflicting_candidates"
     elif "unmatched_cloud_operation" in claims:
@@ -199,6 +211,7 @@ def evaluate(events: Iterable[Event], policy: Policy, cutoff: datetime) -> dict[
         counts=counts,
         source_alerts=alerts,
         claims={k: sorted(v) for k, v in sorted(claims.items())},
+        paths=dict(paths),
         conflicts=conflicts,
         route_mismatches=sorted(mismatch),
         evidence=[
@@ -209,6 +222,11 @@ def evaluate(events: Iterable[Event], policy: Policy, cutoff: datetime) -> dict[
                 time=r.time.isoformat(),
                 available_at=r.available.isoformat(),
                 parser=r.parser,
+                mapping={
+                    k: r.value(k) for k in ("edge_id", "interaction_id", "supersedes") if r.value(k)
+                }
+                if r.source == "gateway"
+                else None,
                 warnings=r.data.get("_warnings", []),
                 outcome=r.value("outcome") or r.value("decision") or None,
                 rule_actions=r.data.get("rule_actions", []),

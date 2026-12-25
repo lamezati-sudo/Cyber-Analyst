@@ -2,12 +2,10 @@
 
 import argparse
 import json
-import os
-import subprocess
 from datetime import datetime
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from lab_cli import ROOT, invoke
+
 REPORT = ROOT / "docs" / "evaluation" / "first-investigation.txt"
 
 
@@ -19,37 +17,6 @@ def main() -> None:
         help="Replace the synthetic transcript after all checks pass",
     )
     args = parser.parse_args()
-    if os.getenv("COMPOSE_PROJECT_NAME") != "cyber-analyst-ci":
-        raise RuntimeError("Use a disposable cyber-analyst-ci project")
-    env = dict(
-        line.split("=", 1) for line in (ROOT / ".env").read_text().splitlines() if "=" in line
-    )
-
-    def invoke(*command: str, user: str = "north", denied: bool = False):
-        result = subprocess.run(
-            [
-                "docker",
-                "compose",
-                "run",
-                "--rm",
-                "--no-deps",
-                "-T",
-                "importer",
-                "--user",
-                user,
-                *command,
-            ],
-            cwd=ROOT,
-            text=True,
-            capture_output=True,
-            input=env[user.upper() + "_PASSWORD"] + "\n",
-        )
-        if result.returncode != (2 if denied else 0):
-            raise RuntimeError("Unexpected case CLI status")
-        if denied:
-            assert not result.stdout and '"error"' in result.stderr
-            return None
-        return json.loads(result.stdout)
 
     transcript = [
         "Cyber-Analyst  /  First investigation  /  Synthetic records",
@@ -122,7 +89,11 @@ def main() -> None:
         assert (comparable(decisions[0][index]) == comparable(decisions[1][index])) == (index < 2)
     transcript += ["", "Limits", *decisions[0][-1]["limits"]]
     output = "\n".join(transcript) + "\n"
-    assert all(value not in output for key, value in env.items() if key.endswith("_PASSWORD"))
+    assert all(
+        line.split("=", 1)[1] not in output
+        for line in (ROOT / ".env").read_text().splitlines()
+        if "_PASSWORD=" in line
+    )
     if args.record:
         REPORT.parent.mkdir(exist_ok=True)
         REPORT.write_text(output, encoding="utf-8", newline="\n")

@@ -1,0 +1,24 @@
+Cyber-Analyst  /  W6  /  Synthetic evidence on 2027-01-04 UTC
+Run python scripts/check_revisions.py in the disposable Compose project.
+
+Time      Reason                Decision
+09:40:00  missing_edge          No route escalation
+09:51:00  missing_edge          No route escalation
+10:03:01  awaiting_operation    No route escalation
+10:07:00  awaiting_trace        No route escalation
+10:08:00  matched_success       Escalate for review
+10:09:00  conflicting_mapping   No route escalation
+
+Conflicting gateway observations
+gateway-lab/46aa6910136eab87  edge c6bf423c988a715c  interaction f4b212f2855c6371
+gateway-lab/5be61e087e06c1d9  edge c6bf423c988a715c  interaction 3343c42a7abc20e9
+
+10:08 to 10:09
+Added      conflict_visible
+Removed    web_read_linked
+Unchanged  advisory_under_review, app_handled, cloud_read, deployment_recorded, edge_allowed
+Successful S3 reads  1 -> 1
+Linked web reads     1 -> 0
+Claim revisions after an identical rerun  11 -> 11
+The saved 10:08 report, note and handoff matched. Cross-workspace replay was denied.
+Request authoritative gateway history resolving the conflicting mappings.

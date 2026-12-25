@@ -82,6 +82,12 @@ def main() -> None:
             "lab",
             "-Atc",
             """SELECT has_table_privilege('lab_api','source_events','SELECT')
+                OR EXISTS (
+                    SELECT 1 FROM unnest(ARRAY['claims','decision_snapshots','findings',
+                        'claim_revisions','claim_evidence','analyst_records']) AS item(name)
+                    WHERE has_table_privilege('lab_api',name,'SELECT')
+                       OR has_table_privilege('lab_import',name,'UPDATE,DELETE,TRUNCATE')
+                )
                 OR has_table_privilege('lab_api','quarantine','SELECT')
                 OR has_table_privilege('lab_api','import_runs','SELECT')
                 OR has_table_privilege('lab_import','source_events','UPDATE,DELETE,TRUNCATE')

@@ -51,6 +51,15 @@ class Edge(Strict):
     decision: Literal["ALLOW", "BLOCK", "CAPTCHA", "CHALLENGE"] | None = None
 
 
+class Gateway(Strict):
+    service: Name
+    environment: Name
+    build: Name
+    edge_id: LocalID
+    interaction_id: LocalID
+    supersedes: LocalID
+
+
 class Span(Strict):
     service: Name
     environment: Name
@@ -85,6 +94,12 @@ class EdgeObservation(Observation):
     source: Literal["waf"]
     producer: Literal["edge-lab"]
     data: Edge
+
+
+class GatewayCorrection(Observation):
+    source: Literal["gateway"]
+    producer: Literal["gateway-lab"]
+    data: Gateway
 
 
 class SpanObservation(Observation):

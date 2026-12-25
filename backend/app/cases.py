@@ -15,10 +15,12 @@ from app.database import organizations
 from app.importer import Actor, authorize, scope
 from app.investigation import evaluate
 from app.links import RULE, Event, Policy, visible
+from app.revisions import States, frozen, save
 from app.storage_v1 import events, normalized, runs
 from app.storage_v2 import analyses, entities, observations, references, relationships
 
 MAX_EVENTS = 1000
+MAX_STEPS = 64
 
 
 def configuration() -> dict[str, Any]:
@@ -70,7 +72,7 @@ def persist(
     rows: list[Event],
     raw: dict[str, UUID],
     summary: dict[str, Any],
-) -> UUID:
+) -> tuple[UUID, bool]:
     payload = json.dumps(
         [RULE, config, cutoff.isoformat(), [(r.ref, str(raw[r.ref]), r.parser) for r in rows]],
         sort_keys=True,
@@ -92,7 +94,7 @@ def persist(
         .returning(analyses.c.id)
     )
     if inserted is None:
-        return analysis
+        return analysis, False
     base["analysis_id"] = analysis
     nodes: dict[UUID, dict[str, Any]] = {}
     facts = []
@@ -141,11 +143,11 @@ def persist(
     if edges:
         conn.execute(relationships.insert(), edges)
         conn.execute(references.insert(), citations)
-    return analysis
+    return analysis, True
 
 
 def investigate(
-    db: sa.Engine, actor: Actor, dataset: UUID, as_of: str | None
+    db: sa.Engine, actor: Actor, dataset: UUID, as_of: str | None, *, rerun: UUID | None = None
 ) -> list[dict[str, Any]]:
     config = configuration()
     policy = policy_for(config)
@@ -153,6 +155,15 @@ def investigate(
     summaries = []
     with db.begin() as conn:
         authorize(conn, actor)
+        # Allocate claim sequences serially, including concurrent retries.
+        conn.execute(
+            sa.select(
+                sa.func.pg_advisory_xact_lock(uuid5(actor.organization, str(dataset)).int >> 65)
+            )
+        )
+        if rerun:
+            saved = frozen(conn, actor, dataset, rerun)["report"]
+            cutoffs = [instant(saved["as_of"])]
         if (
             conn.scalar(
                 sa.select(organizations.c.name).where(organizations.c.id == actor.organization)
@@ -195,6 +206,21 @@ def investigate(
             )
             .limit(MAX_EVENTS + 1)
         )
+        if rerun:
+            # A later import may backfill older source times. Only use the
+            # original raw IDs and projections when evaluating saved inputs.
+            query = query.where(
+                sa.exists(
+                    sa.select(1)
+                    .select_from(observations)
+                    .where(
+                        scope(observations, actor.organization, dataset),
+                        observations.c.analysis_id == rerun,
+                        observations.c.raw_id == events.c.id,
+                        observations.c.parser_version == normalized.c.parser_version,
+                    )
+                )
+            )
         records = conn.execute(query).all()
         if len(records) > MAX_EVENTS:
             raise Problem("Select a smaller dataset or earlier cutoff for the lab investigation")
@@ -211,14 +237,33 @@ def investigate(
             for r in records
         ]
         raw = {event.ref: r.id for event, r in zip(data, records, strict=True)}
-        for cutoff in cutoffs:
+        # Build every evidence-time prefix even on a cold request for the last
+        # decision. Simultaneous arrivals form one atomic evidence set.
+        steps = sorted(set(cutoffs) | {max(r.available, r.time) for r in data})
+        if len(steps) > MAX_STEPS or len(steps) * len(data) > 20000:
+            raise Problem("Reduce the number of evidence arrivals or choose an earlier cutoff")
+        previous: States = {}
+        by_cutoff = {}
+        total_links = 0
+        for cutoff in steps:
             authorize(conn, actor)
             rows = visible(data, cutoff)
             try:
                 report = evaluate(rows, policy, cutoff)
             except ValueError as exc:
                 raise Problem("Check case size and source identity uniqueness") from exc
-            analysis = persist(conn, actor, dataset, cutoff, config, rows, raw, report)
+            total_links += len(report["links"])
+            if total_links > 30000:
+                raise Problem("Reduce the number of alternatives in the replay")
+            report["rule_version"] = RULE
+            for link in report["links"]:
+                link["rule_version"] = RULE
+            analysis, created = persist(conn, actor, dataset, cutoff, config, rows, raw, report)
+            if not created:
+                snapshot = frozen(conn, actor, dataset, analysis)
+                previous = snapshot["states"]
+                by_cutoff[cutoff] = snapshot["report"]
+                continue
             for item in report["evidence"]:
                 item["raw_reference"] = str(raw[item["ref"]])
             report.update(
@@ -227,7 +272,10 @@ def investigate(
                 policy_version=config["schema_version"],
                 clock_tolerance_seconds=policy.seconds,
             )
-            summaries.append(report)
+            report = json.loads(json.dumps(report))
+            previous = save(conn, actor, dataset, analysis, report, previous, raw)
+            by_cutoff[cutoff] = report
+        summaries = [by_cutoff[t] for t in cutoffs]
     return summaries
 
 
@@ -239,6 +287,7 @@ def render(reports: list[dict[str, Any]]) -> str:
             [
                 f"\n{report['as_of']}  |  {report['decision']}  |  {report['reason']}",
                 f"Dataset {report['dataset_id']}  ·  {report['rule_version']}  ·  {report['policy_version']}",
+                f"Saved decision {report['analysis_id']}",
                 report["explanation"],
                 f"Observed GetObject attempts {c['observed_attempts']}  ·  successes {c['successful_reads']}  ·  denials {c['denied_attempts']}  ·  unknown {c['unknown_results']}  ·  failures {c['failed_attempts']}",
                 f"Linked attempts {c['linked_attempts']}  ·  linked reads {c['linked_reads']}  ·  distinct successful objects {c['distinct_successful_objects']}",
@@ -253,6 +302,11 @@ def render(reports: list[dict[str, Any]]) -> str:
             if actions:
                 output.append(
                     f"    Rule matches  {actions}  ·  Final decision  {item['outcome'] or 'unknown'}"
+                )
+            if item.get("mapping"):
+                output.append(
+                    "    Mapping  "
+                    + "  ".join(f"{k}={v}" for k, v in sorted(item["mapping"].items()))
                 )
             if item["warnings"]:
                 output.append("    Source limits  " + ", ".join(item["warnings"]))
@@ -275,7 +329,7 @@ def render(reports: list[dict[str, Any]]) -> str:
             if link["reasons"]:
                 output.append("    Reasons " + ", ".join(link["reasons"]))
         output.append("Claims and references")
-        for key, refs in report["claims"].items():
+        for key, refs in sorted(report["claims"].items()):
             output.append(f"  {key}  {' '.join(refs)}")
         output.extend(report["limits"])
         output.append(f"Next  {report['next_record']}  ({' to '.join(report['window'])})")
