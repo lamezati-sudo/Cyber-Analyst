@@ -14,6 +14,9 @@ from pathlib import Path
 from typing import Any
 
 from jsonschema import Draft202012Validator
+from pydantic import ValidationError
+
+from app.contracts import Manifest
 
 MAX_MANIFEST = 64 * 1024
 MAX_FILE = 4 * 1024 * 1024
@@ -21,7 +24,7 @@ MAX_RECORD = 64 * 1024
 MAX_RECORDS = 1000
 MAX_DEPTH = 12
 MAX_BATCH = 100
-FILES = {"manifest.json", "events.jsonl"}
+STREAMS = {"events.jsonl", "cloudtrail.json"}
 TIME = re.compile(
     r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])"
 )
@@ -41,6 +44,8 @@ class Bundle:
     manifest: bytes
     lines: list[bytes]
     coverage: list[dict[str, str]]
+    adapter: str = "lab-v1"
+    available_at: str | None = None
 
 
 def digest(raw: bytes) -> str:
@@ -117,6 +122,11 @@ def parse_record(raw: bytes) -> dict[str, Any]:
     if len(raw) > MAX_RECORD:
         raise Problem("Reduce record to 64 KiB including terminator")
     row = decode(raw)
+    validate_v1(row)
+    return row
+
+
+def validate_v1(row: dict[str, Any]) -> None:
     if not isinstance(row.get("data"), dict) or not row.get("id"):
         raise Problem("Supply event data and a source ID")
     data = row["data"]
@@ -153,10 +163,9 @@ def parse_record(raw: bytes) -> dict[str, Any]:
             raise Problem("Check synthetic IPv4 address") from None
         if (data["rule_action"], data["decision"]) not in {("COUNT", "ALLOW"), ("BLOCK", "BLOCK")}:
             raise Problem("Check firewall decision against the synthetic policy")
-    return row
 
 
-def snapshot(directory: Path) -> tuple[bytes, bytes]:
+def snapshot(directory: Path) -> tuple[bytes, str, bytes]:
     if directory.is_symlink() or directory.is_junction() or not directory.is_dir():
         raise Problem("Choose an ordinary bundle directory")
     fd = None
@@ -166,11 +175,12 @@ def snapshot(directory: Path) -> tuple[bytes, bytes]:
         seen = set()
         with os.scandir(fd if fd is not None else directory) as entries:
             for entry in entries:
-                if entry.name not in FILES:
-                    raise Problem("Keep only manifest.json and events.jsonl")
+                if entry.name not in STREAMS | {"manifest.json"}:
+                    raise Problem("Keep only manifest.json and the approved event file")
                 seen.add(entry.name)
-        if seen != FILES:
-            raise Problem("Provide manifest.json and events.jsonl")
+        if len(seen) != 2 or "manifest.json" not in seen:
+            raise Problem("Provide manifest.json and one approved event file")
+        filename = (seen & STREAMS).pop()
 
         def read(name: str, limit: int) -> bytes:
             path = directory / name
@@ -189,31 +199,78 @@ def snapshot(directory: Path) -> tuple[bytes, bytes]:
                 raise Problem("Limit manifest to 64 KiB and stream to 4 MiB")
             return raw
 
-        return read("manifest.json", MAX_MANIFEST), read("events.jsonl", MAX_FILE)
+        return read("manifest.json", MAX_MANIFEST), filename, read(filename, MAX_FILE)
     finally:
         if fd is not None:
             os.close(fd)
+
+
+def cloudtrail_records(stream: bytes, expected: int) -> list[bytes]:
+    """Keep each original JSON value, including internal whitespace and escapes."""
+    obj = decode(stream)
+    records = obj.get("Records")
+    if set(obj) != {"Records"} or not isinstance(records, list) or len(records) != expected:
+        raise Problem("Check CloudTrail Records envelope and manifest count")
+    text = stream.decode("utf8")
+    start = re.match(r'\s*\{\s*"Records"\s*:\s*\[', text)
+    if not start:
+        raise Problem("Use the literal Records key")
+    index = start.end()
+    decoder = json.JSONDecoder()
+    lines = []
+    for _ in records:
+        while text[index] in " \t\r\n,":
+            index += 1
+        _, end = decoder.raw_decode(text, index)
+        lines.append(text[index:end].encode("utf8"))
+        index = end
+    return lines
 
 
 def load(root: Path, key: str) -> Bundle:
     if not re.fullmatch("[a-f0-9]{16}", key):
         raise Problem("Choose a 16-character lowercase hexadecimal bundle ID")
     try:
-        manifest, stream = snapshot(root / key)
+        manifest, filename, stream = snapshot(root / key)
     except OSError:
         raise Problem("Check bundle path, file types and read permissions") from None
     obj = decode(manifest)
-    if not validator("manifest").is_valid(obj) or obj["dataset_id"] != key:
+    if obj.get("schema_version") == "bundle-v2":
+        try:
+            spec = Manifest.model_validate(obj)
+        except ValidationError:
+            raise Problem("Check bundle-v2 manifest, coverage and adapter") from None
+        native = spec.files[0].adapter == "cloudtrail-s3-v1"
+        if native != (filename == "cloudtrail.json") or native != (spec.available_at is not None):
+            raise Problem("Use cloudtrail.json with an explicit availability time only for S3")
+        if spec.available_at is not None:
+            instant(spec.available_at)
+        if spec.files[0].count == 0 and not spec.coverage:
+            raise Problem("Supply explicit coverage for an empty delivery")
+        for interval in obj["coverage"]:
+            interval["bucket"] = interval.pop("scope")
+    elif not validator("manifest").is_valid(obj):
         raise Problem("Check bundle-v1 manifest, dataset ID and file list")
     entry = obj["files"][0]
-    count = stream.count(b"\n") + int(bool(stream) and not stream.endswith(b"\n"))
-    if not 1 <= count <= MAX_RECORDS or entry["count"] != count or type(entry["count"]) is not int:
-        raise Problem("Check the line count and 1000-record limit")
+    if obj["dataset_id"] != key or entry["path"] != filename:
+        raise Problem("Check dataset ID and approved file path")
     if entry["sha256"] != digest(stream):
         raise Problem("Verify the events file digest before importing")
     for interval in obj["coverage"]:
         if instant(interval["start"]) >= instant(interval["end"]) or "\n" in interval["bucket"]:
             raise Problem("Correct the manifest coverage interval")
+    if filename == "cloudtrail.json":
+        return Bundle(
+            key,
+            manifest,
+            cloudtrail_records(stream, entry["count"]),
+            obj["coverage"],
+            entry["adapter"],
+            obj["available_at"],
+        )
+    count = stream.count(b"\n") + int(bool(stream) and not stream.endswith(b"\n"))
+    if count > MAX_RECORDS or entry["count"] != count or type(entry["count"]) is not int:
+        raise Problem("Check the line count and 1000-record limit")
     lines = stream.split(b"\n")
     if lines[-1] == b"":
         lines.pop()
@@ -225,4 +282,5 @@ def load(root: Path, key: str) -> Bundle:
             for i, line in enumerate(lines)
         ],
         obj["coverage"],
+        entry["adapter"],
     )

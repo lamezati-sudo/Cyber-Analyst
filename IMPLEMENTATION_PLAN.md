@@ -34,7 +34,7 @@ The first release succeeds when an independent reviewer can import the records, 
 
 **Decision on scope.** The more recent web-to-cloud preview supersedes the earlier recommendation to build full Entra federation first. Both investigations belong in the project. Build them in sequence. The full lab must still meet all 32 checks in section 8. No genuine customer data, public deployment, live cloud subscription or operational response permission is needed to start.
 
-**Current state.** The [local lab](docs/runbooks/local-lab.md) includes authenticated workspaces, PostgreSQL and a React catalog. The [import CLI](docs/runbooks/evidence-import.md) stores synthetic evidence and versioned projections. Live collection and alert delivery remain planned work.
+**Current state.** The [local lab](docs/runbooks/local-lab.md) includes authenticated workspaces, PostgreSQL and a React catalog. The [import CLI](docs/runbooks/evidence-import.md) stores versioned observations and reports source health. The [field comparison](docs/source-capabilities.md) distinguishes simulated records from a synthetic CloudTrail envelope. Live collection and alert delivery remain planned work.
 
 ### Start here — first 90 minutes of week 1
 
@@ -325,13 +325,19 @@ The local run passed 39 backend tests, 21 contract tests, 23 public Node checks 
 
 ### Week 5 · Feb 1–7 · Source adapters and capability report · 12 h
 
-- [ ] Introduce a shared adapter interface with format identification, parsing, validation, normalization, raw reference, warnings and parser version. Keep detection decisions outside it.
-- [ ] Implement the prepared edge, gateway, SDK span, deployment, advisory, coverage and source-alert contracts. Preserve a final WAF disposition separately from individual rule actions.
-- [ ] Implement the scoped S3 event adapter. Test one synthetic native-format envelope with several records, a denial, an unknown result, missing optional fields and a separate management event. Document all provider-specific assumptions.
-- [ ] Compare fields with the linked official technical documentation. If an approved disposable lab export is available, check compatibility privately and publish only a synthetic equivalent and field-coverage report.
-- [ ] Expose source health as a CLI summary. Distinguish an unavailable source, an empty covered interval, unknown collection settings and an import failure.
+- [x] Introduce a shared adapter interface with format identification, parsing, validation, normalization, raw reference, warnings and parser version. Keep detection decisions outside it.
+- [x] Implement the prepared edge, gateway, SDK span, deployment, advisory, coverage and source-alert contracts. Preserve a final WAF disposition separately from individual rule actions.
+- [x] Implement the scoped S3 event adapter. Test one synthetic native-format envelope with several records, a denial, an unknown result, missing optional fields and a separate management event. Document all provider-specific assumptions.
+- [x] Compare fields with the linked official technical documentation. If an approved disposable lab export is available, check compatibility privately and publish only a synthetic equivalent and field-coverage report.
+- [x] Expose source health as a CLI summary. Distinguish an unavailable source, an empty covered interval, unknown collection settings and an import failure.
 
 **Pass when** W1–W4 load without hand-editing, every normalized record points back to its source, and the support table differentiates simulated, native-format tested and independently verified adapters. If the provider cannot supply a proposed field, narrow the claim immediately.
+
+**Verification record.** [Adapter interface](backend/app/adapters.py) · [Capability report](docs/source-capabilities.md) · [Source health walkthrough](docs/runbooks/evidence-import.md#check-source-health) · [Field tests](backend/tests/test_adapters.py) · [Storage tests](backend/tests/test_import.py). All four v1 bundles imported unchanged and replayed without new observations. Inspection recovered each record's exact bytes. The synthetic CloudTrail file yielded three object data events and a separate management event. One data event was denied and two outcomes stayed unknown. No independent export was available. The lab makes no native success, delivery or incident attribution claim.
+
+The local suites passed 65 backend tests, 21 fixture contracts, 23 public Node checks and four frontend tests. The nine original regressions ran separately. The CLI reported covered empty intervals, collection gaps, unknown settings and failed imports. Coverage-only deliveries and conflicting declarations were also tested.
+
+**Schedule review.** Week 5 was allocated 12 hours. Approximately nine minutes elapsed between creating the new contracts and completing local CLI verification in this assisted session. Retain the 116 hours planned for weeks 6–16. Keep correlation limited to the simulated mappings until an approved capture verifies host identifiers, per-attempt SDK IDs and provider outcomes.
 
 ### Week 6 · Feb 8–14 · First complete investigation · 12 h
 
@@ -619,4 +625,4 @@ Time spent and revised estimate
 Next smallest task
 ```
 
-**Next implementation assignment.** Start week 5 with a shared adapter interface. Keep the synthetic import and replay checks green and separate decoding from detection decisions.
+**Next implementation assignment.** Start week 6 with scoped identifier lookup and migration 004. Test the event availability cutoff before matching the first SDK and S3 observations. Keep denied and unknown outcomes distinct.

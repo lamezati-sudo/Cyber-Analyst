@@ -53,6 +53,7 @@ services:
     volumes:
       - *manifest
       - *event
+      - ./fixtures/adapters:/examples:ro
       - type: bind
         source: ${LAB_BUNDLE_ROOT:-./fixtures/public}
         target: /bundles
@@ -105,6 +106,7 @@ services:
       - *manifest
       - *event
       - ./fixtures/public:/bundles:ro
+      - ./fixtures/adapters:/examples:ro
     build:
       context: ./backend
       target: test

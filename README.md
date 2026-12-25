@@ -4,7 +4,7 @@
 
 Cyber-Analyst is a local investigation lab for testing what evidence supports that link. Start with two nearly identical cases. Review the firewall and cloud records, make a decision, then reveal the application trace. Compare what changed and what remains unknown.
 
-**Status · Week 4.** Run the offline investigation without an account, or use the local lab to import synthetic evidence into PostgreSQL. The CLI preserves original records, flags conflicts and resumes interrupted imports. The web app shows the workspace catalog. Live collection and alerting remain future milestones.
+**Status · Week 5.** Run the offline investigation or import synthetic evidence into PostgreSQL. The CLI preserves original records and reports source coverage, warnings and import failures. It includes a synthetic AWS CloudTrail example. The web app shows the workspace catalog. Live collection and automated incident decisions remain future milestones.
 
 ## Start the local lab
 
@@ -28,6 +28,10 @@ docker compose run --rm --no-deps importer --user north import 3d28ef10c64185bb 
 ~~~
 
 On a fresh lab, the first run accepts six records. Run the second command again to see six duplicates and zero new events. Refresh the browser to see the dataset. The [evidence import guide](docs/runbooks/evidence-import.md) explains source references, inspection permissions, quarantine and recovery.
+
+## Try the source adapters
+
+Use the [health walkthrough](docs/runbooks/evidence-import.md#check-source-health) to compare an unavailable gateway with a covered interval that contains no object data events. The [capability report](docs/source-capabilities.md) explains which fields come from simulations, which provider-shaped records were tested and what remains unverified.
 
 ## Try the investigation
 

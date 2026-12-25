@@ -54,9 +54,20 @@ def main() -> None:
     assert len(records) == 6 and records[0]["reference"] == first["example_reference"]
     meta = invoke("north", "inspect", *detail)
     assert meta["run_id"] == first["run_id"] and "content_base64" not in meta
-    assert meta["projections"][0]["parser_version"] == "lab-v1.0"
+    assert meta["projections"][0]["parser_version"] == "lab-v1.1"
     invoke("south", "inspect", *detail, "--raw", code=2)
     invoke("south", "import", KEY, code=2)
+    native = invoke("north", "import", "5a30000000000001", "--examples")
+    assert native["accepted"] == 4
+    status = invoke("north", "health", native["dataset_id"])
+    assert status["status"] == "complete" and status["parser_version"] == "s3-v1.0"
+    sources = {item["source"]: item for item in status["sources"]}
+    assert sources["s3_management"]["observations"] == 1
+    assert sources["cloudtrail"]["observations"] == 3
+    assert any(c["status"] == "covered_empty" for c in sources["cloudtrail"]["intervals"])
+    invoke("south", "health", native["dataset_id"], code=2)
+    alerts = invoke("north", "import", "5a30000000000002", "--examples")
+    assert alerts["accepted"] == 3
     privileges = subprocess.check_output(
         [
             "docker",

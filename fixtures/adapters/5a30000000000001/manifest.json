@@ -1,0 +1,37 @@
+{
+  "schema_version": "bundle-v2",
+  "dataset_id": "5a30000000000001",
+  "clock": "simulated",
+  "available_at": "2027-01-04T10:08:00Z",
+  "files": [
+    {
+      "path": "cloudtrail.json",
+      "adapter": "cloudtrail-s3-v1",
+      "count": 4,
+      "sha256": "0ca5e361fc6a664a6311aabeca2a0383ab4a88c168eda5e6c4f6def51ce03e2d"
+    }
+  ],
+  "coverage": [
+    {
+      "source": "cloudtrail",
+      "scope": "statements",
+      "start": "2027-01-04T10:00:00Z",
+      "end": "2027-01-04T10:10:00Z",
+      "status": "covered"
+    },
+    {
+      "source": "cloudtrail",
+      "scope": "archive",
+      "start": "2027-01-04T10:00:00Z",
+      "end": "2027-01-04T10:10:00Z",
+      "status": "covered"
+    },
+    {
+      "source": "cloudtrail",
+      "scope": "unconfirmed",
+      "start": "2027-01-04T10:00:00Z",
+      "end": "2027-01-04T10:10:00Z",
+      "status": "unknown"
+    }
+  ]
+}

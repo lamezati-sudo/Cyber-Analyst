@@ -11,6 +11,7 @@ from uuid import UUID, uuid5
 import pytest
 import sqlalchemy as sa
 from conftest import PASSWORDS
+from test_adapters import EXTENDED, NATIVE, SAMPLES
 from test_bundle import FIXTURES, KEY, stage
 
 from app import importer
@@ -196,6 +197,8 @@ def test_restart_matches_clean_run(
     with db.connect() as conn:
         pending = conn.execute(sa.select(runs)).one()
         assert pending.checkpoint == 2 and pending.finished_at is None
+    health = importer.health(db, NORTH, DATASET)
+    assert health["status"] == "incomplete_import" and health["checkpoint"] == 2
     stage(tmp_path, b"".join(reversed(bundle.lines)))
     with pytest.raises(Problem, match="Resume"):
         ingest(db, NORTH, load(tmp_path, KEY))
@@ -240,6 +243,118 @@ def test_all_public_bundles(db: sa.Engine) -> None:
         bundle = load(FIXTURES, path.name)
         assert ingest(db, NORTH, bundle)["accepted"] == len(bundle.lines)
         assert ingest(db, NORTH, bundle)["duplicate"] == len(bundle.lines)
+        dataset = uuid5(importer.INTEGRATION, path.name)
+        refs = importer.references(db, NORTH, dataset)["records"]
+        assert len(refs) == len(bundle.lines)
+        for r in refs:
+            info = inspect(db, NORTH, dataset, UUID(r["reference"]), True)
+            assert base64.b64decode(info["content_base64"]) == bundle.lines[r["line"] - 1]
+            assert len(info["projections"]) == 1
+
+
+def test_native_custody_and_health(db: sa.Engine) -> None:
+    bundle = load(SAMPLES, NATIVE)
+    result = ingest(db, NORTH, bundle, 2)
+    dataset = UUID(result["dataset_id"])
+    assert result["accepted"] == 4
+    assert ingest(db, NORTH, bundle)["duplicate"] == 4
+    for row in importer.references(db, NORTH, dataset)["records"]:
+        info = inspect(db, NORTH, dataset, UUID(row["reference"]), True)
+        assert base64.b64decode(info["content_base64"]) == bundle.lines[info["line"] - 1]
+        assert info["projections"][0]["parser_version"] == "s3-v1.0"
+        if info["line"] == 3:
+            assert "missing_request_id" in info["projections"][0]["warnings"]
+    status = importer.health(db, NORTH, dataset)
+    assert status["status"] == "complete" and status["duplicate"] == 4 and status["checkpoint"] == 4
+    by_source = {item["source"]: item for item in status["sources"]}
+    assert by_source["cloudtrail"]["observations"] == 3
+    assert by_source["s3_management"]["observations"] == 1
+    assert by_source["s3_management"]["collection"] == "unknown_collection"
+    assert by_source["cloudtrail"]["simulated_lag_seconds"] == 299
+    scopes = {s["scope"]: s["status"] for s in by_source["cloudtrail"]["intervals"]}
+    assert scopes == {
+        "statements": "covered",
+        "archive": "covered_empty",
+        "unconfirmed": "unknown_collection",
+    }
+    assert "LABREQUEST" not in json.dumps(status)
+    with pytest.raises(Problem):
+        importer.health(db, SOUTH, dataset)
+    promote(db, SOUTH, "admin")
+    with pytest.raises(Problem):
+        importer.health(db, SOUTH, dataset)
+    assert ingest(db, SOUTH, bundle)["accepted"] == 4
+    assert importer.health(db, SOUTH, dataset)["duplicate"] == 0
+
+
+def test_extended_observations(db: sa.Engine) -> None:
+    bundle = load(SAMPLES, EXTENDED)
+    result = ingest(db, NORTH, bundle)
+    assert result["accepted"] == 3
+    health = importer.health(db, NORTH, UUID(result["dataset_id"]))
+    by_source = {item["source"]: item for item in health["sources"]}
+    assert by_source["gateway"]["intervals"][0]["status"] == "unavailable"
+    assert by_source["waf"]["intervals"][0]["status"] == "covered"
+    with db.connect() as conn:
+        edge = conn.execute(sa.select(normalized).where(normalized.c.category == "web")).one()
+        assert edge.outcome == "BLOCK" and edge.source_fields["rule_actions"] == ["COUNT", "COUNT"]
+        alert = conn.execute(sa.select(normalized).where(normalized.c.category == "alert")).one()
+        assert alert.source_fields["severity"] == "high"
+        assert alert.correlation_ids == {}
+
+
+@pytest.mark.parametrize("key,empty", [(EXTENDED, b""), (NATIVE, b'{"Records":[]}')])
+def test_coverage_only_delivery(db: sa.Engine, tmp_path: Path, key: str, empty: bytes) -> None:
+    path = tmp_path / key
+    path.mkdir()
+    obj = json.loads((SAMPLES / key / "manifest.json").read_bytes())
+    file = obj["files"][0]
+    file.update(count=0, sha256=digest(empty))
+    (path / file["path"]).write_bytes(empty)
+    (path / "manifest.json").write_text(json.dumps(obj))
+    for _ in range(2):
+        result = ingest(db, NORTH, load(tmp_path, key))
+        assert result["checkpoint"] == 0 and result["example_reference"] is None
+        health = importer.health(db, NORTH, UUID(result["dataset_id"]))
+        assert health["status"] == "complete" and "covered_empty" in json.dumps(health)
+        assert count(db, events) == 0 and count(db, coverage) == len(obj["coverage"])
+    obj["coverage"] = []
+    (path / "manifest.json").write_text(json.dumps(obj))
+    with pytest.raises(Problem):
+        load(tmp_path, key)
+
+
+def test_coverage_cutoff_and_contradiction(db: sa.Engine, tmp_path: Path) -> None:
+    folder = stage(tmp_path)
+    manifest = json.loads((folder / "manifest.json").read_bytes())
+    declaration = manifest["coverage"][0]
+    cloud = next(json.loads(r) for r in load(FIXTURES, KEY).lines if b'"source":"cloudtrail"' in r)
+    cut = cloud["event_time"]
+    manifest["coverage"] = [dict(declaration, end=cut), dict(declaration, start=cut)]
+    (folder / "manifest.json").write_text(json.dumps(manifest))
+    ingest(db, NORTH, load(tmp_path, KEY))
+
+    def intervals() -> list[dict[str, Any]]:
+        report = importer.health(db, NORTH, DATASET)
+        return list(next(i for i in report["sources"] if i["source"] == "cloudtrail")["intervals"])
+
+    assert [i["observations"] for i in intervals()] == [0, 1]
+    manifest["coverage"].append(dict(declaration, status="unknown"))
+    (folder / "manifest.json").write_text(json.dumps(manifest))
+    ingest(db, NORTH, load(tmp_path, KEY))
+    assert {i["status"] for i in intervals()} == {"conflicting_coverage"}
+
+
+def test_failed_and_partial_import_do_not_imply_empty_coverage(
+    db: sa.Engine, tmp_path: Path
+) -> None:
+    for status, extra in (("import_failed", b""), ("partial_import", load(FIXTURES, KEY).lines[0])):
+        stage(tmp_path, b'{"secret-marker":true}\n' + extra)
+        ingest(db, NORTH, load(tmp_path, KEY))
+        report = importer.health(db, NORTH, DATASET)
+        assert report["status"] == status and report["rejected"] == 1
+        assert "covered_empty" not in json.dumps(report)
+        assert "secret-marker" not in json.dumps(report)
 
 
 def test_reprojection_and_integrity(db: sa.Engine, monkeypatch: pytest.MonkeyPatch) -> None:

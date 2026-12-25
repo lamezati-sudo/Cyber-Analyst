@@ -5,7 +5,7 @@ import base64
 import getpass
 import json
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Never
 from uuid import UUID, uuid4, uuid5
@@ -15,12 +15,14 @@ from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
 from sqlalchemy.dialects.postgresql import insert
 
-from app.bundle import MAX_BATCH, Bundle, Problem, digest, instant, load, parse_record
+from app.adapters import LAB_VERSION, Adapter, Projection, parse, select_adapter
+from app.bundle import MAX_BATCH, Bundle, Problem, digest, instant, load
 from app.cli import stable_id
 from app.database import create_engine, datasets, memberships, users
+from app.health import summary
 from app.storage_v1 import coverage, deployments, events, normalized, quarantine, runs
 
-VERSION = "lab-v1.0"
+VERSION = LAB_VERSION
 COUNTERS = ("accepted", "rejected", "duplicate", "conflicting")
 INTEGRATION = stable_id("import")
 DENIED = "Check credentials and analyst or admin workspace membership"
@@ -69,34 +71,28 @@ def scope(table: sa.Table, org: UUID, dataset: UUID) -> sa.ColumnElement[bool]:
     return sa.and_(table.c.organization_id == org, table.c.dataset_id == dataset)
 
 
-def project(conn: sa.Connection, org: UUID, dataset: UUID, ref: UUID, row: dict[str, Any]) -> None:
-    data = row["data"]
-    source = row["source"]
-    ids = {
-        k: data[k]
-        for k in ("edge_id", "interaction_id", "sdk_request_id", "request_id")
-        if k in data
-    }
-    identity = dict(organization_id=org, dataset_id=dataset, raw_id=ref, parser_version=VERSION)
+def project(conn: sa.Connection, org: UUID, dataset: UUID, p: Projection) -> None:
+    identity = dict(
+        organization_id=org, dataset_id=dataset, raw_id=p.raw_id, parser_version=p.parser_version
+    )
     conn.execute(
         normalized.insert().values(
             **identity,
             normalization_version="1",
-            event_time=instant(row["event_time"]),
-            available_at=instant(row["available_at"]),
-            original_time=row["event_time"],
-            original_availability=row["available_at"],
-            category={"cloudtrail": "cloud", "waf": "web"}.get(source, source),
-            action=data.get("action", data.get("rule_action", source)),
-            outcome=data.get("outcome", data.get("decision")),
-            resource_id=data["bucket"] + "/" + data["key"]
-            if "bucket" in data
-            else data.get("route"),
-            correlation_ids=ids,
-            source_fields=data,
+            event_time=instant(p.original_time),
+            available_at=instant(p.available_at),
+            original_time=p.original_time,
+            original_availability=p.available_at,
+            category=p.category,
+            action=p.action,
+            outcome=p.outcome,
+            resource_id=p.resource,
+            correlation_ids=p.correlation,
+            source_fields={**p.fields, "_warnings": list(p.warnings)},
         )
     )
-    if source == "deployment":
+    if p.source == "deployment":
+        data = p.fields
         conn.execute(
             deployments.insert().values(
                 **identity,
@@ -118,6 +114,7 @@ def store_record(
     line: int,
     raw: bytes,
     issues: list[dict[str, Any]],
+    adapter: Adapter,
 ) -> str:
     checksum = digest(raw)
     common = dict(
@@ -125,29 +122,28 @@ def store_record(
     )
     original = None
     try:
-        row = parse_record(raw)
+        row = parse(adapter, raw, uuid4())
     except Problem as exc:
         reason = str(exc)
     else:
         prior = conn.execute(
             sa.select(events.c.id, events.c.digest).where(
                 scope(events, org, dataset),
-                events.c.producer == row["producer"],
-                events.c.source_event_id == row["id"],
+                events.c.producer == row.producer,
+                events.c.source_event_id == row.source_id,
             )
         ).first()
         if prior is None:
-            ref = uuid4()
             conn.execute(
                 events.insert().values(
                     **common,
-                    id=ref,
-                    source=row["source"],
-                    producer=row["producer"],
-                    source_event_id=row["id"],
+                    id=row.raw_id,
+                    source=row.source,
+                    producer=row.producer,
+                    source_event_id=row.source_id,
                 )
             )
-            project(conn, org, dataset, ref, row)
+            project(conn, org, dataset, row)
             return "accepted"
         if prior.digest == checksum:
             if (
@@ -155,12 +151,12 @@ def store_record(
                     sa.select(normalized.c.raw_id).where(
                         scope(normalized, org, dataset),
                         normalized.c.raw_id == prior.id,
-                        normalized.c.parser_version == VERSION,
+                        normalized.c.parser_version == row.parser_version,
                     )
                 )
                 is None
             ):
-                project(conn, org, dataset, prior.id, row)
+                project(conn, org, dataset, replace(row, raw_id=prior.id))
             return "duplicate"
         original = prior.id
         reason = "Compare changed bytes with the original source ID"
@@ -174,7 +170,27 @@ def store_record(
     return "conflicting" if original else "rejected"
 
 
-def begin(conn: sa.Connection, actor: Actor, bundle: Bundle, dataset: UUID) -> UUID:
+def record_coverage(
+    conn: sa.Connection, org: UUID, dataset: UUID, run: UUID, bundle: Bundle
+) -> None:
+    for item in bundle.coverage:
+        conn.execute(
+            insert(coverage)
+            .values(
+                organization_id=org,
+                dataset_id=dataset,
+                run_id=run,
+                source=item["source"],
+                bucket=item["bucket"],
+                start_at=instant(item["start"]),
+                end_at=instant(item["end"]),
+                status=item["status"],
+            )
+            .on_conflict_do_nothing()
+        )
+
+
+def begin(conn: sa.Connection, actor: Actor, bundle: Bundle, dataset: UUID, version: str) -> UUID:
     org = actor.organization
     authorize(conn, actor)
     # Serialize creation of the open run for this organization and dataset.
@@ -206,7 +222,7 @@ def begin(conn: sa.Connection, actor: Actor, bundle: Bundle, dataset: UUID) -> U
     if previous:
         if (
             previous.manifest_digest != fingerprint
-            or previous.parser_version != VERSION
+            or previous.parser_version != version
             or previous.actor != actor.user
         ):
             raise Problem(
@@ -222,20 +238,24 @@ def begin(conn: sa.Connection, actor: Actor, bundle: Bundle, dataset: UUID) -> U
             actor=actor.user,
             manifest=bundle.manifest,
             manifest_digest=fingerprint,
-            parser_version=VERSION,
+            parser_version=version,
             total=len(bundle.lines),
+            finished_at=None if bundle.lines else sa.func.clock_timestamp(),
         )
     )
+    if not bundle.lines:
+        record_coverage(conn, org, dataset, run, bundle)
     return run
 
 
 def ingest(db: sa.Engine, actor: Actor, bundle: Bundle, batch_size: int = 50) -> dict[str, Any]:
     if not 1 <= batch_size <= MAX_BATCH:
         raise Problem("Select a batch size from 1 to 100")
+    adapter = select_adapter(bundle, VERSION)
     dataset = uuid5(INTEGRATION, bundle.key)
     org = actor.organization
     with db.begin() as conn:
-        run = begin(conn, actor, bundle, dataset)
+        run = begin(conn, actor, bundle, dataset, adapter.version)
     where = sa.and_(scope(runs, org, dataset), runs.c.id == run)
     while True:
         with db.begin() as conn:
@@ -246,26 +266,12 @@ def ingest(db: sa.Engine, actor: Actor, bundle: Bundle, batch_size: int = 50) ->
             end = min(current["checkpoint"] + batch_size, len(bundle.lines))
             for index in range(current["checkpoint"], end):
                 result = store_record(
-                    conn, org, dataset, run, index + 1, bundle.lines[index], issues
+                    conn, org, dataset, run, index + 1, bundle.lines[index], issues, adapter
                 )
                 counts[result] += 1
             done = end == len(bundle.lines)
             if done and current["finished_at"] is None:
-                for item in bundle.coverage:
-                    conn.execute(
-                        insert(coverage)
-                        .values(
-                            organization_id=org,
-                            dataset_id=dataset,
-                            run_id=run,
-                            source=item["source"],
-                            bucket=item["bucket"],
-                            start_at=instant(item["start"]),
-                            end_at=instant(item["end"]),
-                            status=item["status"],
-                        )
-                        .on_conflict_do_nothing()
-                    )
+                record_coverage(conn, org, dataset, run, bundle)
             if current["finished_at"] is None:
                 conn.execute(
                     runs.update()
@@ -352,6 +358,7 @@ def inspect(
                             normalization_version=r.normalization_version,
                             event_time=r.event_time.isoformat(),
                             available_at=r.available_at.isoformat(),
+                            warnings=r.warnings or [],
                         )
                         for r in conn.execute(
                             sa.select(
@@ -359,6 +366,7 @@ def inspect(
                                 normalized.c.normalization_version,
                                 normalized.c.event_time,
                                 normalized.c.available_at,
+                                normalized.c.source_fields["_warnings"].label("warnings"),
                             )
                             .where(
                                 scope(normalized, actor.organization, dataset),
@@ -373,6 +381,12 @@ def inspect(
     raise Problem("Check the dataset and evidence reference")
 
 
+def health(db: sa.Engine, actor: Actor, dataset: UUID) -> dict[str, Any]:
+    with db.connect().execution_options(isolation_level="REPEATABLE READ") as conn:
+        authorize(conn, actor)
+        return summary(conn, actor.organization, dataset)
+
+
 class Parser(argparse.ArgumentParser):
     def error(self, message: str) -> Never:
         raise Problem("Check command arguments with --help")
@@ -382,9 +396,13 @@ def main() -> int:
     parser = Parser(description="Local synthetic evidence. Enter your lab password when prompted.")
     parser.add_argument("--user", required=True)
     commands = parser.add_subparsers(required=True, dest="command")
+    commands.add_parser("health").add_argument("dataset", type=UUID)
     ingest_cmd = commands.add_parser("import")
     ingest_cmd.add_argument("bundle")
     ingest_cmd.add_argument("--batch-size", type=int, default=50)
+    ingest_cmd.add_argument(
+        "--examples", action="store_true", help="Use the bundled synthetic adapter examples"
+    )
     catalog = commands.add_parser("list")
     catalog.add_argument("dataset", type=UUID)
     catalog.add_argument("--after", type=UUID)
@@ -404,9 +422,16 @@ def main() -> int:
         db = create_engine()
         actor = authenticate(db, args.user, password)
         if args.command == "import":
-            result = ingest(db, actor, load(Path("/bundles"), args.bundle), args.batch_size)
+            result = ingest(
+                db,
+                actor,
+                load(Path("/examples" if args.examples else "/bundles"), args.bundle),
+                args.batch_size,
+            )
         elif args.command == "list":
             result = references(db, actor, args.dataset, args.after)
+        elif args.command == "health":
+            result = health(db, actor, args.dataset)
         else:
             result = inspect(db, actor, args.dataset, args.reference, args.raw)
         print(json.dumps(result))

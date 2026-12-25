@@ -1,0 +1,36 @@
+{
+  "schema_version": "bundle-v2",
+  "dataset_id": "5a30000000000002",
+  "clock": "simulated",
+  "files": [
+    {
+      "path": "events.jsonl",
+      "adapter": "lab-v2",
+      "count": 3,
+      "sha256": "7c528b1e35de45c1f8e808611db12e61dce5f1b1456c8bd2f5339576239fd7e7"
+    }
+  ],
+  "coverage": [
+    {
+      "source": "waf",
+      "scope": "portal",
+      "start": "2027-01-04T10:00:00Z",
+      "end": "2027-01-04T10:10:00Z",
+      "status": "covered"
+    },
+    {
+      "source": "gateway",
+      "scope": "portal",
+      "start": "2027-01-04T10:00:00Z",
+      "end": "2027-01-04T10:10:00Z",
+      "status": "unavailable"
+    },
+    {
+      "source": "cloudtrail",
+      "scope": "statements",
+      "start": "2027-01-04T10:00:00Z",
+      "end": "2027-01-04T10:10:00Z",
+      "status": "unknown"
+    }
+  ]
+}

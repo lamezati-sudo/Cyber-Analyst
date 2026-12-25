@@ -1,0 +1,128 @@
+{
+  "Records": [
+    {
+      "eventVersion": "1.11",
+      "eventSource": "s3.amazonaws.com",
+      "eventType": "AwsApiCall",
+      "eventCategory": "Data",
+      "readOnly": true,
+      "managementEvent": false,
+      "awsRegion": "us-east-1",
+      "recipientAccountId": "000000000000",
+      "userIdentity": {
+        "type": "AssumedRole",
+        "principalId": "AROAEXAMPLE:session",
+        "arn": "arn:aws:sts::000000000000:assumed-role/lab-reader/session",
+        "accountId": "000000000000",
+        "sessionContext": {
+          "sessionIssuer": {
+            "type": "Role",
+            "arn": "arn:aws:iam::000000000000:role/lab-reader"
+          }
+        }
+      },
+      "requestParameters": {
+        "bucketName": "statements",
+        "key": "lab/one%20two+three.pdf"
+      },
+      "eventName": "GetObject",
+      "eventTime": "2027-01-04T10:03:01Z",
+      "requestID": "LABREQUEST000001",
+      "responseElements": null,
+      "sourceIPAddress": "203.0.113.45",
+      "userAgent": "synthetic-lab/1.0",
+      "errorCode": "AccessDenied",
+      "errorMessage": "Access Denied",
+      "eventID": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "eventVersion": "1.11",
+      "eventSource": "s3.amazonaws.com",
+      "eventType": "AwsApiCall",
+      "eventCategory": "Data",
+      "readOnly": true,
+      "managementEvent": false,
+      "awsRegion": "us-east-1",
+      "recipientAccountId": "000000000000",
+      "userIdentity": {
+        "type": "AssumedRole",
+        "principalId": "AROAEXAMPLE:session",
+        "arn": "arn:aws:sts::000000000000:assumed-role/lab-reader/session",
+        "accountId": "000000000000",
+        "sessionContext": {
+          "sessionIssuer": {
+            "type": "Role",
+            "arn": "arn:aws:iam::000000000000:role/lab-reader"
+          }
+        }
+      },
+      "requestParameters": {
+        "bucketName": "statements",
+        "key": "lab/one%20two+three.pdf"
+      },
+      "eventName": "GetObject",
+      "eventTime": "2027-01-04T10:03:01Z",
+      "requestID": "LABREQUEST000002",
+      "responseElements": null,
+      "sourceIPAddress": "203.0.113.45",
+      "userAgent": "synthetic-lab/1.0",
+      "additionalEventData": {
+        "bytesTransferredOut": 4096
+      },
+      "eventID": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "eventVersion": "1.11",
+      "eventSource": "s3.amazonaws.com",
+      "eventType": "AwsApiCall",
+      "eventCategory": "Data",
+      "readOnly": true,
+      "managementEvent": false,
+      "awsRegion": "us-east-1",
+      "userIdentity": {
+        "type": "AWSService"
+      },
+      "requestParameters": {
+        "bucketName": "statements"
+      },
+      "eventName": "GetObject",
+      "eventTime": "2027-01-04T10:03:01Z",
+      "responseElements": null,
+      "sourceIPAddress": "203.0.113.45",
+      "userAgent": "synthetic-lab/1.0",
+      "eventID": "00000000-0000-4000-8000-000000000003"
+    },
+    {
+      "eventVersion": "1.11",
+      "eventSource": "s3.amazonaws.com",
+      "eventType": "AwsApiCall",
+      "eventCategory": "Management",
+      "readOnly": true,
+      "managementEvent": true,
+      "awsRegion": "us-east-1",
+      "recipientAccountId": "000000000000",
+      "userIdentity": {
+        "type": "AssumedRole",
+        "principalId": "AROAEXAMPLE:session",
+        "arn": "arn:aws:sts::000000000000:assumed-role/lab-reader/session",
+        "accountId": "000000000000",
+        "sessionContext": {
+          "sessionIssuer": {
+            "type": "Role",
+            "arn": "arn:aws:iam::000000000000:role/lab-reader"
+          }
+        }
+      },
+      "requestParameters": {
+        "bucketName": "archive"
+      },
+      "eventName": "GetBucketLocation",
+      "eventTime": "2027-01-04T10:03:01Z",
+      "requestID": "LABREQUEST000004",
+      "responseElements": null,
+      "sourceIPAddress": "203.0.113.45",
+      "userAgent": "synthetic-lab/1.0",
+      "eventID": "00000000-0000-4000-8000-000000000004"
+    }
+  ]
+}
