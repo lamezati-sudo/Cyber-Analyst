@@ -6,7 +6,9 @@ import { chromium } from 'playwright-core';
 
 const env = parseEnv(readFileSync(new URL('../.env', import.meta.url), 'utf8'));
 const origin = 'http://127.0.0.1:' + Number(process.env.LAB_PORT ?? env.LAB_PORT);
-const browser = await chromium.launch({ channel: 'chrome' });
+// Pace automated interactions on fast runners. All browser contexts share
+// the proxy's 15 requests/second client budget, including the mobile replay.
+const browser = await chromium.launch({ channel: 'chrome', slowMo: 90 });
 async function signIn(page, name, workspace) {
   await page.getByLabel('Username').fill(name);
   await page.getByLabel('Password').fill(env[name.toUpperCase() + '_PASSWORD']);
@@ -256,7 +258,9 @@ async function investigate(page) {
   }
 }
 async function inspect(page, width) {
-  const queue = await (await page.request.get(origin + '/api/v1/cases')).json();
+  const response = await page.request.get(origin + '/api/v1/cases');
+  assert.equal(response.status(), 200, 'Queue HTTP status');
+  const queue = await response.json();
   const web = queue.items.find((q) => q.first_signal === 'web');
   const cloud = queue.items.find((q) => q.first_signal === 'cloud');
   if (process.env.COMPOSE_PROJECT_NAME === 'cyber-analyst-ci') assert.ok(web && cloud);
@@ -274,6 +278,7 @@ async function inspect(page, width) {
     const r = await page.request.get(
       origin + '/api/v1/cases/' + item.case_id + '?analysis_id=' + item.analysis_id,
     );
+    assert.equal(r.status(), 200, 'Saved decision HTTP status at ' + width + 'px');
     const saved = await r.json();
     assert.equal(await detail.locator('.decision h3').innerText(), saved.decision);
     assert.ok((await detail.innerText()).includes(saved.next_record));
@@ -339,6 +344,9 @@ try {
     page.setDefaultTimeout(10000);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
+    page.on('response', (r) => {
+      if (r.status() === 429) errors.push('HTTP 429 on ' + new URL(r.url()).pathname);
+    });
     assert.equal((await page.goto(origin)).status(), 401);
     await signIn(page, 'north', 'NovaBank Lab');
     await inspect(page, width);
