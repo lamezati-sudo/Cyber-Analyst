@@ -5,7 +5,7 @@ import { parseEnv } from 'node:util';
 import { chromium } from 'playwright-core';
 
 const env = parseEnv(readFileSync(new URL('../.env', import.meta.url), 'utf8'));
-const origin = 'http://127.0.0.1:' + Number(env.LAB_PORT);
+const origin = 'http://127.0.0.1:' + Number(process.env.LAB_PORT ?? env.LAB_PORT);
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
   for (const [name, workspace, summary, width] of [
@@ -20,7 +20,7 @@ try {
     await page.getByLabel('Password').fill(env[name.toUpperCase() + '_PASSWORD']);
     await page.getByRole('button', {name: /Sign in/}).click();
     await page.getByRole('heading', { name: workspace }).waitFor();
-    assert.equal(await page.locator('article').count(), 1);
+    assert.equal(await page.locator('article').filter({ hasText: 'Case 014' }).count(), 1);
     await page.getByText(summary).waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
     await page.getByRole('button', { name: 'Sign out' }).click();

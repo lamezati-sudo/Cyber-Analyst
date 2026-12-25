@@ -70,7 +70,7 @@ def check(cycle: bool) -> None:
         for line in (ROOT / ".env").read_text().splitlines()
         if "=" in line and not line.startswith("#")
     )
-    port = int(settings["LAB_PORT"])
+    port = int(os.getenv("LAB_PORT", settings["LAB_PORT"]))
     origin = f"http://127.0.0.1:{port}"
     if cycle:
         require(
@@ -91,8 +91,8 @@ def check(cycle: bool) -> None:
     south.login({"username": "south", "password": settings["SOUTH_PASSWORD"]})
     first, second = north.workspace(), south.workspace()
     require(first != second, "Accounts share a workspace")
-    (one,) = json.loads(north.request(first, [200]))
-    (two,) = json.loads(south.request(second, [200]))
+    (one,) = [r for r in json.loads(north.request(first, [200])) if r["case_label"] == "Case 014"]
+    (two,) = [r for r in json.loads(south.request(second, [200])) if r["case_label"] == "Case 014"]
     require(
         one["case_label"] == two["case_label"] == "Case 014" and one["id"] == two["id"],
         "Expected overlapping synthetic dataset identifiers",

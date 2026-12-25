@@ -83,6 +83,30 @@ def seed(conn: sa.Connection, passwords: dict[str, str]) -> None:
         )
 
 
+def grant_import(conn: sa.Connection) -> None:
+    # A transaction-local setting keeps the generated password out of DDL text.
+    conn.execute(
+        sa.text("SELECT set_config('lab.import_password', :password, true)"),
+        {"password": os.environ["DB_IMPORT_PASSWORD"]},
+    )
+    conn.execute(
+        sa.text("""
+        DO $$
+        BEGIN
+          IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'lab_import') THEN
+            CREATE ROLE lab_import LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
+          END IF;
+          EXECUTE format('ALTER ROLE lab_import PASSWORD %L',current_setting('lab.import_password'));
+        END $$;
+        GRANT SELECT ON users, memberships, integrations TO lab_import;
+        GRANT SELECT, INSERT ON datasets, import_runs, source_events, quarantine,
+            normalized_events, coverage_intervals, deployments TO lab_import;
+        GRANT UPDATE (accepted, rejected, duplicate, conflicting, checkpoint, issues, finished_at)
+            ON import_runs TO lab_import;
+    """)
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=["bootstrap", "seed-demo"])
@@ -99,6 +123,7 @@ def main() -> None:
                 )
             )
             conn.execute(sa.text("GRANT SELECT, INSERT, DELETE ON sessions TO lab_api"))
+            grant_import(conn)
     db.dispose()
     print("Demo workspaces ready.")
 

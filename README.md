@@ -4,7 +4,7 @@
 
 Cyber-Analyst is a local investigation lab for testing what evidence supports that link. Start with two nearly identical cases. Review the firewall and cloud records, make a decision, then reveal the application trace. Compare what changed and what remains unknown.
 
-**Status · Week 3.** Try the offline investigation without an account, or start the authenticated local lab to explore two isolated workspaces. The web app currently shows a synthetic dataset catalog. Evidence import, live collection and alerting are future milestones.
+**Status · Week 4.** Run the offline investigation without an account, or use the local lab to import synthetic evidence into PostgreSQL. The CLI preserves original records, flags conflicts and resumes interrupted imports. The web app shows the workspace catalog. Live collection and alerting remain future milestones.
 
 ## Start the local lab
 
@@ -17,6 +17,17 @@ python scripts/check_stack.py
 ~~~
 
 Open [the lab](http://127.0.0.1:8080/) as `north` with the generated `NORTH_PASSWORD` value from your local `.env`. Sign out and try `south` with `SOUTH_PASSWORD`. Both users see Case 014 with different summaries. Keep credentials private and leave HTTP bound to loopback. See the [Windows and Ubuntu runbook](docs/runbooks/local-lab.md) for test commands, troubleshooting and transport requirements.
+
+## Import and replay six records
+
+With the lab running, build the importer and enter the generated north password when prompted.
+
+~~~sh
+docker compose --profile tools build importer
+docker compose run --rm --no-deps importer --user north import 3d28ef10c64185bb --batch-size 2
+~~~
+
+On a fresh lab, the first run accepts six records. Run the second command again to see six duplicates and zero new events. Refresh the browser to see the dataset. The [evidence import guide](docs/runbooks/evidence-import.md) explains source references, inspection permissions, quarantine and recovery.
 
 ## Try the investigation
 

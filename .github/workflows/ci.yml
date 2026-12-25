@@ -76,10 +76,12 @@ jobs:
       - run: docker compose up --build -d web
       - run: docker compose run --rm bootstrap
       - run: docker compose --profile test run --build --rm test
+      - run: docker compose --profile tools build importer
+      - run: python3 scripts/check_import.py
       - run: python3 scripts/check_stack.py --cycle
       - uses: actions/setup-node@v6
         with: {node-version: '24'}
       - run: npm --prefix frontend ci --no-fund --no-audit
       - run: npm --prefix frontend run test:browser
       - if: always()
-        run: docker compose --profile test down --volumes
+        run: docker compose --profile test --profile tools down --volumes

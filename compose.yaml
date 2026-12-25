@@ -1,4 +1,7 @@
 name: cyber-analyst
+x-manifest: &manifest ./schemas/v1/manifest.schema.json:/contracts/manifest.schema.json:ro
+x-event: &event ./schemas/v1/event.schema.json:/contracts/event.schema.json:ro
+
 x-backend: &backend
   build:
     context: ./backend
@@ -37,8 +40,30 @@ services:
       DB_NAME: lab
       DB_USER: postgres
       DB_PASSWORD: ${DB_ADMIN_PASSWORD:?Generate local secrets first}
+      DB_IMPORT_PASSWORD: ${DB_IMPORT_PASSWORD:?Run python scripts/setup_lab.py}
       NORTH_PASSWORD: ${NORTH_PASSWORD:?Generate local secrets first}
       SOUTH_PASSWORD: ${SOUTH_PASSWORD:?Generate local secrets first}
+
+  importer:
+    <<: *backend
+    profiles: [tools]
+    depends_on:
+      bootstrap: {condition: service_completed_successfully}
+    entrypoint: ["python", "-m", "app.importer"]
+    volumes:
+      - *manifest
+      - *event
+      - type: bind
+        source: ${LAB_BUNDLE_ROOT:-./fixtures/public}
+        target: /bundles
+        read_only: true
+        bind: {create_host_path: false}
+    environment:
+      SCHEMA_DIR: /contracts
+      DB_HOST: db
+      DB_NAME: lab
+      DB_USER: lab_import
+      DB_PASSWORD: ${DB_IMPORT_PASSWORD:?Run python scripts/setup_lab.py}
 
   api:
     <<: *backend
@@ -76,6 +101,10 @@ services:
 
   test:
     profiles: [test]
+    volumes:
+      - *manifest
+      - *event
+      - ./fixtures/public:/bundles:ro
     build:
       context: ./backend
       target: test
@@ -84,6 +113,7 @@ services:
     networks: [testing]
     environment:
       DB_HOST: test-db
+      SCHEMA_DIR: /contracts
       DB_NAME: lab_test
       DB_USER: postgres
       DB_PASSWORD: ${TEST_DB_PASSWORD:?Generate local secrets first}

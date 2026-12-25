@@ -1,6 +1,6 @@
 # Local workspace lab
 
-The Week 3 web app signs two synthetic users into separate PostgreSQL workspaces. Each can see one example dataset. Use the [offline exercise](../../README.md#try-the-investigation) for evidence review. Import, live monitoring and alert delivery are future work.
+The web app signs two synthetic users into separate PostgreSQL workspaces. Each starts with one example dataset. Use the [import CLI](evidence-import.md) to add synthetic evidence and inspect provenance, or run the [offline exercise](../../README.md#try-the-investigation) for evidence review. Live monitoring and alert delivery are future work.
 
 ## Start from the repository root
 

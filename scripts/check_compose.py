@@ -18,7 +18,17 @@ def verify() -> None:
         values = {settings[name] for name in NAMES}
         assert len(values) == len(NAMES) and all(len(value) >= 32 for value in values)
     raw = subprocess.check_output(
-        ["docker", "compose", "--profile", "test", "config", "--format", "json"],
+        [
+            "docker",
+            "compose",
+            "--profile",
+            "test",
+            "--profile",
+            "tools",
+            "config",
+            "--format",
+            "json",
+        ],
         cwd=Path(__file__).resolve().parents[1],
     )
     config = json.loads(raw)
@@ -31,6 +41,7 @@ def verify() -> None:
     for name, networks in {
         "db": {"database"},
         "bootstrap": {"database"},
+        "importer": {"database"},
         "api": {"gateway", "database"},
         "web": {"gateway"},
         "test": {"testing"},
@@ -42,18 +53,25 @@ def verify() -> None:
     db = services["db"]["environment"]
     api = services["api"]["environment"]
     seed = services["bootstrap"]["environment"]
+    importer = services["importer"]["environment"]
+    assert (
+        importer["DB_USER"] == "lab_import"
+        and importer["DB_PASSWORD"] == seed["DB_IMPORT_PASSWORD"]
+    )
+    assert all(mount["read_only"] for mount in services["importer"]["volumes"])
     test = services["test-db"]["environment"]
     assert api["DB_USER"] == "lab_api" and api["DB_PASSWORD"] == db["DB_APP_PASSWORD"]
     assert "NORTH_PASSWORD" not in api and "SOUTH_PASSWORD" not in api
     assert test["POSTGRES_DB"] == "lab_test" and db["POSTGRES_DB"] == "lab"
     passwords = {
         api["DB_PASSWORD"],
+        importer["DB_PASSWORD"],
         db["POSTGRES_PASSWORD"],
         test["POSTGRES_PASSWORD"],
         seed["NORTH_PASSWORD"],
         seed["SOUTH_PASSWORD"],
     }
-    assert len(passwords) == 5 and all(len(value) >= 24 for value in passwords)
+    assert len(passwords) == 6 and all(len(value) >= 24 for value in passwords)
     print("Generated secrets, port binding, network and storage checks passed.")
 
 

@@ -34,7 +34,7 @@ The first release succeeds when an independent reviewer can import the records, 
 
 **Decision on scope.** The more recent web-to-cloud preview supersedes the earlier recommendation to build full Entra federation first. Both investigations belong in the project. Build them in sequence. The full lab must still meet all 32 checks in section 8. No genuine customer data, public deployment, live cloud subscription or operational response permission is needed to start.
 
-**Current state.** The [local lab](docs/runbooks/local-lab.md) adds authenticated workspaces, PostgreSQL and a React catalog to the offline exercise and contract tests. Evidence import, live collection and alert delivery remain planned work.
+**Current state.** The [local lab](docs/runbooks/local-lab.md) includes authenticated workspaces, PostgreSQL and a React catalog. The [import CLI](docs/runbooks/evidence-import.md) stores synthetic evidence and versioned projections. Live collection and alert delivery remain planned work.
 
 ### Start here — first 90 minutes of week 1
 
@@ -309,13 +309,19 @@ The public suites passed 21 fixture contract tests, 14 checkpoint comparisons, n
 
 ### Week 4 · Jan 25–31 · Evidence import and provenance · 12 h
 
-- [ ] Implement migrations 002–003 and the importer. Accept only approved file types within a chosen local bundle directory. Enforce file, record, nesting and batch limits. Reject unexpected paths.
-- [ ] Preserve protected raw evidence, digests and versioned projected fields. Restrict source access by organization and role.
-- [ ] Implement an import result with accepted, rejected, duplicate and conflicting counts. Return actionable errors without echoing sensitive input.
-- [ ] Handle interruption using transactional checkpoints. Quarantine malformed records with a safe reason and reference. Keep other supported sources available.
-- [ ] Add tests for duplicate input, changed contents under one identifier, interrupted import, offsets, missing IDs, oversized data, invalid JSON and cross-tenant ID collisions.
+- [x] Implement migrations 002–003 and the importer. Accept only approved file types within a chosen local bundle directory. Enforce file, record, nesting and batch limits. Reject unexpected paths.
+- [x] Preserve protected raw evidence, digests and versioned projected fields. Restrict source access by organization and role.
+- [x] Implement an import result with accepted, rejected, duplicate and conflicting counts. Return actionable errors without echoing sensitive input.
+- [x] Handle interruption using transactional checkpoints. Quarantine malformed records with a safe reason and reference. Keep other supported sources available.
+- [x] Add tests for duplicate input, changed contents under one identifier, interrupted import, offsets, missing IDs, oversized data, invalid JSON and cross-tenant ID collisions.
 
 **Pass when** importing the same bundle twice yields no additional logical events and a restarted partial import converges on the same stored set as a clean import.
+
+**Verification record.** [Migrations 002 and 003](backend/migrations/versions/) · [Input limits](backend/tests/test_bundle.py) · [PostgreSQL tests](backend/tests/test_import.py) · [CLI checks](scripts/check_import.py). All four synthetic bundles replayed without additional logical events. In a six-record import with batches of two, interruption after the fourth write rolled back the second batch. The checkpoint stayed at two. Resuming with a batch size of three produced the same source IDs, bytes, digests, timestamps and projected fields as a clean run. Changed content remained available in quarantine alongside the original.
+
+The local run passed 39 backend tests, 21 contract tests, 23 public Node checks and four frontend tests. The CLI denied the reader access and verified restricted database grants. The original nine regressions passed separately. Only the synthetic interchange format has been exercised. An import digest cannot authenticate the producer.
+
+**Schedule review.** Week 4 was allocated 12 hours. About eight minutes elapsed from writing the first boundary tests through the local upgrade and browser checks in this assisted session. The remaining estimate is 128 hours for weeks 5–16. Revisit this after the adapter work.
 
 ### Week 5 · Feb 1–7 · Source adapters and capability report · 12 h
 
@@ -474,7 +480,7 @@ Compare the proposed engine against a conservative exact-identifier baseline and
 
 ### Local operator commands
 
-Run from the repository root. Compose waits for PostgreSQL and runs migration 001 and the synthetic workspace seed before starting the API. The second bootstrap checks that existing demo workspaces can be reused safely.
+Run from the repository root. Compose waits for PostgreSQL and runs migrations 001–003 and the synthetic workspace seed before starting the API. The second bootstrap checks that existing demo workspaces can be reused safely. See the [import guide](docs/runbooks/evidence-import.md) for the interactive CLI.
 
 ```powershell
 python scripts/setup_lab.py
@@ -613,4 +619,4 @@ Time spent and revised estimate
 Next smallest task
 ```
 
-**Next implementation assignment.** Start week 4 by writing failing tests for bundle path confinement and import size limits. Add migration 002 for organization-scoped raw evidence and import checkpoints. Preserve the Week 3 isolation and recovery checks.
+**Next implementation assignment.** Start week 5 with a shared adapter interface. Keep the synthetic import and replay checks green and separate decoding from detection decisions.
