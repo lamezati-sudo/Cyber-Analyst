@@ -34,7 +34,7 @@ The first release succeeds when an independent reviewer can import the records, 
 
 **Decision on scope.** The more recent web-to-cloud preview supersedes the earlier recommendation to build full Entra federation first. Both investigations belong in the project. Build them in sequence. The full lab must still meet all 32 checks in section 8. No genuine customer data, public deployment, live cloud subscription or operational response permission is needed to start.
 
-**Current state.** The [local lab](docs/runbooks/local-lab.md) includes authenticated workspaces, PostgreSQL and a React catalog. The [import CLI](docs/runbooks/evidence-import.md) stores versioned observations and reports source health. The [queue and scorer](docs/runbooks/queue.md) support all ten synthetic investigations, scoped evidence and repeat delivery checks. Live collection and external alert delivery remain planned work.
+**Current state.** The [local lab](docs/runbooks/local-lab.md) includes authenticated workspaces, PostgreSQL and a [browser queue](docs/runbooks/review-api.md). The [import CLI](docs/runbooks/evidence-import.md) stores versioned observations and reports source health. The [queue and scorer](docs/runbooks/queue.md) support all ten synthetic investigations, scoped evidence and repeat delivery checks. Live collection and external alert delivery remain planned work.
 
 ### Start here — first 90 minutes of week 1
 
@@ -217,6 +217,7 @@ Create migrations in dependency order. Add `organization_id` to every tenant-own
 | 004 | Entities, observations, relationships, evidence references | Time-valid endpoints, candidate alternatives, matching fields, rule version and rationale. Preserve conflicting links. |
 | 005 | Claims, claim revisions, findings, evidence links | Stable logical claim and finding IDs, versioned decisions, unique revision sequences and source references. |
 | 006 | Cases, case items, notes, audit log, export metadata | Distinguish analyst records from computed conclusions. Record who changed what and when. |
+| 007 | Published decisions and reviewer views | Pin queue entries to saved decisions. Exclude private notes, original bytes and unpublished experiments. |
 
 **Evidence integrity and repeats**
 
@@ -387,12 +388,18 @@ All 127 backend tests passed. They include isolated catalog permissions, separat
 
 ### Week 9 · Mar 1–7 · Investigation API and queue · 11 h
 
-- [ ] Implement the source, queue, snapshot and timeline interfaces in section 4.5. Return stable identifiers, explicit nulls, coverage, rule versions and typed reasons.
-- [ ] Add input validation, maximum page sizes, bounded time ranges, safe errors, basic rate limits and consistent authorization checks.
-- [ ] Render a queue with service, first signal, priority, disposition, changed claims and freshness. Add a source coverage panel with actionable warnings.
-- [ ] Test empty and delayed data, pagination without skips, API contract changes, blocked access and navigation between cases without stale tenant state.
+- [x] Implement the source, queue, snapshot and timeline interfaces in section 4.5. Return stable identifiers, explicit nulls, coverage, rule versions and typed reasons.
+- [x] Add input validation, maximum page sizes, bounded time ranges, safe errors, basic rate limits and consistent authorization checks.
+- [x] Render a queue with service, first signal, priority, disposition, changed claims and freshness. Add a source coverage panel with actionable warnings.
+- [x] Test empty and delayed data, pagination without skips, API contract changes, blocked access and navigation between cases without stale tenant state.
 
 **Pass when** an authenticated reviewer can select an incident from either web or cloud activity and inspect the same snapshot as the CLI.
+
+**Verification record.** [Browser walkthrough and HTTP contract](docs/runbooks/review-api.md) · [Migration 007](backend/migrations/versions/007_review.py) · [API tests](backend/tests/test_review_api.py) · [CLI comparison](scripts/check_review.py) · [Browser checks](frontend/smoke.mjs). Authenticated web and cloud decisions matched CLI replay on decision IDs, evidence references, claims, counts, next checks and versions. The queue opens the decision of the selected update. The timeline pins that same analysis. The reader retained catalog access only. Checks covered revoked membership, unknown cases, an empty queue, delayed records, tied timestamps, cursor boundaries and a delayed response while switching cases.
+
+Local checks passed 133 backend tests, 23 root Python tests, 23 public Node checks, nine private regressions and seven frontend tests. Chrome verified case navigation and account switching at 1280 and 375 pixels. The lab upgraded from 006 to 007 and the disposable service recovered from a simulated database outage. W1–W10 still produced zero replay additions.
+
+**Schedule review.** Week 9 was allocated 11 hours. Approximately 13 minutes elapsed from creating the migration to the final local browser verification in this assisted session. Keep 69 hours planned for weeks 10–16. The browser currently shows the pinned event timeline. Week 10 adds analyst controls, evidence inspection and comparison.
 
 ### Week 10 · Mar 8–14 · Analyst case view · 11 h
 
@@ -504,7 +511,7 @@ Compare the proposed engine against a conservative exact-identifier baseline and
 
 ### Local operator commands
 
-Run from the repository root. Compose waits for PostgreSQL and runs migrations 001–006 and the synthetic workspace seed before starting the API. The second bootstrap checks that existing demo workspaces can be reused safely. See the [import guide](docs/runbooks/evidence-import.md), [investigation guide](docs/runbooks/investigation.md), [replay guide](docs/runbooks/revisions.md) and [queue guide](docs/runbooks/queue.md) for the interactive CLI.
+Run from the repository root. Compose waits for PostgreSQL and runs migrations 001–007 and the synthetic workspace seed before starting the API. The second bootstrap checks that existing demo workspaces can be reused safely. See the [import guide](docs/runbooks/evidence-import.md), [investigation guide](docs/runbooks/investigation.md), [replay guide](docs/runbooks/revisions.md) and [queue guide](docs/runbooks/queue.md) for the interactive CLI.
 
 ```powershell
 python scripts/setup_lab.py
@@ -643,4 +650,4 @@ Time spent and revised estimate
 Next smallest task
 ```
 
-**Next implementation assignment.** Start week 9 with scoped source, queue, snapshot and timeline APIs. Render the queue and coverage panel, then compare the browser with the CLI under both workspaces.
+**Next implementation assignment.** Start week 10 with the analyst case view. Build on the pinned queue decision to add timeline controls, evidence inspection and revision comparison.

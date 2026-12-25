@@ -81,6 +81,7 @@ jobs:
       - run: python3 scripts/check_cases.py
       - run: python3 scripts/check_revisions.py
       - run: python3 scripts/check_queue.py
+      - run: python3 scripts/check_review.py
       - run: python3 scripts/score.py --check
       - run: python3 scripts/check_stack.py --cycle
       - uses: actions/setup-node@v6

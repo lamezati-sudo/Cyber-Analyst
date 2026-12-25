@@ -13,6 +13,7 @@ from app.catalog_v1 import RULES, VERSION
 from app.database import organizations
 from app.importer import Actor, authorize, scope
 from app.storage_v4 import audit, cases, catalog, items, updates
+from app.storage_v5 import published
 
 Doc = dict[str, Any]
 
@@ -64,6 +65,7 @@ def publish(
 ) -> None:
     current = latest(conn, actor, dataset)
     base = dict(organization_id=actor.organization, dataset_id=dataset)
+    conn.execute(insert(published).values(**base, analysis_id=analysis).on_conflict_do_nothing())
     for state in report["work"]:
         rule, subject = state["rule"], state["subject"]
         identity = uuid5(actor.organization, json.dumps([str(dataset), rule, subject]))

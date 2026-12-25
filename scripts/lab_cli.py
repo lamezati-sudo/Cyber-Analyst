@@ -14,6 +14,10 @@ def invoke(*command: str, user: str = "north", denied: bool = False, note: str =
     env = dict(
         line.split("=", 1) for line in (ROOT / ".env").read_text().splitlines() if "=" in line
     )
+    return run_cli(user, env[user.upper() + "_PASSWORD"], *command, denied=denied, note=note)
+
+
+def run_cli(user: str, password: str, *command: str, denied: bool = False, note: str = ""):
     result = subprocess.run(
         [
             "docker",
@@ -30,7 +34,7 @@ def invoke(*command: str, user: str = "north", denied: bool = False, note: str =
         cwd=ROOT,
         text=True,
         capture_output=True,
-        input=env[user.upper() + "_PASSWORD"] + "\n" + note + "\n",
+        input=password + "\n" + note + "\n",
     )
     if result.returncode != (2 if denied else 0):
         raise RuntimeError("Unexpected case CLI status")

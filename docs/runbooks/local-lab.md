@@ -47,6 +47,8 @@ Open [127.0.0.1:8080](http://127.0.0.1:8080/). Use that exact host, because the 
 
 Both users display as Alex Morgan. Both datasets share the same ID. The server checks session validity and current membership on each workspace request. A request for another organization gets the same 404 as an unknown organization. PostgreSQL enforces organization-specific integration references. The API uses a restricted database role. Its read access spans both demo workspaces, so application authorization remains essential.
 
+The analyst opens the investigation queue. The reader opens Datasets. A clean queue is empty until the CLI publishes an investigation. Follow the [review walkthrough](review-api.md) to load four synthetic examples and compare the browser with the saved report.
+
 ## Operation and recovery
 
 - Run `docker compose ps -a` for service state. `GET /health/ready` returns an empty 204 when ready and an empty 503 when the API cannot verify the schema or database. A starting or stopped proxy can also cause connection errors.

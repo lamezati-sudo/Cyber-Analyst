@@ -86,11 +86,13 @@ def main() -> None:
                     SELECT 1 FROM unnest(ARRAY['claims','decision_snapshots','findings',
                         'claim_revisions','claim_evidence','analyst_records',
                         'selector_history','queue_updates','case_items','investigation_cases',
-                        'rule_catalog','decision_audit']) AS item(name)
+                        'rule_catalog','decision_audit','published_decisions']) AS item(name)
                     WHERE has_table_privilege('lab_api',name,'SELECT')
                        OR has_table_privilege('lab_import',name,'UPDATE,DELETE,TRUNCATE')
                 )
                 OR has_table_privilege('lab_import','rule_catalog','INSERT')
+                OR has_table_privilege('lab_api','review_queue','INSERT,UPDATE,DELETE')
+                OR NOT has_table_privilege('lab_api','review_snapshots','SELECT')
                 OR has_table_privilege('lab_api','quarantine','SELECT')
                 OR has_table_privilege('lab_api','import_runs','SELECT')
                 OR has_table_privilege('lab_import','source_events','UPDATE,DELETE,TRUNCATE')

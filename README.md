@@ -4,7 +4,7 @@
 
 Cyber-Analyst is a local investigation lab for testing what evidence supports that link. Start with two nearly identical cases. Review the firewall and cloud records, make a decision, then reveal the application trace. Compare what changed and what remains unknown.
 
-**Status · Week 8.** The authenticated CLI can open a case from an independent alert, check an export ticket, distinguish a retired build and flag missing S3 coverage. It saves decision history and updates the queue when evidence changes. The browser shows the workspace catalog. All exercises use synthetic data.
+**Status · Week 9.** The authenticated browser now shows the investigation queue, source health and saved decisions. Select a web request or an independent alert to inspect the evidence known at that cutoff. The CLI records material changes. All exercises use synthetic data.
 
 ## Replay all ten investigations
 
@@ -35,7 +35,14 @@ docker compose up --build -d web
 python scripts/check_stack.py
 ~~~
 
-Open [the lab](http://127.0.0.1:8080/) as `north` with the generated `NORTH_PASSWORD` value from your local `.env`. Sign out and try `south` with `SOUTH_PASSWORD`. Both users see Case 014 with different summaries. Keep credentials private and leave HTTP bound to loopback. See the [Windows and Ubuntu runbook](docs/runbooks/local-lab.md) for test commands, troubleshooting and transport requirements.
+To populate the queue with four synthetic investigations, run these commands and enter the generated `NORTH_PASSWORD` from your local `.env` at the prompt.
+
+~~~sh
+docker compose --profile tools build importer
+python scripts/demo_reviews.py
+~~~
+
+Open [the lab](http://127.0.0.1:8080/) as `north`. Select **Web request** and **Cloud alert**, then inspect **Sources**. Sign out and try `south` with `SOUTH_PASSWORD` for the catalog-only reader view. Both users see Case 014 under Datasets with different summaries. Keep credentials private and leave HTTP bound to loopback. See the [review walkthrough and API](docs/runbooks/review-api.md) and [Windows and Ubuntu runbook](docs/runbooks/local-lab.md).
 
 ## Import and replay six records
 

@@ -13,9 +13,10 @@ from argon2.exceptions import VerificationError
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field, SecretStr
+from pydantic import BaseModel, Field, SecretStr, ValidationError
 
 from app.database import create_engine, datasets, memberships, organizations, sessions, users
+from app.review_api import register
 
 COOKIE = "lab_session"
 LIFETIME = timedelta(hours=2)
@@ -62,6 +63,10 @@ def create_app(engine: sa.Engine | None = None) -> FastAPI:
     db = engine if engine is not None else create_engine()
     app.state.db = db
 
+    @app.exception_handler(ValidationError)
+    def invalid_snapshot(request: Request, exc: Exception) -> JSONResponse:
+        return JSONResponse({"detail": "Saved data unavailable"}, status_code=503)
+
     @app.exception_handler(sa.exc.SQLAlchemyError)
     def unavailable(request: Request, exc: Exception) -> JSONResponse:
         return JSONResponse({"detail": "Unavailable"}, status_code=503)
@@ -74,7 +79,7 @@ def create_app(engine: sa.Engine | None = None) -> FastAPI:
     def ready() -> Response:
         try:
             with db.connect() as conn:
-                if conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == "006":
+                if conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == "007":
                     conn.execute(
                         sa.select(users.c.id, memberships.c.role)
                         .select_from(users.join(memberships))
@@ -190,5 +195,6 @@ def create_app(engine: sa.Engine | None = None) -> FastAPI:
                 raise HTTPException(404, "Workspace unavailable")
             return [dict(row) for row in rows if row["id"] is not None]
 
+    register(protected, account)
     app.include_router(protected)
     return app

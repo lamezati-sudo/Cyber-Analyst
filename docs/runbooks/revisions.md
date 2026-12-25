@@ -62,4 +62,4 @@ Claim identity combines the scoped dataset, kind and subject. A web attribution 
 
 A second incompatible mapping creates a conflict even if it arrives later. In the lab-v2.2 adapter an explicit event-v2 gateway correction may name an earlier source ID in `data.supersedes`. It must come from the same trusted producer, arrive strictly later, and match event time, service, environment, build and edge ID. Superseded candidates remain inspectable. An agreeing mapping cannot outvote an incompatible mapping.
 
-The authenticated importer can append and read the history. The web API has no access to these records. This is a local synthetic exercise with a single route policy. Browser history, redacted exports and live monitoring remain outside this exercise.
+The authenticated importer can append and read the history. The [review API](review-api.md) reads published decisions through restricted database views. Notes, handoffs and raw evidence stay outside these views. This is a local synthetic exercise with a single route policy.

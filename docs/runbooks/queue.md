@@ -33,7 +33,7 @@ docker compose run --rm --no-deps importer --user north queue DATASET
 
 The `case` command evaluates each visible arrival and publishes material changes transactionally. The `queue` command reads the latest state of each review in this dataset. W8 should show a single high-priority review with ticket LAB-421. Reimport the bundle and rerun the same commands. Its case ID and sequence should stay fixed. The regular south account keeps its reader permissions.
 
-Use the returned `analysis_id` with [historical replay](revisions.md) to see the observations behind a decision. `replay`, `diff` and `rerun` do not publish queue changes. Rule experiments may create a new saved decision. The browser queue and external delivery are outside this CLI exercise.
+Use the returned `analysis_id` with [historical replay](revisions.md) to see the observations behind a decision. `replay`, `diff` and `rerun` do not publish queue changes. Rule experiments may create a new saved decision. The [browser queue](review-api.md) displays published decisions. External delivery remains outside this exercise.
 
 ## Try the extended cases
 
