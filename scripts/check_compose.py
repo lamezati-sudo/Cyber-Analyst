@@ -59,6 +59,25 @@ def verify() -> None:
         and importer["DB_PASSWORD"] == seed["DB_IMPORT_PASSWORD"]
     )
     assert all(mount["read_only"] for mount in services["importer"]["volumes"])
+    assert {m["target"] for m in services["importer"]["volumes"]} == {
+        "/contracts/manifest.schema.json",
+        "/contracts/event.schema.json",
+        "/contracts/lab-policy.json",
+        "/contracts/policy.schema.json",
+        "/examples",
+        "/bundles",
+    }
+    assert not services["web"].get("environment")
+    for name in ("api", "web", "bootstrap"):
+        assert not services[name].get("volumes")
+    for name in ("api", "bootstrap", "importer"):
+        assert services[name]["read_only"] and "ALL" in services[name]["cap_drop"]
+        assert "no-new-privileges:true" in services[name]["security_opt"]
+    assert {key for key in api if "PASSWORD" in key} == {"DB_PASSWORD"}
+    assert {key for key in importer if "PASSWORD" in key} == {"DB_PASSWORD"}
+    assert api["LAB_ORIGIN"] == "http://127.0.0.1:" + str(port["published"])
+    assert not services["db"].get("ports")
+    assert set(config["volumes"]) == {"lab-data"}
     test = services["test-db"]["environment"]
     assert api["DB_USER"] == "lab_api" and api["DB_PASSWORD"] == db["DB_APP_PASSWORD"]
     assert "NORTH_PASSWORD" not in api and "SOUTH_PASSWORD" not in api

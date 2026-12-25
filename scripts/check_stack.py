@@ -42,7 +42,7 @@ class Browser:
         except HTTPError as error:
             reply = error
         with reply:
-            require(reply.status in expected, f"{method} {path} returned {reply.status}")
+            require(reply.status in expected, f"{method} request returned {reply.status}")
             return reply.read()
 
     def wait_ready(self):

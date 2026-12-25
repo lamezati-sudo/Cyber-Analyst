@@ -79,7 +79,7 @@ def create_app(engine: sa.Engine | None = None) -> FastAPI:
     def ready() -> Response:
         try:
             with db.connect() as conn:
-                if conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == "009":
+                if conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == "010":
                     conn.execute(
                         sa.select(users.c.id, memberships.c.role)
                         .select_from(users.join(memberships))
@@ -116,13 +116,17 @@ def create_app(engine: sa.Engine | None = None) -> FastAPI:
                     )
                 )
             )
-            conn.execute(
-                sessions.insert().values(
+            issued = conn.scalar(
+                sessions.insert()
+                .values(
                     token_digest=digest(token),
                     user_id=row.id,
                     expires_at=datetime.now(UTC) + LIFETIME,
                 )
+                .returning(sessions.c.user_id)
             )
+            if issued is None:
+                raise HTTPException(401, "Invalid credentials")
         response = Response(status_code=204)
         response.set_cookie(
             COOKIE,

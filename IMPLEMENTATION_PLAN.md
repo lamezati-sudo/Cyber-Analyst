@@ -34,7 +34,7 @@ The first release succeeds when an independent reviewer can import the records, 
 
 **Decision on scope.** The more recent web-to-cloud preview supersedes the earlier recommendation to build full Entra federation first. Both investigations belong in the project. Build them in sequence. The full lab must still meet all 32 checks in section 8. No genuine customer data, public deployment, live cloud subscription or operational response permission is needed to start.
 
-**Current state.** The [local lab](docs/runbooks/local-lab.md) includes authenticated workspaces, PostgreSQL and a [browser queue and case view](docs/runbooks/review-api.md). Reviewers can change cutoffs, inspect redacted records, compare claim revisions, cite evidence in notes and [export a frozen handoff](docs/runbooks/handoffs.md). The preview is feature-frozen for reliability and release checks. The [import CLI](docs/runbooks/evidence-import.md) stores versioned observations and reports source health. The [queue and scorer](docs/runbooks/queue.md) support all ten synthetic investigations, scoped evidence and repeat delivery checks. Live collection and external alert delivery remain planned work.
+**Current state.** The [local lab](docs/runbooks/local-lab.md) includes authenticated workspaces, PostgreSQL and a [browser queue and case view](docs/runbooks/review-api.md). Reviewers can change cutoffs, inspect redacted records, compare claim revisions, cite evidence in notes and [export a frozen handoff](docs/runbooks/handoffs.md). The [Week 12 security review](docs/evaluation/security-review.md) covers isolation, recovery and a bounded performance measurement. The preview remains feature-frozen for release checks. The [import CLI](docs/runbooks/evidence-import.md) stores versioned observations and reports source health. The [queue and scorer](docs/runbooks/queue.md) support all ten synthetic investigations, scoped evidence and repeat delivery checks. Live collection and external alert delivery remain planned work.
 
 ### Start here — first 90 minutes of week 1
 
@@ -220,6 +220,7 @@ Create migrations in dependency order. Add `organization_id` to every tenant-own
 | 007 | Published decisions and reviewer views | Pin queue entries to saved decisions. Exclude private notes, original bytes and unpublished experiments. |
 | 008 | Evidence inspection, claim states and note metadata | Read only published observations and states. Limit source fields and scope every lookup to a workspace and saved decision. |
 | 009 | Cited notes, paired handoff archives, restricted access audit | Preserve note revisions and both redacted formats. Restrict edits to authors, bind citations to the saved decision and audit access. |
+| 010 | Account disable and session issuance | Invalidate sessions on disable and require a current active account when issuing new sessions. |
 
 **Evidence integrity and repeats**
 
@@ -437,12 +438,18 @@ Local checks passed 159 backend tests, 23 root Python tests, 23 public Node chec
 
 ### Week 12 · Mar 22–28 · Security and reliability review · 11 h
 
-- [ ] Revisit the threat model and test each trust boundary in section 6. Use synthetic secret markers and overlapping object IDs in different tenants. Inspect logs, errors, exports and frontend build output.
-- [ ] Exercise unavailable storage, incomplete files, interrupted transactions, duplicate deliveries, malformed timestamps, disabled accounts and conflicting updates.
-- [ ] Check dependency inventory, lockfiles, configuration defaults, local secret handling and raw evidence retention. Verify application users cannot overwrite audit history.
-- [ ] Time a bounded import and case query on a documented laptop. Record event count, machine details, cold and warm timings, memory and errors. Investigate slow paths using measured evidence.
+- [x] Revisit the threat model and test each trust boundary in section 6. Use synthetic secret markers and overlapping object IDs in different tenants. Inspect logs, errors, exports and frontend build output.
+- [x] Exercise unavailable storage, incomplete files, interrupted transactions, duplicate deliveries, malformed timestamps, disabled accounts and conflicting updates.
+- [x] Check dependency inventory, lockfiles, configuration defaults, local secret handling and raw evidence retention. Verify application users cannot overwrite audit history.
+- [x] Time a bounded import and case query on a documented laptop. Record event count, machine details, cold and warm timings, memory and errors. Investigate slow paths using measured evidence.
 
 **Pass when** isolation, redaction and replay tests pass. Fix any data leak or unsupported positive assertion before inviting external evaluation.
+
+**Verification record.** [Threat model and test map](docs/threat-model.md#verification-map) · [Security review and measurements](docs/evaluation/security-review.md) · [Migration 010](backend/migrations/versions/010_revoke_sessions.py) · [Isolation and race tests](backend/tests/test_boundaries.py) · [Runtime checks](scripts/check_boundaries.py). The local lab upgraded from 009 to 010. The disposable lab recovered after a database outage. Audit edits were denied. Synthetic markers stayed out of the tested errors, exports, logs and browser assets. Batching reduced SQL calls for the first 100-event case build from 389 to 92.
+
+All 164 backend tests, 23 root Python tests, 23 public Node checks, nine private regressions and ten frontend tests passed locally. Chrome covered 320, 375 and 1280 pixel layouts. W1–W10 passed with zero replay additions. These are synthetic checks. Independent evaluation remains pending.
+
+**Schedule review.** Week 12 was allocated 11 hours. About ten minutes elapsed from the initial review through the local checks in this assisted session. Keep 37 hours planned for weeks 13–16, including reviewer coordination.
 
 ### Week 13 · Mar 29–Apr 4 · Benchmark and release candidate · 11 h
 
@@ -527,7 +534,7 @@ Compare the proposed engine against a conservative exact-identifier baseline and
 
 ### Local operator commands
 
-Run from the repository root. Compose waits for PostgreSQL and runs migrations 001–009 and the synthetic workspace seed before starting the API. The second bootstrap checks that existing demo workspaces can be reused safely. See the [import guide](docs/runbooks/evidence-import.md), [investigation guide](docs/runbooks/investigation.md), [replay guide](docs/runbooks/revisions.md) and [queue guide](docs/runbooks/queue.md) for the interactive CLI.
+Run from the repository root. Compose waits for PostgreSQL and runs migrations 001–010 and the synthetic workspace seed before starting the API. The second bootstrap checks that existing demo workspaces can be reused safely. See the [import guide](docs/runbooks/evidence-import.md), [investigation guide](docs/runbooks/investigation.md), [replay guide](docs/runbooks/revisions.md) and [queue guide](docs/runbooks/queue.md) for the interactive CLI.
 
 ```powershell
 python scripts/setup_lab.py
@@ -666,4 +673,4 @@ Time spent and revised estimate
 Next smallest task
 ```
 
-**Next implementation assignment.** Start week 12 with the threat model. Trace synthetic secret markers and overlapping object IDs through every boundary, including logs, stored reports and built browser assets.
+**Next implementation assignment.** Start week 13 by freezing the candidate commit, rule configuration, fixture versions, runtime versions, seeds and test hardware. Reproduce the benchmark before preparing reviewer exercises.

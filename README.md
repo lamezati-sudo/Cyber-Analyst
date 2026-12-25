@@ -4,7 +4,7 @@
 
 Cyber-Analyst is a local investigation lab for testing what evidence supports that link. Start with two nearly identical cases. Review the firewall and cloud records, make a decision, then reveal the application trace. Compare what changed and what remains unknown.
 
-**Status · Week 11.** The synthetic investigation lab now supports cited analyst notes and redacted Markdown and JSON handoffs. [Read an example handoff](docs/evaluation/handoff.md) or [follow the browser walkthrough](docs/runbooks/handoffs.md) to verify how late evidence changes a decision while the original report stays reproducible.
+**Status · Week 12.** The [security and reliability review](docs/evaluation/security-review.md) covers workspace isolation, session revocation, report redaction, recovery and measured case performance in the synthetic lab. [Read an example handoff](docs/evaluation/handoff.md) or [follow the browser walkthrough](docs/runbooks/handoffs.md) to verify how late evidence changes a decision while the original report stays reproducible.
 
 ## Replay all ten investigations
 

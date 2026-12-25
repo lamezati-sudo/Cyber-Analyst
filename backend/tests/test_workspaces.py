@@ -41,7 +41,7 @@ def test_session_digest() -> None:
 
 def test_migration_and_repeat_seed(db: sa.Engine) -> None:
     with db.connect() as conn:
-        assert conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == "009"
+        assert conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == "010"
         for table in (organizations, users, memberships, datasets):
             assert conn.scalar(sa.select(sa.func.count()).select_from(table)) == 2
         for value in conn.scalars(sa.select(users.c.password_hash)):

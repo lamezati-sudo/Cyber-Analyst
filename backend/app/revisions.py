@@ -114,6 +114,42 @@ def save(
     states: States = {}
     changes = []
     citations = []
+    # investigate() holds the dataset transaction lock. Fetch previous sequences
+    # in bulk, retaining the parent-specific reuse semantics across rule branches.
+    pending = {
+        UUID(k): digest(
+            json.dumps([previous.get(k, {}).get("sequence"), v], sort_keys=True).encode()
+        )
+        for k, v in current.items()
+        if previous.get(k, {}).get("state") != v
+    }
+    maxima: dict[UUID, int] = {}
+    reused: dict[UUID, int] = {}
+    if pending:
+        scoped = scope(revisions, actor.organization, dataset)
+        maxima = dict(
+            conn.execute(
+                sa.select(revisions.c.claim_id, sa.func.max(revisions.c.sequence))
+                .where(scoped, revisions.c.claim_id.in_(pending.keys()))
+                .group_by(revisions.c.claim_id)
+            )
+            .tuples()
+            .all()
+        )
+        if maxima:
+            reused = dict(
+                conn.execute(
+                    sa.select(revisions.c.claim_id, revisions.c.sequence).where(
+                        scoped,
+                        sa.tuple_(revisions.c.claim_id, revisions.c.transition).in_(
+                            [(k, pending[k]) for k in maxima]
+                        ),
+                    )
+                )
+                .tuples()
+                .all()
+            )
+    new_claims = []
     for key, state in sorted(current.items()):
         prior = previous.get(key, {})
         if prior.get("state") == state:
@@ -121,24 +157,14 @@ def save(
             continue
         claim = UUID(key)
         parent = prior.get("sequence")
-        signature = digest(json.dumps([parent, state], sort_keys=True).encode())
-        same_claim = sa.and_(
-            scope(revisions, actor.organization, dataset), revisions.c.claim_id == claim
-        )
-        # An alternate cutoff or rule can reach the same transition. Its snapshot
-        # points to the existing revision, with its own policy and evidence graph.
-        sequence = conn.scalar(
-            sa.select(revisions.c.sequence).where(same_claim, revisions.c.transition == signature)
-        )
+        signature = pending[claim]
+        sequence = reused.get(claim)
         if sequence is None:
-            conn.execute(
-                insert(claims)
-                .values(**base, id=claim, kind=state["kind"], subject=state["subject"])
-                .on_conflict_do_nothing()
-            )
-            sequence = 1 + (
-                conn.scalar(sa.select(sa.func.max(revisions.c.sequence)).where(same_claim)) or 0
-            )
+            if claim not in maxima:
+                new_claims.append(
+                    dict(**base, id=claim, kind=state["kind"], subject=state["subject"])
+                )
+            sequence = 1 + maxima.get(claim, 0)
             changes.append(
                 dict(
                     **snapshot,
@@ -154,6 +180,8 @@ def save(
                 for ref in state[role]:
                     citations.append(dict(**snapshot, claim_id=claim, raw_id=raw[ref], role=role))
         states[key] = dict(sequence=sequence, state=state)
+    if new_claims:
+        conn.execute(insert(claims).on_conflict_do_nothing(), new_claims)
     for value in states.values():
         removed = value["state"]
         if removed["kind"] == "object_scope_unknown" and not removed["active"]:

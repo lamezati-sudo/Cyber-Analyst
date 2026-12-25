@@ -427,7 +427,13 @@ def register(
     @router.post("/cases/{case_id}/notes", dependencies=[Depends(same_origin)], status_code=201)
     def annotate(case_id: UUID, review: Access, body: Annotation) -> Doc:
         book = notebook(review, case_id, body)
-        key = book.append(body)
+        try:
+            key = book.append(body)
+        except sa.exc.OperationalError as exc:
+            # At repeatable read two writers can race on the same parent.
+            if getattr(exc.orig, "sqlstate", None) == "40001" and body.previous:
+                raise HTTPException(409, "Note already revised") from None
+            raise
         review.conn.commit()
         return dict(
             schema_version="review-v1", id=key, case_id=case_id, analysis_id=body.analysis_id
