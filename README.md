@@ -6,6 +6,8 @@ Cyber-Analyst is a local investigation lab. Compare two nearly identical inciden
 
 [Watch the one-minute walkthrough](docs/walkthrough.mp4) · [Read a redacted handoff](docs/evaluation/handoff.md) · [Inspect benchmark results](docs/evaluation/results.md)
 
+**0.1.0 local candidate** · [Release review and package verification](docs/releases/0.1.0.md) · [Changelog](CHANGELOG.md) · [Backup and recovery](docs/runbooks/recovery.md)
+
 **Scope** · All evidence is fictional. The lab works with bounded files on a trusted computer. It has no live network collector, vulnerability scanner or alert delivery service. It cannot establish exploitation, theft or a human identity from a successful read. See the [support matrix](docs/support-matrix.md) and [security review](docs/evaluation/security-review.md).
 
 The [independent evaluation kit](docs/evaluation/review.md) includes matched exercises, a local searchable timeline and a grading rubric. Human evaluation is pending. No project license has been selected.

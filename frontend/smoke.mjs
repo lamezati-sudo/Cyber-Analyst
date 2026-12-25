@@ -249,12 +249,23 @@ async function investigate(page) {
       await choose(bundle, 'package');
       await detail.getByText('Reset to latest').click();
       await detail.locator('.versions').getByText(reason).waitFor();
+      const blocked = reason === 'blocked_at_edge';
+      assert.equal(await detail.locator('.decision h3').innerText(), 'No route escalation');
+      const cloud = detail.locator('.timeline li').filter({ hasText: 'CloudTrail' });
+      assert.equal(await cloud.locator('.outcome').innerText(), blocked ? 'SUCCESS' : 'DENIED');
+      await detail.getByText('Saved claims and limits', { exact: true }).click();
+      const claims = await detail.locator('.claim b').allTextContents();
+      assert.equal(claims.includes('Web read linked'), false);
+      assert.equal(claims.includes('Edge blocked'), blocked);
+      assert.equal(claims.includes('Cloud read'), blocked);
+      assert.equal(claims.includes('Web attempt denied'), !blocked);
       const exported = JSON.parse(
         await download(page, detail.getByText('Export JSON', { exact: true })),
       );
       assert.equal(exported.reason, reason);
       assert.equal(exported.denials.length, reason === 'matched_denial' ? 1 : 0);
     }
+    console.log('W3 retained the independent read and W4 showed the linked denial.');
   }
 }
 async function inspect(page, width) {

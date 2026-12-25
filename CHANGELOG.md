@@ -1,0 +1,21 @@
+# Changelog
+
+## 0.1.0 · Local release candidate
+
+The [release review](docs/releases/0.1.0.md) records the tested scope, recovery procedure and remaining decisions. The proposed tag is `v0.1.0`. No public release or license has been approved.
+
+### Investigation workflow
+
+- Follow one synthetic portal request from a firewall decision through a trusted gateway and application SDK attempt to an S3 observation. Inspect the active build, deployment history and collection gaps at each cutoff.
+- Start from an independent runtime or cloud alert. Distinguish missing evidence, a blocked request, a denied operation, conflicting mappings and a confirmed service read.
+- Inspect citations in a keyboard-accessible workspace, compare revisions and reproduce an earlier Markdown or JSON handoff. Private note text stays out of exported reports.
+
+### Reliability and evaluation
+
+- Imports preserve original bytes, quarantine malformed input and resume after interruption. Exact redelivery reuses decisions and queue updates.
+- Schema 010 revokes disabled users’ sessions. Conflicting revisions return a conflict response. Runtime roles cannot rewrite the audit trail.
+- The release check covers the offline comparison, browser controls for blocked and denied cases, a session-free database restore, and deterministic benchmarking across ten synthetic investigations and their variations.
+
+### Compatibility
+
+Use PostgreSQL 17 and migrations 001–010. Runtime rules remain `web-cloud-3` with `policy-v1` and `triage-1`. There are no rule, fixture, schema or product UI changes relative to the Week 15 checkout. Keep the lab on loopback with fictional evidence. Human evaluation remains pending.
