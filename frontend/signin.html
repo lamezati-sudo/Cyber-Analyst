@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · Cyber Analyst</title>
+<style>
+*{box-sizing:border-box} body{margin:0;color:#173344;background:#eef2f3;font:16px/1.55 system-ui,sans-serif}
+main{display:grid;grid-template-columns:1.1fr 1fr;max-width:930px;margin:12vh auto;background:white;box-shadow:0 14px 40px #132f3e12;border-radius:18px;overflow:hidden}
+section,form{padding:clamp(25px,5vw,58px)}
+section{background:#102f40;color:white;display:flex;flex-direction:column;justify-content:space-between;gap:32px}
+svg{width:100%;max-width:290px}
+strong,small{font:600 12px/1.6 ui-monospace,monospace;letter-spacing:1.5px;color:#9ae6ce}
+h1{font-size:34px;line-height:1.15;letter-spacing:-.04em;margin:0 0 14px}
+p{color:#d0e1ea;margin:0}
+h2{font-size:25px;letter-spacing:-.03em;margin:0 0 22px}
+label{display:block;font-size:14px;font-weight:600;margin:16px 0}
+input,button{display:block;width:100%;font:inherit;padding:12px;border-radius:7px;border:1px solid #9eafb8;margin-top:7px}
+button{background:#096454;border:0;color:white;cursor:pointer;font-weight:600;margin:23px 0 14px}
+button:hover{background:#064c42}button:disabled{opacity:.65}
+#message{display:block;color:#9e3616;font-size:14px}
+footer{font-size:13px;color:#506272;margin-top:18px}
+@media(max-width:950px){main{margin:5vw}}@media(max-width:670px){main{grid-template-columns:1fr}section{gap:16px}svg{display:none}h1{font-size:27px}}
+</style>
+</head>
+<body>
+<main>
+<section>
+<strong>CYBER ANALYST &nbsp; / &nbsp; LAB</strong>
+<svg viewBox="0 0 290 90" fill="none" aria-hidden="true" stroke="#76cbb8" stroke-width="1.6">
+<path d="M15 45H75C105 45 105 12 135 12H195C225 12 225 45 255 45H278"/>
+<path d="M75 45C105 45 105 78 135 78H195C225 78 225 45 255 45" stroke-dasharray="4 5"/>
+<g fill="#102f40"><circle cx="15" cy="45" r="7"/><circle cx="75" cy="45" r="5"/><rect x="158" y="5" width="14" height="14"/><circle cx="165" cy="78" r="7"/></g><circle cx="278" cy="45" r="7" fill="#76cbb8"/>
+</svg>
+<div><h1>Follow the evidence.</h1><p>Investigate a web request and a cloud read using synthetic records.</p></div>
+<small>LOCAL WORKSPACE</small>
+</section>
+<form id="signin" method="post">
+<h2>Sign in to your lab</h2>
+<label>Username<input name="username" autocomplete="username" required maxlength="48"></label>
+<label>Password<input name="password" type="password" autocomplete="current-password" required maxlength="128"></label>
+<button>Sign in &nbsp; →</button>
+<span id="message" role="alert"></span>
+<footer>Use the credentials generated during local setup. Never enter workplace credentials.</footer>
+</form>
+</main>
+<script>
+const form = document.getElementById('signin');
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = form.querySelector('button');
+  const message = document.getElementById('message');
+  button.disabled = true;
+  message.textContent = '';
+  try {
+    const response = await fetch('/api/v1/session', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(Object.fromEntries(new FormData(form)))
+    });
+    if (response.status === 204) location.replace('/');
+    else if (response.status === 401) message.textContent = 'Check your username and password.';
+    else if (response.status === 429) message.textContent = 'Too many attempts. Try again in a minute.';
+    else throw new Error();
+  } catch { message.textContent = 'Lab unavailable. Check the local services and try again.'; }
+  finally { form.elements.password.value = ''; button.disabled = false; }
+});
+</script>
+</body>
+</html>

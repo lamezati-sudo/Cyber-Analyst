@@ -1,0 +1,85 @@
+name: Lab verification
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v6
+        with: {node-version: '24'}
+      - run: node --test tests/regression.test.js
+
+  fixtures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v6
+        with: {node-version: '24'}
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.14'}
+      - run: python -m pip install -r requirements.txt
+      - run: python benchmarks/web/generate.py --check
+      - run: python -m benchmarks.web.validate
+      - run: python -m unittest discover -s tests
+      - run: node --test tests/reference.test.js
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v6
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v6
+        with: {node-version: '24'}
+      - run: npm ci --no-fund --no-audit
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v6
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.14'}
+      - run: python -m pip install uv==0.14.0
+      - run: uv sync --locked --python 3.14
+      - run: uv run --locked ruff check app migrations tests ../scripts
+      - run: uv run --locked ruff format --check app migrations tests ../scripts
+      - run: uv run --locked mypy
+
+  stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      COMPOSE_PROJECT_NAME: cyber-analyst-ci
+    steps:
+      - uses: actions/checkout@v6
+        with: {persist-credentials: false}
+      - run: python3 scripts/setup_lab.py
+      - run: docker compose --profile test config --quiet
+      - run: python3 scripts/check_compose.py
+      - run: docker compose up --build -d web
+      - run: docker compose run --rm bootstrap
+      - run: docker compose --profile test run --build --rm test
+      - run: python3 scripts/check_stack.py --cycle
+      - uses: actions/setup-node@v6
+        with: {node-version: '24'}
+      - run: npm --prefix frontend ci --no-fund --no-audit
+      - run: npm --prefix frontend run test:browser
+      - if: always()
+        run: docker compose --profile test down --volumes

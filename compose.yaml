@@ -1,0 +1,97 @@
+name: cyber-analyst
+x-backend: &backend
+  build:
+    context: ./backend
+    target: runtime
+  networks: [database]
+  read_only: true
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+
+x-health: &pg-health
+  test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d $$POSTGRES_DB"]
+  interval: 2s
+  timeout: 3s
+  retries: 30
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: lab
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?Run python scripts/setup_lab.py}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Generate local secrets first}
+    volumes:
+      - lab-data:/var/lib/postgresql/data
+      - ./scripts/role.sql:/docker-entrypoint-initdb.d/01-role.sql:ro
+    healthcheck: *pg-health
+    networks: [database]
+
+  bootstrap:
+    <<: *backend
+    depends_on:
+      db: {condition: service_healthy}
+    command: ["python", "-m", "app.cli", "bootstrap"]
+    environment:
+      DB_HOST: db
+      DB_NAME: lab
+      DB_USER: postgres
+      DB_PASSWORD: ${DB_ADMIN_PASSWORD:?Generate local secrets first}
+      NORTH_PASSWORD: ${NORTH_PASSWORD:?Generate local secrets first}
+      SOUTH_PASSWORD: ${SOUTH_PASSWORD:?Generate local secrets first}
+
+  api:
+    <<: *backend
+    depends_on:
+      bootstrap: {condition: service_completed_successfully}
+    networks: [database, gateway]
+    environment:
+      DB_HOST: db
+      DB_NAME: lab
+      DB_USER: lab_api
+      DB_PASSWORD: ${DB_APP_PASSWORD:?Generate local secrets first}
+      LAB_ORIGIN: http://127.0.0.1:${LAB_PORT:-8080}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=4)"]
+      interval: 5s
+      timeout: 6s
+      retries: 15
+
+  web:
+    build: ./frontend
+    depends_on:
+      api: {condition: service_healthy}
+    ports: ["127.0.0.1:${LAB_PORT:-8080}:8080"]
+    networks: [gateway]
+
+  test-db:
+    profiles: [test]
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: lab_test
+      POSTGRES_PASSWORD: ${TEST_DB_PASSWORD:?Generate local secrets first}
+    tmpfs: [/var/lib/postgresql/data]
+    networks: [testing]
+    healthcheck: *pg-health
+
+  test:
+    profiles: [test]
+    build:
+      context: ./backend
+      target: test
+    depends_on:
+      test-db: {condition: service_healthy}
+    networks: [testing]
+    environment:
+      DB_HOST: test-db
+      DB_NAME: lab_test
+      DB_USER: postgres
+      DB_PASSWORD: ${TEST_DB_PASSWORD:?Generate local secrets first}
+      LAB_ORIGIN: http://127.0.0.1:8080
+
+networks:
+  database: {internal: true}
+  gateway: {}
+  testing: {internal: true}
+volumes:
+  lab-data:

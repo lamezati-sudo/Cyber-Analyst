@@ -34,7 +34,7 @@ The first release succeeds when an independent reviewer can import the records, 
 
 **Decision on scope.** The more recent web-to-cloud preview supersedes the earlier recommendation to build full Entra federation first. Both investigations belong in the project. Build them in sequence. The full lab must still meet all 32 checks in section 8. No genuine customer data, public deployment, live cloud subscription or operational response permission is needed to start.
 
-**Current state.** The repository contains synthetic fixtures, a command-line exercise and contract tests. The backend, database, live collection and alert delivery are planned work.
+**Current state.** The [local lab](docs/runbooks/local-lab.md) adds authenticated workspaces, PostgreSQL and a React catalog to the offline exercise and contract tests. Evidence import, live collection and alert delivery remain planned work.
 
 ### Start here — first 90 minutes of week 1
 
@@ -55,20 +55,20 @@ node --test tests/reference.test.js
 
 **First checkpoint.** At 10:07 UTC, both cases must leave the request-to-object link unresolved. At 10:08, Case 01 supports a linked unexpected read. Case 02 has a different SDK request ID and leaves the cloud event independent. Neither case establishes theft. This small distinction drives the implementation.
 
-### Local environment before week 3
+### Local environment for week 3
 
-Use Git, a supported Python environment, Node with npm and Docker Compose. Select compatible versions, record what actually passed and pin the project dependencies. At planning time this workspace exposed Node 24.17.0 and Python 3.14.6. Verify compatibility before choosing container images. Host installations need not match the container runtime.
+Use Git, Python and Docker Compose. Windows checks used Node 24.17.0, Python 3.14.6, Docker Engine 29.10.2 and Compose 5.8.1. The containers use Python 3.14, Node 24 for the build and PostgreSQL 17. The application lockfiles are `backend/uv.lock` and `frontend/package-lock.json`.
 
-On this Windows machine the Docker executable existed outside the shell path. The standalone Compose executable reported v5.5.1. The Docker CLI did not discover the Compose subcommand in the planning shell. These are preflight checks. Engine readiness remains to be confirmed.
+Start Docker Desktop with its Linux engine. On Windows, if the shell cannot locate Docker, update the current shell path before checking both the client and server.
 
 ```powershell
-$dockerPath = 'C:\Program Files\Docker\Docker\resources\bin\docker.exe'
-$composePath = 'C:\Program Files\Docker\Docker\resources\cli-plugins\docker-compose.exe'
-& $dockerPath version
-& $composePath version
+$env:Path = "C:\Program Files\Docker\Docker\resources\bin;$env:Path"
+docker version
+docker compose version
+python scripts/setup_lab.py
 ```
 
-If the server is unavailable, start Docker Desktop locally and recheck. For later examples, `docker compose` denotes a working Compose installation. In this PowerShell session the equivalent prefix is `& $composePath`. Continue writing fixture and pure Python tests while resolving any runtime issue. Use PostgreSQL for database integration tests so constraints and tenant boundaries are exercised faithfully.
+Follow the [local lab runbook](docs/runbooks/local-lab.md) for Windows and Ubuntu setup, sign-in, test isolation and recovery. Use real PostgreSQL for database integration tests.
 
 ## 2. Release boundaries and calendar
 
@@ -294,10 +294,10 @@ Complete the weeks in order. Each week ends with something another person can in
 ### Week 3 · Jan 18–24 · Local stack and secure skeleton · 12 h
 
 - [ ] Create the backend package, migrations, frontend shell, Compose services and lockfiles. Add a non-secret `.env.example` and documented local setup for Windows and one other supported environment when verified.
-- [ ] Bind the user-facing service to loopback by default, use a private database network and keep test storage separate. Use generated local secrets. Document the transport boundary and require protected transport before any nonlocal pilot.
-- [ ] Implement readiness checks, migration 001, a local bootstrap command and membership lookup. Seed two synthetic organizations with different users and overlapping case labels.
+- [x] Bind the user-facing service to loopback by default, use a private database network and keep test storage separate. Use generated local secrets. Document the transport boundary and require protected transport before any nonlocal pilot.
+- [x] Implement readiness checks, migration 001, a local bootstrap command and membership lookup. Seed two synthetic organizations with different users and overlapping case labels.
 - [ ] Configure unit tests, linting, type checking and CI. Run the original nine tests as a separate regression job. Start a frontend build check even if the app is still a shell.
-- [ ] Exercise a cold boot, restart and unavailable database. Authentication fails closed. Only the minimal readiness route is public.
+- [x] Exercise a cold boot, restart and unavailable database. Authentication fails closed. Only the minimal readiness route is public.
 
 **Pass when** one documented setup runs the stack, migrations can run twice safely, the second tenant cannot read the first and CI can execute without cloud credentials.
 
@@ -466,23 +466,22 @@ Compare the proposed engine against a conservative exact-identifier baseline and
 
 ## 7. Release and portfolio checklist
 
-### Proposed operator commands
+### Local operator commands
 
-These are targets for the future `compose.yaml` and CLI, not commands implemented in the current workspace. Keep them stable once introduced. All run from the repository root. The seed command creates isolated synthetic workspaces and must refuse to overwrite a non-demo workspace.
+Run from the repository root. Compose waits for PostgreSQL and runs migration 001 and the synthetic workspace seed before starting the API. The second bootstrap checks that existing demo workspaces can be reused safely.
 
 ```powershell
-docker compose config --quiet
-docker compose build
-docker compose up -d db
-docker compose run --rm api alembic upgrade head
-docker compose run --rm api python -m app.cli seed-demo
-docker compose up -d api web
-docker compose run --rm api python -m app.cli replay --suite web
-docker compose run --rm test
-docker compose stop
+python scripts/setup_lab.py
+docker compose --profile test config --quiet
+python scripts/check_compose.py
+docker compose up --build -d web
+docker compose run --rm bootstrap
+python scripts/check_stack.py
+docker compose --profile test run --build --rm test
+docker compose --profile test stop
 ```
 
-Implement the `test` service as an isolated test runner with its own ephemeral test database. Run frontend checks in CI from the pinned frontend environment. Specify the actual local browser address and generated login procedure in the quickstart. A successful replay should list W1–W10, show each outcome and exit nonzero for unmet assertions. Avoid printing secrets to CI logs.
+The test service uses a separate ephemeral database. CI runs the frontend checks and the browser smoke test. The future replay command should list W1–W10, show each outcome and exit nonzero for unmet assertions. Keep secrets out of CI logs.
 
 ### Release checklist
 

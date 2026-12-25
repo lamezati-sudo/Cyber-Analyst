@@ -4,7 +4,19 @@
 
 Cyber-Analyst is a local investigation lab for testing what evidence supports that link. Start with two nearly identical cases. Review the firewall and cloud records, make a decision, then reveal the application trace. Compare what changed and what remains unknown.
 
-**Status · Weeks 1–2.** The offline exercise, synthetic datasets, schemas and validation tests work today. Live collection, provider parsers, a database and the investigation service are future milestones. No account, external telemetry or credentials are required for the exercise.
+**Status · Week 3.** Try the offline investigation without an account, or start the authenticated local lab to explore two isolated workspaces. The web app currently shows a synthetic dataset catalog. Evidence import, live collection and alerting are future milestones.
+
+## Start the local lab
+
+With Docker Compose running Linux containers and Python 3.11+ installed, run these commands from the repository root. On Ubuntu use `python3` for the two Python commands.
+
+~~~sh
+python scripts/setup_lab.py
+docker compose up --build -d web
+python scripts/check_stack.py
+~~~
+
+Open [the lab](http://127.0.0.1:8080/) as `north` with the generated `NORTH_PASSWORD` value from your local `.env`. Sign out and try `south` with `SOUTH_PASSWORD`. Both users see Case 014 with different summaries. Keep credentials private and leave HTTP bound to loopback. See the [Windows and Ubuntu runbook](docs/runbooks/local-lab.md) for test commands, troubleshooting and transport requirements.
 
 ## Try the investigation
 
@@ -29,7 +41,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe benchmarks/web/generate.py --check
 .\.venv\Scripts\python.exe -m benchmarks.web.validate
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
-node --test tests/reference.test.js
+node --test tests/reference.test.js tests/regression.test.js
 ~~~
 
 On macOS or Linux, use `python3` to create the environment and `.venv/bin/python` for its interpreter. To regenerate separate copies for comparison, run `python benchmarks/web/generate.py --output private/reproduced` with your environment active.

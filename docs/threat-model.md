@@ -1,6 +1,6 @@
 # Threat model · Local investigation preview
 
-**Scope** · NovaBank Lab, synthetic evidence, one local operator and two simulated organizations. This is a design and verification checklist. Controls below are implementation requirements for the planned platform. The current standalone exercise uses fixed synthetic records and supplies no production access controls.
+**Scope** · NovaBank Lab and Harbor Lab use synthetic evidence on one trusted computer. The [local workspace runbook](runbooks/local-lab.md) documents the implemented session, membership and network boundaries. The standalone fixture exercise remains public. This checklist also includes future controls for evidence import, replay and sharing.
 
 ## What needs protection
 
