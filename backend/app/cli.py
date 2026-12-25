@@ -106,6 +106,12 @@ def grant_import(conn: sa.Connection) -> None:
         GRANT SELECT, INSERT ON published_decisions TO lab_import;
         GRANT SELECT ON review_queue, review_snapshots, review_runs, review_inputs TO lab_api;
         GRANT SELECT ON review_evidence, review_states, review_note_index TO lab_api;
+        GRANT SELECT ON review_objects TO lab_api,lab_import;
+        GRANT SELECT ON review_snapshots, review_queue, review_evidence TO lab_import;
+        GRANT SELECT,INSERT ON case_notes TO lab_api;
+        GRANT SELECT (organization_id,dataset_id,case_id,analysis_id,id,previous,assessment,citations,created_at) ON case_notes TO lab_import;
+        GRANT SELECT,INSERT ON case_reports TO lab_api,lab_import;
+        GRANT INSERT ON review_audit TO lab_api,lab_import;
         GRANT SELECT, INSERT ON selector_history, investigation_cases, decision_audit, queue_updates, case_items TO lab_import;
         GRANT SELECT, INSERT ON datasets, import_runs, source_events, quarantine,
             normalized_events, coverage_intervals, deployments TO lab_import;

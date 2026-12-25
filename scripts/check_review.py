@@ -1,5 +1,6 @@
 """Compare real authenticated API decisions with the restricted CLI."""
 
+import argparse
 import json
 import os
 from datetime import datetime
@@ -9,6 +10,11 @@ from lab_cli import ROOT, invoke
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--record", action="store_true", help="Replace the reviewed, synthetic W6 example only"
+    )
+    args = parser.parse_args()
     if os.getenv("COMPOSE_PROJECT_NAME") != "cyber-analyst-ci":
         raise RuntimeError("Use the disposable Compose project")
     env = dict(
@@ -45,7 +51,44 @@ def main():
             assert sorted(e["raw_reference"] for e in timeline["items"]) == sorted(
                 e["raw_reference"] for e in report["evidence"]
             )
-        print("Published web and cloud decisions matched restricted CLI replay.")
+            # The restricted CLI creates the same pair as the authenticated browser.
+            cli = invoke("export", case_id, analysis)
+            exported = json.loads(
+                browser.request(
+                    path + "/exports",
+                    [200],
+                    method="POST",
+                    body=dict(analysis_id=analysis, format="json"),
+                )
+            )
+            assert cli == exported
+            assert exported["scope"]["analysis_id"] == analysis
+            refs = {r["ref"]: r["raw_reference"] for r in report["evidence"]}
+            assert exported["claims"] == {
+                k: [refs[r] for r in v] for k, v in report["claims"].items()
+            }
+            for key in ("decision", "reason", "counts", "next_record", "limits"):
+                assert exported[key] == report[key]
+            md = browser.request(
+                path + "/exports",
+                [200],
+                method="POST",
+                body=dict(analysis_id=analysis, format="markdown", report_id=cli["report_id"]),
+            )
+            assert cli["report_id"].encode() in md and report["decision"].encode() in md
+            assert md == invoke(
+                "export", case_id, analysis, "--format", "markdown", "--report", cli["report_id"]
+            )
+            if args.record and signal == "web":
+                assert cli["reason"] == "conflicting_mapping" and not cli["analyst_assessments"]
+                assert not any(
+                    m in md for m in (b"SECRET_NOTE", b"PRIVATE-", b"demo-07.pdf", b"client_ip")
+                )
+                (ROOT / "docs" / "evaluation" / "handoff.md").write_bytes(md)
+            invoke("export", case_id, analysis, user="south", denied=True)
+        print(
+            "Published web and cloud decisions and both redacted exports matched restricted CLI replay."
+        )
     finally:
         browser.request(SESSION, [204], method="DELETE")
 

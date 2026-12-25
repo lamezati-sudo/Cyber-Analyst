@@ -348,7 +348,9 @@ def references(
 def inspect(
     db: sa.Engine, actor: Actor, dataset: UUID, ref: UUID, include_bytes: bool = False
 ) -> dict[str, Any]:
-    with db.connect() as conn:
+    from app.storage_v6 import audit
+
+    with db.begin() as conn:
         authorize(conn, actor)
         for table in (events, quarantine):
             record = (
@@ -401,6 +403,15 @@ def inspect(
                     ]
                 if include_bytes:
                     result["content_base64"] = base64.b64encode(record["content"]).decode("ascii")
+                audit(
+                    conn,
+                    actor.organization,
+                    actor.user,
+                    dataset,
+                    "inspect_raw" if include_bytes else "inspect",
+                    ref,
+                    digest=record["digest"],
+                )
                 return result
     raise Problem("Check the dataset and evidence reference")
 
@@ -435,6 +446,11 @@ def main() -> int:
         "queue", help="List latest local reviews and material update counts"
     ).add_argument("dataset", type=UUID)
     commands.add_parser("rules", help="Inspect the installed triage catalog")
+    export_cmd = commands.add_parser("export", help="Download a published redacted case handoff")
+    export_cmd.add_argument("case_id", type=UUID)
+    export_cmd.add_argument("analysis", type=UUID)
+    export_cmd.add_argument("--format", choices=["markdown", "json"], default="json")
+    export_cmd.add_argument("--report", type=UUID)
     commands.add_parser("history", help="List saved decisions in evidence time").add_argument(
         "dataset", type=UUID
     )
@@ -474,6 +490,33 @@ def main() -> int:
         )
         db = create_engine()
         actor = authenticate(db, args.user, password)
+        if args.command == "export":
+            from fastapi import HTTPException
+
+            from app.handoff import export
+            from app.notebook import Export, Notebook
+            from app.review_api import load_decision
+            from app.review_models import SnapshotQuery
+
+            try:
+                with db.begin() as conn:
+                    authorize(conn, actor)
+                    decision = load_decision(
+                        conn,
+                        actor.organization,
+                        args.case_id,
+                        SnapshotQuery(analysis_id=args.analysis),
+                    )
+                    _, content = export(
+                        Notebook(conn, actor.organization, actor.user, decision),
+                        Export(
+                            analysis_id=args.analysis, format=args.format, report_id=args.report
+                        ),
+                    )
+                sys.stdout.buffer.write(content)
+                return 0
+            except HTTPException:
+                raise Problem("Check case, analysis and report access") from None
         if args.command == "case":
             from app.cases import investigate, render
 

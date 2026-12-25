@@ -34,7 +34,7 @@ The first release succeeds when an independent reviewer can import the records, 
 
 **Decision on scope.** The more recent web-to-cloud preview supersedes the earlier recommendation to build full Entra federation first. Both investigations belong in the project. Build them in sequence. The full lab must still meet all 32 checks in section 8. No genuine customer data, public deployment, live cloud subscription or operational response permission is needed to start.
 
-**Current state.** The [local lab](docs/runbooks/local-lab.md) includes authenticated workspaces, PostgreSQL and a [browser queue and case view](docs/runbooks/review-api.md). Reviewers can change cutoffs, inspect redacted records and compare claim revisions. The [import CLI](docs/runbooks/evidence-import.md) stores versioned observations and reports source health. The [queue and scorer](docs/runbooks/queue.md) support all ten synthetic investigations, scoped evidence and repeat delivery checks. Live collection and external alert delivery remain planned work.
+**Current state.** The [local lab](docs/runbooks/local-lab.md) includes authenticated workspaces, PostgreSQL and a [browser queue and case view](docs/runbooks/review-api.md). Reviewers can change cutoffs, inspect redacted records, compare claim revisions, cite evidence in notes and [export a frozen handoff](docs/runbooks/handoffs.md). The preview is feature-frozen for reliability and release checks. The [import CLI](docs/runbooks/evidence-import.md) stores versioned observations and reports source health. The [queue and scorer](docs/runbooks/queue.md) support all ten synthetic investigations, scoped evidence and repeat delivery checks. Live collection and external alert delivery remain planned work.
 
 ### Start here — first 90 minutes of week 1
 
@@ -219,6 +219,7 @@ Create migrations in dependency order. Add `organization_id` to every tenant-own
 | 006 | Cases, case items, notes, audit log, export metadata | Distinguish analyst records from computed conclusions. Record who changed what and when. |
 | 007 | Published decisions and reviewer views | Pin queue entries to saved decisions. Exclude private notes, original bytes and unpublished experiments. |
 | 008 | Evidence inspection, claim states and note metadata | Read only published observations and states. Limit source fields and scope every lookup to a workspace and saved decision. |
+| 009 | Cited notes, paired handoff archives, restricted access audit | Preserve note revisions and both redacted formats. Restrict edits to authors, bind citations to the saved decision and audit access. |
 
 **Evidence integrity and repeats**
 
@@ -261,7 +262,8 @@ Use a versioned API and documented request and response schemas. The following p
 | `GET /api/v1/cases/{id}/history` | List eligible cutoff metadata and the selected analysis’s claims and own note count. Require `analysis_id`. |
 | `GET /api/v1/evidence/{id}` | Require `case_id` and `analysis_id`. Normalized view and permitted redacted source fields. Restrict original evidence access separately. |
 | `GET /api/v1/claims/{id}/revisions` | Require `case_id` and `analysis_id`. Show exactly which evidence changed the conclusion and what remained stable. |
-| `POST /api/v1/cases/{id}/notes` | Authenticated, validated plain-text note with actor and timestamp. |
+| `GET /api/v1/cases/{id}/notes` | Read case notes and report history for an authorized analysis. Flag superseded versions. |
+| `POST /api/v1/cases/{id}/notes` | Authenticated, validated plain-text note with evidence citations, assessment, actor and timestamp. Append revisions using `previous`. |
 | `POST /api/v1/cases/{id}/exports` | Authorized, audited Markdown or JSON snapshot tied to a cutoff and rule versions. |
 
 Prefer same-origin session authentication through an established library, restricted cookies, CSRF protections on mutations and explicit roles. Define reader, analyst and local administrator permissions. An authenticated identity never selects a workspace merely by supplying its ID. Scope queries, background work, caches, evidence references and downloads. Test every interface with a foreign object ID and a user whose membership has been removed.
@@ -420,12 +422,18 @@ Local checks passed 144 backend tests, 23 root Python tests, 23 public Node chec
 
 ### Week 11 · Mar 15–21 · Notes, exports and handoff · 10 h
 
-- [ ] Add authenticated analyst notes with author, timestamp and cited evidence. Keep analyst conclusions separate from computed claims. Append audit events for edits, access to restricted detail and exports.
-- [ ] Generate Markdown and JSON from one snapshot. Include scope, cutoff, supported activity, rejected alternatives, affected keys, denials, gaps, next checks, provenance and versions. Document input exclusions.
-- [ ] Enforce the redaction policy during serialization. Do not rely on hiding fields in the frontend. Make export rendering safe for untrusted text.
-- [ ] Verify a prior handoff remains reproducible after new evidence arrives. Mark superseded reports in the current case history. Compare browser, CLI and exports for semantic equality.
+- [x] Add authenticated analyst notes with author, timestamp and cited evidence. Keep analyst conclusions separate from computed claims. Append audit events for edits, access to restricted detail and exports.
+- [x] Generate Markdown and JSON from one snapshot. Include scope, cutoff, supported activity, rejected alternatives, affected keys, denials, gaps, next checks, provenance and versions. Document input exclusions.
+- [x] Enforce the redaction policy during serialization. Do not rely on hiding fields in the frontend. Make export rendering safe for untrusted text.
+- [x] Verify a prior handoff remains reproducible after new evidence arrives. Mark superseded reports in the current case history. Compare browser, CLI and exports for semantic equality.
 
 **Pass when** an independent reader can check every important statement against an evidence ID. Freeze feature work and reserve remaining weeks for quality and release.
+
+**Verification record.** [Walkthrough and disclosure policy](docs/runbooks/handoffs.md) · [Synthetic report](docs/evaluation/handoff.md) · [Migration 009](backend/migrations/versions/009_handoffs.py) · [Database tests](backend/tests/test_handoff.py) · [CLI comparison](scripts/check_review.py) · [Browser checks](frontend/smoke.mjs). All ten scenarios matched their saved claims, evidence IDs, object counts and denials. The browser saved and revised a cited assessment at the 10:08 W6 cutoff. At 10:09 it marked the prior report superseded and reproduced the original bytes. The later report cites the collection gap and conflicting mappings. The CLI and HTTP routes returned equal JSON and identical Markdown bytes for web and cloud cases. Private note text and synthetic markers stayed outside downloads and stored report pairs.
+
+Local checks passed 159 backend tests, 23 root Python tests, 23 public Node checks, nine private regressions and ten frontend tests. Chrome exercised downloads, account isolation and layouts at 320, 375 and 1280 pixels. The existing lab upgraded from 008 to 009. A disposable lab recovered after database interruption. These are automated synthetic checks. Independent reviewer feedback remains pending.
+
+**Schedule review.** Week 11 was allocated 10 hours. Approximately 16 minutes elapsed from creating the migration through reviewing the final local test results in this assisted session. Keep 48 hours planned for weeks 12–16. Freeze preview features here and prioritize reliability, independent evaluation and release.
 
 ### Week 12 · Mar 22–28 · Security and reliability review · 11 h
 
@@ -519,7 +527,7 @@ Compare the proposed engine against a conservative exact-identifier baseline and
 
 ### Local operator commands
 
-Run from the repository root. Compose waits for PostgreSQL and runs migrations 001–008 and the synthetic workspace seed before starting the API. The second bootstrap checks that existing demo workspaces can be reused safely. See the [import guide](docs/runbooks/evidence-import.md), [investigation guide](docs/runbooks/investigation.md), [replay guide](docs/runbooks/revisions.md) and [queue guide](docs/runbooks/queue.md) for the interactive CLI.
+Run from the repository root. Compose waits for PostgreSQL and runs migrations 001–009 and the synthetic workspace seed before starting the API. The second bootstrap checks that existing demo workspaces can be reused safely. See the [import guide](docs/runbooks/evidence-import.md), [investigation guide](docs/runbooks/investigation.md), [replay guide](docs/runbooks/revisions.md) and [queue guide](docs/runbooks/queue.md) for the interactive CLI.
 
 ```powershell
 python scripts/setup_lab.py
@@ -658,4 +666,4 @@ Time spent and revised estimate
 Next smallest task
 ```
 
-**Next implementation assignment.** Start week 11 with authenticated notes tied to a saved decision and its authorized evidence references. Record authorship and audit events before building exports.
+**Next implementation assignment.** Start week 12 with the threat model. Trace synthetic secret markers and overlapping object IDs through every boundary, including logs, stored reports and built browser assets.

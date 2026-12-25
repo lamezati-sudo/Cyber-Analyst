@@ -523,6 +523,85 @@ footer,
   margin-top: 10px;
   font-weight: 600;
 }
+.jump {
+  margin-right: 12px;
+}
+.notebook {
+  scroll-margin-top: 20px;
+}
+.notebook h3 {
+  margin: 18px 0 5px;
+}
+.notebook .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 10px;
+}
+.notebook .note,
+.notebook .archive {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.notebook .note p {
+  white-space: pre-wrap;
+  margin-block: 6px;
+}
+.notebook .entry {
+  background: #f4f8fa;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 13px;
+  margin: 12px 0;
+}
+.entry input[type='text'],
+.entry select {
+  font: inherit;
+  width: 100%;
+  margin: 4px 0 10px;
+  border: 1px solid #b3c6cf;
+  border-radius: 5px;
+  color: inherit;
+  padding: 8px;
+}
+.entry fieldset {
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  margin: 0;
+}
+.entry fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 0;
+  cursor: pointer;
+}
+.entry .choices {
+  max-height: 170px;
+  overflow: auto;
+  margin: 6px 0;
+}
+.entry .choices code {
+  display: block;
+  margin-top: 2px;
+}
+.entry .choices input {
+  accent-color: var(--teal);
+}
+.notebook .primary {
+  color: white;
+  background: var(--teal);
+}
+.notebook .textButton {
+  margin-top: 7px;
+}
+.notebook [role='status'] {
+  color: var(--teal);
+}
+.notebook [role='alert'] {
+  color: #923314;
+}
 .coverageLimit {
   margin-top: 12px;
 }

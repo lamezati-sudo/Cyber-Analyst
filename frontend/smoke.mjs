@@ -21,6 +21,58 @@ async function signOut(page) {
 async function fits(page) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
 }
+async function download(page, button) {
+  const [file] = await Promise.all([page.waitForEvent('download'), button.click()]);
+  const chunks = [];
+  for await (const chunk of await file.createReadStream()) chunks.push(chunk);
+  await file.delete();
+  return Buffer.concat(chunks).toString('utf8');
+}
+async function annotate(page) {
+  const area = page.locator('.notebook');
+  await page.getByRole('link', { name: /Notes and exports/ }).click();
+  await area.getByText('Open notes and report history').click();
+  const input = area.getByLabel('Workspace note');
+  const marker = 'PRIVATE-' + Date.now() + ' <img src=x onerror=alert(1)>';
+  await input.fill(marker);
+  const save = area.getByRole('button', { name: 'Save note' });
+  assert.ok(await save.isDisabled());
+  await area.locator('.choices label').filter({ hasText: 'Gateway' }).first().click();
+  await save.click();
+  const entry = area.locator('.note').filter({ hasText: marker });
+  await entry.waitFor();
+  assert.equal(await entry.locator('img').count(), 0);
+  assert.equal(await entry.locator('.ref').count(), 1);
+  await entry.locator('.ref').click();
+  await page.getByRole('dialog').getByText('Provenance').waitFor();
+  await page.keyboard.press('Escape');
+  await entry.getByText('Edit note').click();
+  await area.getByLabel('Assessment').selectOption('escalate');
+  await input.fill('Updated ' + marker.split(' ')[0]);
+  await area.getByText('Save revision').click();
+  await entry.getByText(/Superseded/).waitFor();
+  await page.setViewportSize({ width: 320, height: 690 });
+  await fits(page);
+  const json = await download(page, area.getByText('Export JSON', { exact: true }));
+  const report = JSON.parse(json);
+  assert.equal(report.decision, await page.locator('.decision h3').innerText());
+  assert.equal(
+    report.scope.analysis_id,
+    await page.locator('.detail').getAttribute('data-analysis'),
+  );
+  assert.equal(report.analyst_assessments.at(-1).assessment, 'escalate');
+  assert.ok(
+    report.analyst_assessments
+      .at(-1)
+      .citations.every((id) => report.evidence.some((r) => r.id === id)),
+  );
+  const md = await download(page, area.getByText('Export Markdown', { exact: true }));
+  assert.ok(md.includes(report.report_id) && md.includes(report.next_record));
+  for (const text of [md, json]) assert.ok(!/PRIVATE-|onerror=|demo-07.pdf/.test(text));
+  await fits(page);
+  await page.setViewportSize({ width: 1280, height: 820 });
+  return json;
+}
 async function investigate(page) {
   const detail = page.locator('.detail');
   const drawer = page.getByRole('dialog');
@@ -128,9 +180,24 @@ async function investigate(page) {
   await page.locator('[data-analysis="' + before + '"]').waitFor();
   assert.equal(await detail.locator('.timeline li').filter({ hasText: 'Gateway' }).count(), 1);
   assert.equal(await detail.getByText(/Withdrawn/).count(), 0);
+  const frozen =
+    process.env.COMPOSE_PROJECT_NAME === 'cyber-analyst-ci' ? await annotate(page) : null;
   await page.getByText('Reset to latest').click();
   await comparison.getByText('Web read linked · Withdrawn').waitFor();
   console.log('W6 withdrawal, preserved cloud read, cutoff reset, ordering and filters passed.');
+  if (frozen) {
+    await page.getByText('Open notes and report history').click();
+    const history = detail
+      .locator('.archive')
+      .filter({ hasText: JSON.parse(frozen).report_id.slice(0, 8).toUpperCase() });
+    await history.getByText(/Superseded/).waitFor();
+    assert.equal(await download(page, history.getByText('Download JSON')), frozen);
+    if (process.env.LAB_PREVIEW)
+      await page.locator('.notebook').screenshot({ path: '../private/notebook.png' });
+    console.log(
+      'Cited notes, inert text, edits and both downloads matched. Superseded bytes reproduced.',
+    );
+  }
   await page.setViewportSize({ width: 320, height: 690 });
   await fits(page);
   const pattern = '**/api/v1/evidence/*';
@@ -172,6 +239,21 @@ async function investigate(page) {
     await close.click();
   }
   console.log('Keyboard controls, 320px layout, loading, retry and inert resource text passed.');
+  if (process.env.COMPOSE_PROJECT_NAME === 'cyber-analyst-ci') {
+    for (const [bundle, reason] of [
+      ['cc7da5962140f2ae', 'blocked_at_edge'],
+      ['3d28ef10c64185bb', 'matched_denial'],
+    ]) {
+      await choose(bundle, 'package');
+      await detail.getByText('Reset to latest').click();
+      await detail.locator('.versions').getByText(reason).waitFor();
+      const exported = JSON.parse(
+        await download(page, detail.getByText('Export JSON', { exact: true })),
+      );
+      assert.equal(exported.reason, reason);
+      assert.equal(exported.denials.length, reason === 'matched_denial' ? 1 : 0);
+    }
+  }
 }
 async function inspect(page, width) {
   const queue = await (await page.request.get(origin + '/api/v1/cases')).json();

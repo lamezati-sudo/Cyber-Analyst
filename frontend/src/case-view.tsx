@@ -18,6 +18,7 @@ import {
   type Observation,
 } from './api';
 import { Icon, Priority, clock, date, short, failure, label, type Context } from './display';
+import { Handoff } from './handoff';
 
 type Props = Context & { item: Review; bundle: string };
 type Data = Awaited<ReturnType<typeof decision>>;
@@ -397,6 +398,9 @@ function Saved({ data, choose, ...props }: Props & { data: Data; choose: (id: st
           <p>{s.limits[1]}</p>
           <strong>Next evidence</strong>
           <p>{s.next_record}</p>
+          <a className="jump" href="#case-handoff">
+            Notes and exports ↓
+          </a>
           {revision && (
             <a className="jump" href="#claim-revisions">
               Compare claim revisions ↓
@@ -446,10 +450,13 @@ function Saved({ data, choose, ...props }: Props & { data: Data; choose: (id: st
             <p key={l}>{l}</p>
           ))}
         </details>
-        <h3 className="subhead">Analyst notes</h3>
-        <p className="muted">
-          Your notes on this decision · {h.own_notes}. Note text stays in the local CLI.
-        </p>
+        <Handoff
+          {...props}
+          evidence={s.evidence}
+          cutoffs={h.items}
+          legacy={h.own_notes}
+          cite={(refs) => <References refs={refs} />}
+        />
         <div className="versions">
           <code>{s.reason}</code>
           <code>

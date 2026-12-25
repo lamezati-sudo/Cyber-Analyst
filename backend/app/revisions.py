@@ -327,6 +327,9 @@ def review(
                 claims=diff(saved["states"], newer["states"]),
             )
         if command == "replay":
+            from app.storage_v6 import audit
+
+            audit(conn, actor.organization, actor.user, dataset, "private_replay", analysis)
             return dict(**saved, records=records(conn, actor, dataset, analysis))
         if command not in ("note", "handoff"):
             raise Problem("Choose a valid review action")

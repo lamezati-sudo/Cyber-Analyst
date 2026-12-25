@@ -32,13 +32,14 @@ def run_cli(user: str, password: str, *command: str, denied: bool = False, note:
             *command,
         ],
         cwd=ROOT,
-        text=True,
         capture_output=True,
-        input=password + "\n" + note + "\n",
+        input=(password + "\n" + note + "\n").encode("utf-8"),
     )
     if result.returncode != (2 if denied else 0):
         raise RuntimeError("Unexpected case CLI status")
     if denied:
-        assert not result.stdout and '"error"' in result.stderr
+        assert not result.stdout and b'"error"' in result.stderr
         return None
+    if command[0] == "export" and "markdown" in command:
+        return result.stdout
     return json.loads(result.stdout)

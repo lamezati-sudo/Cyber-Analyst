@@ -14,7 +14,7 @@ from typing import Annotated, Any
 from uuid import UUID
 
 import sqlalchemy as sa
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
 from app.bundle import Problem, instant
 from app.database import memberships, users
@@ -29,6 +29,7 @@ from app.inspection import (
     revisions,
 )
 from app.links import shift
+from app.notebook import Annotation, Export, Notebook, Pin
 from app.review_models import (
     Decision,
     Delivery,
@@ -282,8 +283,14 @@ def source_page(review: Review, params: PageQuery) -> SourcePage:
 def snapshot(
     review: Review, case_id: UUID, query: SnapshotQuery, pinned: UUID | None = None
 ) -> Decision:
+    return load_decision(review.conn, review.org, case_id, query, pinned)
+
+
+def load_decision(
+    conn: sa.Connection, org: UUID, case_id: UUID, query: SnapshotQuery, pinned: UUID | None = None
+) -> Decision:
     cutoff = timestamp(query.as_of) if query.as_of is not None else None
-    report = review.conn.scalar(
+    report = conn.scalar(
         sa.text("""
         SELECT s.report FROM review_snapshots s
         WHERE s.organization_id=:org AND s.cutoff<=coalesce(CAST(:cutoff AS timestamptz),'infinity')
@@ -294,7 +301,7 @@ def snapshot(
                AND (q.analysis_id=s.analysis_id OR q.updated_at<=s.published_at))
         ORDER BY s.cutoff DESC,s.published_at DESC,s.analysis_id DESC LIMIT 1
     """),
-        dict(org=review.org, case=case_id, cutoff=cutoff, pin=pinned or query.analysis_id),
+        dict(org=org, case=case_id, cutoff=cutoff, pin=pinned or query.analysis_id),
     )
     if report is None:
         raise HTTPException(404, MISSING)
@@ -337,7 +344,9 @@ def timeline_page(review: Review, case_id: UUID, query: TimelineQuery) -> Timeli
     )
 
 
-def register(router: APIRouter, account: Callable[[Request], UUID]) -> None:
+def register(
+    router: APIRouter, account: Callable[[Request], UUID], same_origin: Callable[[Request], None]
+) -> None:
     key = secrets.token_bytes(32)
     budget = Budget()
 
@@ -390,7 +399,12 @@ def register(router: APIRouter, account: Callable[[Request], UUID]) -> None:
         evidence_id: UUID, review: Access, query: Annotated[Bound, Query()]
     ) -> Evidence:
         saved = snapshot(review, query.case_id, SnapshotQuery(analysis_id=query.analysis_id))
-        return evidence(review, saved, evidence_id)
+        result = evidence(review, saved, evidence_id)
+        Notebook(review.conn, review.org, review.user, saved).log(
+            "evidence_view", evidence_id, result.digest
+        )
+        review.conn.commit()
+        return result
 
     @router.get("/claims/{claim_id}/revisions")
     def compare_claim(
@@ -398,3 +412,44 @@ def register(router: APIRouter, account: Callable[[Request], UUID]) -> None:
     ) -> Revisions:
         saved = snapshot(review, query.case_id, SnapshotQuery(analysis_id=query.analysis_id))
         return revisions(review, saved, claim_id)
+
+    def notebook(review: Review, case_id: UUID, pin: Pin) -> Notebook:
+        saved = snapshot(review, case_id, SnapshotQuery(analysis_id=pin.analysis_id))
+        return Notebook(review.conn, review.org, review.user, saved)
+
+    @router.get("/cases/{case_id}/notes")
+    def annotations(case_id: UUID, review: Access, query: Annotated[Pin, Query()]) -> Doc:
+        book = notebook(review, case_id, query)
+        result = book.read(snapshot(review, case_id, SnapshotQuery()).analysis_id)
+        review.conn.commit()
+        return result
+
+    @router.post("/cases/{case_id}/notes", dependencies=[Depends(same_origin)], status_code=201)
+    def annotate(case_id: UUID, review: Access, body: Annotation) -> Doc:
+        book = notebook(review, case_id, body)
+        key = book.append(body)
+        review.conn.commit()
+        return dict(
+            schema_version="review-v1", id=key, case_id=case_id, analysis_id=body.analysis_id
+        )
+
+    @router.post("/cases/{case_id}/exports", dependencies=[Depends(same_origin)])
+    def download(case_id: UUID, review: Access, body: Export) -> Response:
+        from app.handoff import export
+
+        book = notebook(review, case_id, body)
+        key, content = export(book, body)
+        review.conn.commit()
+        ext, mime = (
+            ("md", "text/markdown") if body.format == "markdown" else ("json", "application/json")
+        )
+        return Response(
+            content,
+            media_type=mime,
+            headers={
+                "Cache-Control": "no-store",
+                "X-Content-Type-Options": "nosniff",
+                "Content-Disposition": f'attachment; filename="handoff-{key}.{ext}"',
+                "X-Report-ID": str(key),
+            },
+        )

@@ -20,7 +20,7 @@ docker compose run --rm --no-deps importer --user north case DATASET --as-of 202
 docker compose run --rm --no-deps importer --user north case DATASET --as-of 2027-01-04T10:08:00Z
 ~~~
 
-The first report shows an independent read and asks for the trace. The second recommends escalation. Copy its **Saved decision** UUID in place of BEFORE. Enter a single line such as “Check the authorization decision” after the note command prompts you. Use synthetic text only. The lab stores notes and handoffs in PostgreSQL and prints their full contents to the authenticated terminal.
+The first report shows an independent read and asks for the trace. The second recommends escalation. Copy its **Saved decision** UUID in place of BEFORE. Enter a single line such as “Check the authorization decision” after the note command prompts you. Use synthetic text only. The lab stores notes and handoffs in PostgreSQL and prints their full contents to the authenticated terminal. These CLI archives contain private material. For shareable reports use the [redacted export](handoffs.md).
 
 ~~~sh
 docker compose run --rm --no-deps importer --user north note DATASET BEFORE

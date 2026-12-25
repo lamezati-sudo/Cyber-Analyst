@@ -79,7 +79,7 @@ def create_app(engine: sa.Engine | None = None) -> FastAPI:
     def ready() -> Response:
         try:
             with db.connect() as conn:
-                if conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == "008":
+                if conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == "009":
                     conn.execute(
                         sa.select(users.c.id, memberships.c.role)
                         .select_from(users.join(memberships))
@@ -195,6 +195,6 @@ def create_app(engine: sa.Engine | None = None) -> FastAPI:
                 raise HTTPException(404, "Workspace unavailable")
             return [dict(row) for row in rows if row["id"] is not None]
 
-    register(protected, account)
+    register(protected, account, same_origin)
     app.include_router(protected)
     return app
