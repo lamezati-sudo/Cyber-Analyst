@@ -134,7 +134,7 @@ def build():
         commit=commit,
         proposed_tag="v" + VERSION,
         status="local candidate",
-        schema="010",
+        schema="011",
         archives={
             name: dict(sha256=hashlib.sha256(body).hexdigest(), bytes=len(body))
             for name, body in files.items()

@@ -16,7 +16,7 @@ from uuid import UUID
 import sqlalchemy as sa
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
-from app import detections
+from app import detections, explorer
 from app.bundle import Problem, instant
 from app.database import memberships, users
 from app.inspection import (
@@ -370,6 +370,22 @@ def register(
             yield Review(conn, memberships_now[0].organization_id, user, request, key)
 
     Access = Annotated[Review, Depends(authorized)]
+
+    @router.get("/investigations")
+    def investigations(review: Access, query: Annotated[explorer.Search, Query()]) -> Doc:
+        return explorer.catalog(review.conn, review.org, review.user, query)
+
+    @router.get("/investigations/{dataset_id}")
+    def open_investigation(dataset_id: UUID, review: Access) -> Doc:
+        return explorer.inspect(review.conn, review.org, review.user, dataset_id)
+
+    @router.post(
+        "/investigations/{dataset_id}/revisions",
+        dependencies=[Depends(same_origin)],
+        status_code=201,
+    )
+    def revise_case(dataset_id: UUID, review: Access, body: explorer.Revision) -> Doc:
+        return explorer.append(review.conn, review.org, review.user, dataset_id, body)
 
     @router.get("/cases")
     def cases(review: Access, query: Annotated[PageQuery, Query()]) -> QueuePage:

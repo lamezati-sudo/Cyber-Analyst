@@ -67,6 +67,14 @@ def verify() -> None:
     ):
         raise SystemExit("M3 does not extend the recorded endpoint candidate")
     paths = {**paths, **detection["objects"]}
+    investigation = json.loads((ROOT / "docs/evaluation/m4-inputs.json").read_bytes())
+    revised = {"backend/app", "backend/detection", "backend/migrations", "frontend/src"}
+    if (
+        investigation["previous"] != {key: paths[key] for key in revised}
+        or set(investigation["objects"]) != revised
+    ):
+        raise SystemExit("M4 does not extend the recorded detection candidate")
+    paths = {**paths, **investigation["objects"]}
     actual = {}
     for line in git("ls-tree", "HEAD", "--", *paths).splitlines():
         meta, path = line.split("\t", 1)
@@ -75,7 +83,7 @@ def verify() -> None:
         raise SystemExit(
             "Frozen files differ. Evaluate the recorded candidate or freeze a new one."
         )
-    print("Verified", len(paths), "M3 inputs extending", detection["base"])
+    print("Verified", len(paths), "M4 inputs extending", investigation["base"])
 
 
 if __name__ == "__main__":

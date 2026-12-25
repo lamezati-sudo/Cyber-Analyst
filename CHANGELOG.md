@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased · Multi-source investigation and case ownership
+
+- Open [NovaBank](docs/runbooks/investigations.md) from an IP, device, account, event, alert or resource. Follow time-bounded links to their supporting records and conflicts.
+- Review the timeline, source health and redacted evidence. Distinguish observed requests from configured access and unsupported attribution.
+- Assign a case, cite records and resume another analyst's saved search. Migration 011 stores append-only revisions and rejects stale updates. Re-publish earlier detection exercises to index them.
+
 ## Unreleased · Five detection rules
 
 - Compare 18 synthetic [detection scenarios](docs/runbooks/detections.md) under a saved configuration. Inspect time, read volume, process relationships, network corroboration and related signals.

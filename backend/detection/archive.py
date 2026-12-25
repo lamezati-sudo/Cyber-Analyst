@@ -2,6 +2,7 @@
 
 import argparse
 import sys
+from datetime import datetime
 from typing import Any
 from uuid import NAMESPACE_URL, uuid5
 
@@ -16,8 +17,10 @@ from app.storage_v2 import analyses
 from app.storage_v3 import findings, snapshots
 from app.storage_v5 import published
 from app.storage_v6 import audit
+from app.storage_v7 import files, pivots
 
 from .engine import VERSION, Bundle, evaluate, policy
+from .explore import demo, project
 
 
 def save(conn: sa.Connection, actor: Actor, bundle: Bundle, slot: str) -> dict[str, Any]:
@@ -97,6 +100,18 @@ def save(conn: sa.Connection, actor: Actor, bundle: Bundle, slot: str) -> dict[s
                 )
             )
         conn.execute(published.insert().values(**pin))
+    doc = project(bundle, result)
+    terms = doc.pop("index")
+    pin = dict(organization_id=org, dataset_id=dataset, analysis_id=analysis)
+    saved = conn.scalar(sa.select(files.c.document).filter_by(**pin))
+    if saved is None:
+        conn.execute(files.insert().values(**pin, document=doc))
+        conn.execute(
+            pivots.insert(),
+            [dict(pin, **dict(t, at=datetime.fromisoformat(t["at"]))) for t in terms],
+        )
+    else:
+        require(saved == doc)
     audit(
         conn, org, actor.user, dataset, "detection_save", analysis, digest=digest(canonical(report))
     )
@@ -107,6 +122,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--user", required=True)
     parser.add_argument("case", type=int, choices=range(1, 19))
+    parser.add_argument("--demo", action="store_true")
     parser.add_argument("--collision", action="store_true")
     args = parser.parse_args()
     try:
@@ -115,6 +131,10 @@ def main() -> None:
         require(not args.collision or args.case in (2, 3))
         slot = "shared" if args.collision else f"{args.case:02d}"
         bundle = list(cases())[args.case - 1]
+        if args.demo:
+            require(not args.collision)
+            slot = "NovaBank"
+            bundle = demo()
         with db.begin() as conn:
             response = save(conn, actor, bundle, slot)
     except Exception:

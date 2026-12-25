@@ -70,8 +70,8 @@ jobs:
       - run: uv run --locked mypy app identity migrations tests
       - run: uv run --locked ruff check endpoint ../benchmarks/endpoint ../tests/test_endpoint*.py
       - run: uv run --locked ruff format --check endpoint ../benchmarks/endpoint ../tests/test_endpoint*.py
-      - run: uv run --locked ruff check detection ../benchmarks/detection ../tests/test_detection.py
-      - run: uv run --locked ruff format --check detection ../benchmarks/detection ../tests/test_detection.py
+      - run: uv run --locked ruff check detection ../benchmarks/detection ../tests/test_detection.py ../tests/test_investigations.py
+      - run: uv run --locked ruff format --check detection ../benchmarks/detection ../tests/test_detection.py ../tests/test_investigations.py
       - run: uv run --locked mypy --follow-imports=silent -p backend.detection
         env: {MYPYPATH: '..'}
       - run: uv run --locked mypy endpoint
@@ -122,6 +122,7 @@ jobs:
       - run: npm --prefix frontend ci --no-fund --no-audit
       - run: npm --prefix frontend run test:browser
       - run: node frontend/detections-smoke.mjs
+      - run: python3 scripts/check_investigations.py
       - run: python3 scripts/check_restore.py
       - if: always()
         run: docker compose --profile test --profile tools down --volumes

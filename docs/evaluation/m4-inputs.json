@@ -1,0 +1,15 @@
+{
+  "base": "ad6c199a682b4aec973da02e5895d84271508361",
+  "previous": {
+    "backend/app": "167edf19cbcecae4456207975e3100a7d508713e",
+    "backend/detection": "391c86badc210c58ee6a3b0d684e46d2166ad543",
+    "backend/migrations": "c2a2a6b49fe781188aeb7615383a409018e5b5af",
+    "frontend/src": "5919aeb62ce9cc9f6581a5fab0ac7362dd6257e1"
+  },
+  "objects": {
+    "backend/app": "ff5dd85f05f9048fc96f69cd2c46ac46c565228a",
+    "backend/detection": "17123bac50d27b0de1af2ca675401c42a4362859",
+    "backend/migrations": "aa6f2f3b231b4d06ee4078caf6bb9be0c13bbdf6",
+    "frontend/src": "d0a06772d0cef723543ba93f4507e49252c223f3"
+  }
+}

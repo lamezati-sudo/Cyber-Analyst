@@ -4,14 +4,16 @@ import { AccessError, loadWorkspace } from './api';
 import { Investigations } from './workspace';
 import { Icon } from './display';
 import './style.css';
+import { Explorer, initial } from './explorer';
 import { Detections } from './detections';
 
 type Lab = Awaited<ReturnType<typeof loadWorkspace>>;
-type View = 'Queue' | 'Sources' | 'Datasets';
+type View = 'Queue' | 'Sources' | 'Datasets' | 'Explore';
 
 function App() {
   const [lab, setLab] = useState<Lab>();
   const [view, setView] = useState<View>('Queue');
+  const [range, remember] = useState(initial);
   const [epoch, setEpoch] = useState(0);
   const [error, setError] = useState('');
   const unavailable = useCallback((err: unknown) => {
@@ -69,7 +71,7 @@ function App() {
           </div>
           {lab && (
             <nav aria-label="Workspace">
-              {(['Queue', 'Sources', 'Datasets'] as const).map(
+              {(['Queue', 'Explore', 'Sources', 'Datasets'] as const).map(
                 (tab) =>
                   (canReview || tab === 'Datasets') && (
                     <button
@@ -127,17 +129,19 @@ function App() {
                     ? 'Investigation queue'
                     : view === 'Sources'
                       ? 'Source coverage'
-                      : 'Assigned datasets'}
+                      : view === 'Explore' ? 'Investigation workspace' : 'Assigned datasets'}
                 </h1>
               </div>
-              {canReview && view !== 'Datasets' && (
+              {canReview && view !== 'Datasets' && view !== 'Explore' && (
                 <button className="action" onClick={() => setEpoch((n) => n + 1)}>
                   <Icon name="refresh" />
                   Refresh
                 </button>
               )}
             </div>
-            {view === 'Datasets' ? (
+            {view === 'Explore' && canReview ? (
+              <Explorer window={range} remember={remember} workspace={lab.workspace.id} deny={unavailable} />
+            ) : view === 'Datasets' ? (
               <section className="panel catalog">
                 {lab.datasets.length === 0 && <p>No datasets assigned.</p>}
                 {lab.datasets.map((d) => canReview && d.summary === 'Saved detection review' ? (
@@ -154,7 +158,7 @@ function App() {
                 ))}
               </section>
             ) : (
-              canReview && (
+              canReview && view !== 'Explore' && (
                 <Investigations
                   key={lab.workspace.id + epoch}
                   workspace={lab.workspace.id}
@@ -165,7 +169,7 @@ function App() {
                 />
               )
             )}
-            <footer>Local exercise only. Live collection is disabled. All times are UTC.</footer>
+            <footer>Local exercise only. Live collection is disabled. {view === 'Explore' ? 'Search intervals use UTC.' : 'All times are UTC.'}</footer>
           </>
         ) : (
           <p role="status">Loading workspace…</p>

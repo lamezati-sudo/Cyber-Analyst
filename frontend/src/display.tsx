@@ -1,5 +1,6 @@
 const icons: Record<string, string> = {
   shield: 'M12 2 3 6v6c0 4 4 8 9 10 5-2 9-6 9-10V6L12 2ZM6 12h3l2-4 2 8 2-4h3',
+  Explore: 'M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14M15 15l6 6',
   Queue: 'M3 4h18v16H3z M3 9h18 M9 9v11',
   Sources: 'M2 12h5l3-8 4 16 3-8h5',
   Datasets: 'm12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5',

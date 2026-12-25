@@ -93,6 +93,17 @@ def check():
             def read(suffix="", browser=client):
                 return json.loads(browser.request(path + suffix, [200]))
 
+            root = "/api/v1/investigations"
+            details = json.loads(client.request(root + "/" + a["dataset"], [200]))
+            assert ("T1" in details["records"]) == bool(extra)
+            runs = json.loads(
+                client.request(
+                    root
+                    + "?kind=event&term=T1&start=2027-01-04T01:00:00Z&end=2027-01-04T03:00:00Z",
+                    [200],
+                )
+            )["runs"]
+            assert any(r["dataset"] == a["dataset"] for r in runs) == bool(extra)
             report = read()
             assert report == expected["review"] and report["count"] == 35 + extra
             assert report["account"] == account and len(report["findings"]) == 2 * extra

@@ -99,6 +99,8 @@ This procedure retains both volumes. It does not purge evidence. Removing volume
 
 The only published port is nginx on IPv4 loopback. PostgreSQL uses an internal Docker network and has no host port. The test profile has its own internal network, independent password and temporary PostgreSQL data in memory. Only use fictional data on a trusted, single-user machine. Local administrators and Docker operators can inspect credentials and data.
 
+Migration 011 adds published investigation files, indexed pivots and a case journal. See the [NovaBank walkthrough](investigations.md) for the optional second analyst, demo import and ownership handoff.
+
 Readiness is the sole public status endpoint. An anonymous browser receives a 401 sign-in challenge. The session creation endpoint accepts same-origin credentials. Static workspace assets and workspace data require authentication. Session cookies are HTTP-only, SameSite Strict and expire after two hours. Credentials use Argon2id and the server stores session token digests. Migration 010 deletes sessions when an account is disabled. Reactivation requires a new login. A browser may still show previously loaded content until it refreshes.
 
 HTTP on loopback is unencrypted. Keep this port local. Do not use port forwarding, sharing tunnels or public ingress. Before any nonlocal pilot, require authenticated TLS for the browser and protected transport across service boundaries, enforce Secure cookies and the exact HTTPS origin, and review identity, secret management, isolation and logging. This lab is for synthetic data only.

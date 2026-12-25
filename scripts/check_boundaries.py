@@ -35,7 +35,7 @@ def grants() -> None:
     DECLARE role_name text; relation text;
     BEGIN
       FOREACH role_name IN ARRAY ARRAY['lab_api','lab_import'] LOOP
-        FOREACH relation IN ARRAY ARRAY['review_audit','decision_audit','case_notes','case_reports','source_events','quarantine','analyst_records'] LOOP
+        FOREACH relation IN ARRAY ARRAY['review_audit','decision_audit','case_notes','case_reports','source_events','quarantine','analyst_records','investigation_files','investigation_pivots','case_journal'] LOOP
           IF has_table_privilege(role_name,relation,'UPDATE,DELETE,TRUNCATE')
              OR has_any_column_privilege(role_name,relation,'UPDATE') THEN
             RAISE EXCEPTION 'Unexpected mutable history';

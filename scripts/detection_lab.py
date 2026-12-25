@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def publish(user, password, case, collision=False):
+def publish(user, password, case, collision=False, *, demo=False):
     mounts = []
     for relative in (
         "backend/identity",
@@ -40,6 +40,7 @@ def publish(user, password, case, collision=False):
             "--user",
             user,
             str(case),
+            *(["--demo"] if demo else []),
             *(["--collision"] if collision else []),
         ],
         input=(password + "\n").encode(),
@@ -50,10 +51,14 @@ def publish(user, password, case, collision=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--case", type=int, choices=range(1, 19), default=13)
+    choice = parser.add_mutually_exclusive_group()
+    choice.add_argument(
+        "--demo", action="store_true", help="Publish the multi-source NovaBank investigation"
+    )
+    choice.add_argument("--case", type=int, choices=range(1, 19), default=13)
     parser.add_argument("--user", default="north")
     args = parser.parse_args()
-    result = publish(args.user, getpass.getpass("Local lab password: "), args.case)
+    result = publish(args.user, getpass.getpass("Local lab password: "), args.case, demo=args.demo)
     if result.returncode:
         parser.exit(2, "Check the local Docker stack, analyst access and saved version.\n")
     print(json.dumps(json.loads(result.stdout), indent=2))

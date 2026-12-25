@@ -8,6 +8,8 @@ Cyber-Analyst is a local investigation lab. Compare two nearly identical inciden
 
 **Can a laptop be tied to a cloud session by its IP?** · [Compare Sysmon and Zeek](docs/runbooks/endpoint.md) · [Read the P14 handoff](docs/evaluation/endpoint-handoff.md)
 
+**New investigation workspace** · [Trace a sign-in, inspect 14 relationships and hand a case to another analyst](docs/runbooks/investigations.md)
+
 **Cloud identity exercise** · [Replay a disputed SAML attribution](docs/runbooks/cloud-identity.md) · [Compare four saved handoffs](docs/evaluation/identity-handoffs.md)
 
 **0.1.0 local candidate** · [Release review and package verification](docs/releases/0.1.0.md) · [Changelog](CHANGELOG.md) · [Backup and recovery](docs/runbooks/recovery.md)
@@ -21,6 +23,7 @@ The [independent evaluation kit](docs/evaluation/review.md) includes matched exe
 | Goal | What you need |
 |---|---|
 | [Compare evidence offline](#try-the-investigation) | Node.js 24. No packages, credentials or Docker. |
+| [Take over the NovaBank case](docs/runbooks/investigations.md) | Start the Docker lab, run `python scripts/detection_lab.py --demo` and open **Explore** as north. |
 | [Investigate a burst during an approved export](docs/runbooks/detections.md) | Run `python -m benchmarks.detection.demo` with Python 3.11+. Try five rules across 18 synthetic cases. |
 | [Trace one flow across two sensors](docs/runbooks/endpoint.md) | Run `python -m backend.endpoint` with Python 3.11+. Use Docker to save or resume an import. |
 | [Investigate a disputed cloud account](docs/runbooks/cloud-identity.md) | Run `python -m backend.identity` with Python 3.11+. Docker is optional for saving the handoffs. |

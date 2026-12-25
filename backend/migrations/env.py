@@ -1,7 +1,7 @@
 from alembic import context
 
 from app.database import create_engine
-from app.storage_v6 import metadata
+from app.storage_v7 import metadata
 
 engine = create_engine()
 with engine.connect() as connection:

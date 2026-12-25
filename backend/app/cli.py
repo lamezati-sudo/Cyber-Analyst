@@ -98,6 +98,9 @@ def grant_import(conn: sa.Connection) -> None:
           END IF;
           EXECUTE format('ALTER ROLE lab_import PASSWORD %L',current_setting('lab.import_password'));
         END $$;
+        GRANT SELECT,INSERT ON investigation_files, investigation_pivots TO lab_import;
+        GRANT SELECT ON investigation_files, investigation_pivots TO lab_api;
+        GRANT SELECT,INSERT ON case_journal TO lab_api;
         GRANT SELECT ON users, memberships, integrations TO lab_import;
         GRANT SELECT (id, name) ON organizations TO lab_import;
         GRANT SELECT, INSERT ON analyses, entities, observations, relationships, evidence_references TO lab_import;
