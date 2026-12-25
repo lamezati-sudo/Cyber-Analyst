@@ -293,13 +293,19 @@ Complete the weeks in order. Each week ends with something another person can in
 
 ### Week 3 · Jan 18–24 · Local stack and secure skeleton · 12 h
 
-- [ ] Create the backend package, migrations, frontend shell, Compose services and lockfiles. Add a non-secret `.env.example` and documented local setup for Windows and one other supported environment when verified.
+- [x] Create the backend package, migrations, frontend shell, Compose services and lockfiles. Add a non-secret `.env.example` and documented local setup for Windows and one other supported environment when verified.
 - [x] Bind the user-facing service to loopback by default, use a private database network and keep test storage separate. Use generated local secrets. Document the transport boundary and require protected transport before any nonlocal pilot.
 - [x] Implement readiness checks, migration 001, a local bootstrap command and membership lookup. Seed two synthetic organizations with different users and overlapping case labels.
-- [ ] Configure unit tests, linting, type checking and CI. Run the original nine tests as a separate regression job. Start a frontend build check even if the app is still a shell.
+- [x] Configure unit tests, linting, type checking and CI. Run the original nine tests as a separate regression job. Start a frontend build check even if the app is still a shell.
 - [x] Exercise a cold boot, restart and unavailable database. Authentication fails closed. Only the minimal readiness route is public.
 
 **Pass when** one documented setup runs the stack, migrations can run twice safely, the second tenant cannot read the first and CI can execute without cloud credentials.
+
+**Verification record.** [Setup and recovery](docs/runbooks/local-lab.md) · [Migration 001](backend/migrations/versions/001_workspaces.py) · [Workflow results](https://github.com/lamezati-sudo/Cyber-Analyst/actions/runs/51720721003). Windows with Docker Desktop and Ubuntu CI both completed clean startup, repeated bootstrap, restart, database outage and recovery. Both accounts were denied access to the other workspace despite matching dataset IDs. Headless Chrome verified sign-in, the expected catalog and sign-out at 1280 and 375 pixels.
+
+The public suites passed 21 fixture contract tests, 14 checkpoint comparisons, nine behavioral regressions, 11 PostgreSQL tests and four frontend tests. The original nine tests also ran separately on the development machine. The CI regression job exercises those scenarios using only public fixtures. Type checking, linting and the production frontend build passed. The browser currently displays a synthetic catalog. It cannot import evidence or deliver alerts.
+
+**Schedule review.** The Week 3 allocation was 12 hours. About 20 minutes elapsed from initial package setup through automated verification in this assisted session. Keep the remaining 140 planned hours for weeks 4–16 and revisit the estimate after the first source adapters.
 
 ### Week 4 · Jan 25–31 · Evidence import and provenance · 12 h
 
@@ -607,4 +613,4 @@ Time spent and revised estimate
 Next smallest task
 ```
 
-**Next implementation assignment.** Start week 3 with the local stack, minimal readiness checks and isolated test data. Keep the paired case regression checks green.
+**Next implementation assignment.** Start week 4 by writing failing tests for bundle path confinement and import size limits. Add migration 002 for organization-scoped raw evidence and import checkpoints. Preserve the Week 3 isolation and recovery checks.
