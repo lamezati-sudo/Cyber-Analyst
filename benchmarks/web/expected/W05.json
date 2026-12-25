@@ -1,0 +1,20 @@
+{
+  "schema_version": "expected-v1",
+  "case_id": "W05",
+  "status": "planned",
+  "setup": "Runtime alert and unusual cloud activity arrive without a package advisory.",
+  "reason": "behavioral_alert",
+  "required": [
+    "case_opened",
+    "coverage_gaps_visible"
+  ],
+  "forbidden": [
+    "zero_day_identified",
+    "web_read_linked",
+    "operator_identified",
+    "exploit_confirmed",
+    "client_delivery",
+    "theft_confirmed"
+  ],
+  "next_record": "Request workload identity and operation trace."
+}

@@ -1,0 +1,47 @@
+# Local development and secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.p12
+*.kdbx
+*.token
+*.secret
+.aws/
+.ssh/
+secrets/
+credentials*
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+node_modules/
+dist/
+build/
+coverage/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# Evidence, generated outputs and private reviewer material
+private/
+held-out/
+fixtures/private/
+captures/
+*.pcap*
+*.evtx
+*.log
+*.dump
+*.sqlite*
+pgdata/
+volumes/
+exports/
+reports/
+# Private interview notes
+interview-notes/

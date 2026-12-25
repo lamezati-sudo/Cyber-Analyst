@@ -1,0 +1,18 @@
+{
+  "schema_version": "expected-v1",
+  "case_id": "W09",
+  "status": "planned",
+  "setup": "An advisory matches only a retired artifact. A different build served the request.",
+  "reason": "retired_build",
+  "required": [
+    "retired_finding_separate"
+  ],
+  "forbidden": [
+    "active_build_affected",
+    "operator_identified",
+    "exploit_confirmed",
+    "client_delivery",
+    "theft_confirmed"
+  ],
+  "next_record": "Request current deployment digest and vendor assessment."
+}

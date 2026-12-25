@@ -1,0 +1,20 @@
+{
+  "schema_version": "expected-v1",
+  "case_id": "W07",
+  "status": "planned",
+  "setup": "Cloud alert arrives before any edge data. No network sensor covers the path.",
+  "reason": "cloud_first",
+  "required": [
+    "case_opened",
+    "network_gap_visible"
+  ],
+  "forbidden": [
+    "network_visibility_assumed",
+    "web_read_linked",
+    "operator_identified",
+    "exploit_confirmed",
+    "client_delivery",
+    "theft_confirmed"
+  ],
+  "next_record": "Request workload and access records for the cloud event."
+}

@@ -1,0 +1,611 @@
+# Security investigation platform — implementation plan
+
+**Working plan • December 2026 • Graduation target May 2027**<br>
+**First delivery:** a local, reproducible web-to-cloud investigation with a testable answer to one question.
+
+> A firewall flagged a request to a customer portal. Seconds later, a cloud role read a statement. What evidence connects those events, what would disprove the connection, and what remains unknown?
+
+The first release succeeds when an independent reviewer can import the records, reach a defensible decision, inspect every supporting record, replay a late contradiction and reproduce the corrected handoff. The larger product adds endpoint, network, identity and permission context and then operational integrations.
+
+## Navigation
+
+1. [Starting point and first work session](#1-starting-point-and-first-work-session)
+2. [Release boundaries and calendar](#2-release-boundaries-and-calendar)
+3. [Architecture and project layout](#3-architecture-and-project-layout)
+4. [Contracts and investigation logic](#4-contracts-and-investigation-logic)
+5. [Sixteen-week build sequence](#5-sixteen-week-build-sequence)
+6. [Tests, benchmark and independent review](#6-tests-benchmark-and-independent-review)
+7. [Release and portfolio checklist](#7-release-and-portfolio-checklist)
+8. [Full lab MVP](#8-full-lab-mvp)
+9. [Pilot and longer-term development](#9-pilot-and-longer-term-development)
+10. [How to run each work session](#10-how-to-run-each-work-session)
+
+## 1. Starting point and first work session
+
+### Read these files in order
+
+| File | How to use it |
+|---|---|
+| [Release scope](docs/decisions/001-release-scope.md) | Defines the first question and the evidence required to answer it. |
+| [Fixture contract](docs/fixture-contract.md) | Defines the event families, time rules and evaluation criteria. |
+| [Reviewer guide](docs/reviewer-guide.md) | Interview prompts, assumptions and the independent review procedure. |
+| [Offline exercise](README.md#try-the-investigation) and [tests](tests/reference.test.js) | Compare the same cases at three checkpoints. |
+| [Case definitions](benchmarks/web/expected/) | Keep the grading keys separate from runtime inputs. |
+
+**Decision on scope.** The more recent web-to-cloud preview supersedes the earlier recommendation to build full Entra federation first. Both investigations belong in the project. Build them in sequence. The full lab must still meet all 32 checks in section 8. No genuine customer data, public deployment, live cloud subscription or operational response permission is needed to start.
+
+**Current state.** The repository contains synthetic fixtures, a command-line exercise and contract tests. The backend, database, live collection and alert delivery are planned work.
+
+### Start here — first 90 minutes of week 1
+
+- [x] **0–10 minutes.** Run baseline checks from the workspace root. See [recorded results](docs/baseline.md).
+- [x] **10–30 minutes.** Compare Case 01 and Case 02 using the public fixture viewer, reviewing both at the cloud checkpoint before the trace. [Record conclusions](docs/baseline.md) at all three cutoffs.
+- [x] **Exercise follow-up.** Verify the evidence visible at each cutoff using the command-line exercise and regression tests.
+- [x] **30–45 minutes.** Confirm this is the intended project root. Initialize local Git with `git init -b main` if still uninitialized. Add a `.gitignore` before staging anything. Exclude secrets, private captures, local database volumes, generated exports, caches, virtual environments and dependency folders. Keep small synthetic fixtures and lockfiles tracked. Review the staged diff.
+- [x] **45–65 minutes.** Create `docs/decisions/001-release-scope.md`. Record the first question above, the W1 and W2 distinction, supported data types, excluded features, test environment and the definition of success. Use a fictional organization.
+- [x] **65–90 minutes.** Create `benchmarks/web/expected/W01.json` and `W02.json` with required and forbidden claims, evidence and next records at each cutoff. Keep answers separate from the inputs. Review and commit the baseline.
+
+```powershell
+Get-Location
+git --version
+node --version
+python --version
+node --test tests/reference.test.js
+```
+
+**First checkpoint.** At 10:07 UTC, both cases must leave the request-to-object link unresolved. At 10:08, Case 01 supports a linked unexpected read. Case 02 has a different SDK request ID and leaves the cloud event independent. Neither case establishes theft. This small distinction drives the implementation.
+
+### Local environment before week 3
+
+Use Git, a supported Python environment, Node with npm and Docker Compose. Select compatible versions, record what actually passed and pin the project dependencies. At planning time this workspace exposed Node 24.17.0 and Python 3.14.6. Verify compatibility before choosing container images. Host installations need not match the container runtime.
+
+On this Windows machine the Docker executable existed outside the shell path. The standalone Compose executable reported v5.5.1. The Docker CLI did not discover the Compose subcommand in the planning shell. These are preflight checks. Engine readiness remains to be confirmed.
+
+```powershell
+$dockerPath = 'C:\Program Files\Docker\Docker\resources\bin\docker.exe'
+$composePath = 'C:\Program Files\Docker\Docker\resources\cli-plugins\docker-compose.exe'
+& $dockerPath version
+& $composePath version
+```
+
+If the server is unavailable, start Docker Desktop locally and recheck. For later examples, `docker compose` denotes a working Compose installation. In this PowerShell session the equivalent prefix is `& $composePath`. Continue writing fixture and pure Python tests while resolving any runtime issue. Use PostgreSQL for database integration tests so constraints and tenant boundaries are exercised faithfully.
+
+## 2. Release boundaries and calendar
+
+| Milestone | What a reviewer can actually do | Completion evidence |
+|---|---|---|
+| Existing exercise | Compare four prepared cases at three cutoffs | Node regression suite and command-line walkthrough |
+| First working investigation, end of week 6 | Import two cases, query evidence by cutoff and see different link decisions | PostgreSQL integration tests and a reproducible command-line transcript |
+| Preview candidate, end of week 11 | Triage a case, inspect records, change the evidence cutoff, annotate and export | Browser walkthrough and a redacted report |
+| Graduation release, end of week 16 | Run W1–W10, inspect failures and assess the method independently | Tagged source candidate, clean installation test, benchmark report and demonstration |
+| Full lab MVP, after graduation preview | Reconstruct the separate Zeek, Sysmon, Entra and CloudTrail investigation | All 32 checks, end-to-end demonstration and P01–P18 replay results |
+| Authorized pilot and beyond | Operate selected read-only connectors with measured reliability | Security review, source-specific validation, operating procedures and pilot results |
+
+**Planning assumption.** One student, 16 productive weeks, approximately 10–12 hours per week on average. The 170 hours below are an estimate. They cover the graduation preview only. Reserve April 26 through graduation for exams, fixes, interviews and demonstrations. Re-estimate at the end of weeks 2, 5 and 11.
+
+| Weeks in 2027 | Budget | Work | Depends on |
+|---|---:|---|---|
+| 1–2, Jan 4–17 | 18 h | Scope, practitioner input and scenarios | Existing exercise |
+| 3–5, Jan 18–Feb 7 | 36 h | Repository, secure foundation, evidence import | Stable fixture format |
+| 6–8, Feb 8–28 | 36 h | Correlation, revisions and queue decisions | Reproducible normalized events |
+| 9–11, Mar 1–21 | 32 h | API, investigation interface and handoff | Tested claim snapshots |
+| 12–14, Mar 22–Apr 11 | 32 h | Security, benchmarking and external evaluation | Usable end-to-end candidate |
+| 15–16, Apr 12–25 | 16 h | Packaging, final verification and release | Recorded results and reviewed limitations |
+| **Total** | **170 h** | | |
+
+**When time gets tight.** Drop decorative dashboards, custom graph rendering, live integrations, optional native adapters and extra filters first. Keep one validated ingestion path, trusted correlation, W1–W10, isolation, provenance, redaction, replay and clean setup. If only synthetic normalization works, label the release a synthetic investigation lab. If a critical safety or correctness test fails, keep it a private development candidate until fixed. Record any missed targets openly.
+
+## 3. Architecture and project layout
+
+Use a modular monolith. Keep source decoding separate from analysis. Make the correlation engine a Python library that can run in tests without a server. Use the same decision logic for the CLI, API, UI, exports and benchmark.
+
+```text
+Local synthetic bundle or approved read-only export
+  -> bounded import job -> source adapter -> validation and quarantine
+  -> raw evidence + versioned normalized records in PostgreSQL
+  -> time-aware relationships -> versioned claims -> findings and case queue
+  -> authenticated FastAPI -> React case view and redacted handoffs
+                                  |
+                         notes and audit history
+```
+
+| Layer | Initial choice | Responsibility |
+|---|---|---|
+| Backend | Python, FastAPI, Pydantic, SQLAlchemy, Alembic | Validated contracts, migrations, authorization and APIs |
+| Storage | PostgreSQL, relational columns plus JSONB | Tenant-scoped evidence, immutable revisions, indexes and references |
+| Import and replay | Python CLI with bounded local jobs | Checkpoints, retries and evaluation in deterministic order |
+| UI | TypeScript, React, Vite | Present server decisions, evidence and changes between cutoffs |
+| Tests | pytest, real PostgreSQL, frontend component tests, Playwright or equivalent | Domain correctness through browser and clean setup |
+| Delivery | Docker Compose and CI | One local stack with repeatable fixtures, migrations and tests |
+
+Start the preview with a CLI importer using the same backend package. Add a worker when queued ingestion is introduced. Run scheduled jobs separately from HTTP requests. Defer Redis, a graph database, ML and distributed services until there is a measured need.
+
+### Proposed folders to create gradually
+
+```text
+Cyber/
+  IMPLEMENTATION_PLAN.md
+  tests/                        fixture and checkpoint regression tests
+  README.md
+  .env.example
+  .gitignore
+  compose.yaml
+  backend/
+    pyproject.toml
+    migrations/
+    app/
+      api/ auth/ database/ cli/
+      connectors/ normalization/ evidence/
+      correlation/ detections/ investigations/ reports/
+    tests/
+      unit/ integration/ security/
+  frontend/
+    src/
+      api/ components/ features/
+    tests/
+  benchmarks/
+    web/                      generator, expected/, manifests, scorer
+    identity/                 later P01–P18 suite
+  fixtures/public/             synthetic inputs only
+  docs/
+    decisions/ schemas/ sources/ rules/ evaluation/ runbooks/
+  scripts/
+  .github/workflows/
+```
+
+Keep benchmark labels and hidden truth outside the application data path and runtime container. Keep real logs, database dumps and credentials outside the repository. Keep the fixture viewer independent of grading keys. Give the application its own tests.
+
+## 4. Contracts and investigation logic
+
+### 4.1 Input bundle
+
+Define `bundle-v1` before implementing parsers. Use a directory of JSON Lines files and a small manifest. Avoid arbitrary compressed uploads and remote URLs in the first release. Each case runs in a separate dataset so two exercises may reuse the same synthetic identifiers safely.
+
+- Manifest fields include schema version, opaque dataset ID, scenario clock, file list, declared adapter versions, expected record counts, file digests and supplied coverage intervals. The operator selects the approved source configuration and target workspace.
+- The authenticated context supplies the organization. An input file cannot grant itself authority, set tenant membership or declare a gateway trusted. For synthetic tests, supply a separate local configuration that explicitly marks the simulated trust boundary.
+- Use UTC dates and timestamps with offsets. Keep original timestamp text and precision. Store event time, observation time when present, ingestion time, alert time and relationship validity separately. In replay, store a synthetic availability time distinct from wall-clock ingestion.
+- For each adapter document required, optional and unavailable fields, examples, known omissions, field transformations, rejected formats, tested versions and deduplication scope. Use the technical references in the fixture contract to verify native formats before claiming support.
+
+**Example normalized event for a synthetic S3 operation** — the identifier and outcome below are illustrative. The backend supplies platform IDs and scope. Preserve the underlying source fields in a separate evidence record.
+
+```json
+{
+  "organization_id": "lab-a",
+  "dataset_id": "run-07",
+  "integration_id": "cloud-lab",
+  "source": "cloudtrail",
+  "source_event_id": "evt-54",
+  "event_id": "event-074",
+  "event_time": "2027-01-04T10:03:02Z",
+  "observed_time": null,
+  "ingested_at": "2027-01-05T09:00:00Z",
+  "available_at": "2027-01-04T10:07:00Z",
+  "event_category": "cloud",
+  "event_action": "GetObject",
+  "outcome": "success",
+  "resource_id": "statements/demo-07.pdf",
+  "correlation_ids": {"service_request_id": "s3-40"},
+  "source_fields": {"account": "demo-01", "region": "us-east-1", "role": "portal-reader"},
+  "raw_evidence_id": "raw-074",
+  "normalization_version": "1"
+}
+```
+
+### 4.2 Inputs and their limits
+
+| Record family | Minimum usable fields for its relevant link | If unavailable |
+|---|---|---|
+| Edge or WAF | Source instance, event time, service, observed address when available, request ID, matched rule actions and final disposition | Retain the alert. Withhold the request link if its ID or disposition is missing. |
+| Gateway mapping | Validated producer, edge ID, internal interaction ID, service, environment, time | Treat external trace headers as untrusted. The application operation may still stand alone. |
+| Application operation | Interaction, workload, route template, deployed build, SDK attempt and returned service request ID, operation, resource and time | Present app behavior without claiming a matching S3 event. |
+| Deployment and package finding | Asset or service, artifact digest, deployment interval, advisory status and observation date | Mark exposure unresolved. Never infer that installed software was exploited. |
+| S3 data event | Source event ID, service request ID when present, principal context, action, bucket and key, account, region, event time and result evidence | Count only outcomes the supported parser can establish. Preserve failures and unknowns. |
+| Runtime or cloud alert | Vendor alert ID, source severity, time, affected workload or resource | Preserve independent alert priority. Keep request attribution separate. |
+| Coverage and business context | Scope, time interval, selector or capture status, approval reference and expected route policy | Show unknown coverage or purpose. An approval applies only within its documented scope. |
+
+The preview can use a documented interchange format for all families. Prioritize one real-format CloudTrail adapter with synthetic records shaped according to the vendor schema. Separate a schema-based fixture test from validation against an authorized native export. No vendor API is required to run the public demo.
+
+### 4.3 Storage and migrations
+
+Create migrations in dependency order. Add `organization_id` to every tenant-owned table. Add dataset scope to imported evidence and derived decisions. Use composite references or equivalent constraints so a tenant-owned record cannot point at evidence in another tenant.
+
+| Migration | Tables or equivalent | Required constraints and tests |
+|---|---|---|
+| 001 | Organizations, users, memberships, integrations, datasets | Membership checked server-side. Test two users with overlapping display names. |
+| 002 | Ingestion runs, checkpoints, source events, quarantine | Unique source identity per tenant, dataset and integration. A checkpoint advances only after durable writes. |
+| 003 | Normalized events, coverage intervals, deployments | One normalization version per raw record and parser version. Index scoped event time, availability time, correlation IDs and resources. |
+| 004 | Entities, observations, relationships, evidence references | Time-valid endpoints, candidate alternatives, matching fields, rule version and rationale. Preserve conflicting links. |
+| 005 | Claims, claim revisions, findings, evidence links | Stable logical claim and finding IDs, versioned decisions, unique revision sequences and source references. |
+| 006 | Cases, case items, notes, audit log, export metadata | Distinguish analyst records from computed conclusions. Record who changed what and when. |
+
+**Evidence integrity and repeats**
+
+1. Preserve the original bytes or a protected immutable reference. Compute a SHA-256 digest over the captured bytes. Record source and ingestion metadata. Verify byte preservation independently of parsed JSON.
+2. Prefer a reliable provider event ID. Otherwise derive a documented stable key from the scoped source, event time and immutable event fields. If distinct events could collide, flag uncertainty and keep both for review.
+3. Same identity and same payload is a replay. Same identity and differing contents is a conflict to retain and inspect. Never overwrite the first raw record.
+4. Separate duplicate deliveries from genuine retries. An operation with a different provider event ID can be a separate request for the same object. Report requests, distinct keys, denials and unknown outcomes independently.
+5. Store parser corrections as new projections. Restrict raw evidence, log metadata only, define retention for raw and derived data, and document when an expired source can no longer be inspected. A digest at import does not establish who originally generated the evidence.
+
+### 4.4 How a decision is computed
+
+Implement a pure function with inputs equivalent to `evaluate(events, coverage, policy, cutoff, versions)`. The output contains claims, supporting and conflicting evidence, missing inputs, current findings and recommended checks. Persistence computes revisions separately.
+
+1. **Scope first.** Restrict to the authenticated organization and selected dataset. Include only evidence and configuration available by the requested cutoff. Apply relationship validity at the event time using half-open intervals `[from, to)`.
+2. **Preserve independent observations.** A firewall match, package exposure, runtime alert, API attempt, API success, client delivery and confirmed theft are separate facts or claims. Do not let the strongest claim propagate across the entire chain.
+3. **Resolve the edge.** Record both counted rule matches and final allow or block. A blocked request cannot support this path. Preserve unrelated cloud activity. An allowed request needs a unique trusted gateway mapping before assigning an internal interaction.
+4. **Resolve the application.** Bind the internal interaction to a recorded workload and SDK attempt. Check environment, service, deployment identity where available and relevant time bounds. One request may create several attempts. Evaluate each separately.
+5. **Resolve the operation.** Join a nonempty SDK service request ID to the matching S3 service request ID. Check account, region, role or workload context, action, bucket/key and compatible time. Distinguish CloudTrail `eventID` from `requestID`. Use a documented configurable clock tolerance tested at its boundaries. Time and IP alone never complete the link.
+6. **Handle ambiguity.** No candidates means missing evidence. More than one incompatible candidate means conflicting evidence. Keep alternatives and explain which attributes differ. Do not choose the nearest timestamp, last import or most frequent user.
+7. **Assess impact.** Separate success, denial and unknown. Count distinct successful bucket/key pairs, report partial-transfer evidence separately and keep direct delivery unresolved without matching response evidence. A package advisory, AI usage, malicious intent or complete theft cannot be inferred from this chain.
+8. **Apply policy.** For the lab, the summary route should never read statements. A supported unexpected success escalates for review. A denial is an attempted operation. An approved export needs its own valid scope. Independent source alerts keep their priority even if the web link fails.
+9. **Revise selectively.** Compare the stable claim with its previous canonical content. Append only material changes. Store the old and new states, cutoff, reason, sorted evidence IDs, conflicting IDs, policy, parser and correlation versions. Never erase an analyst note, prior handoff or independent observation.
+10. **Produce the next question.** Choose a specific missing record and time interval that could change the result. Example: request the gateway mapping for the edge event before asking for additional cloud data.
+
+Use `supported`, `unresolved`, `conflicted` and `withdrawn` for claim status. A withdrawal is the recorded removal of earlier support. Expose the remaining conflict separately. Use the `confirmed`, `high`, `moderate`, `low` and `unknown` confidence vocabulary for relationships. Treat severity, confidence, claim status and analyst disposition as separate values. Never invent confidence percentages.
+
+**Determinism.** Sort equivalent inputs by stable source keys for tie-breaking. Store a versioned configuration snapshot. Use the same logical cutoff and input set when comparing results. Reordering ingestion can change a live history of receipt, but identical simulated availability times must reproduce the same historical decisions. A historical query must not use a future finding, identity mapping, correction or coverage record.
+
+### 4.5 API and UI contract
+
+Use a versioned API and documented request and response schemas. The following paths are proposed application interfaces. The first imports use the CLI. Add upload endpoints only after validating bounded ingestion.
+
+| Interface | Required behavior |
+|---|---|
+| `GET /health/ready` | Minimal readiness response. Never expose credentials, stack traces or tenant details. |
+| `GET /api/v1/sources` | Health, last accepted input, rejected counts, lag, coverage and the last successful checkpoint. |
+| `GET /api/v1/cases` | Authorized queue with pagination, priority, reason and update time. |
+| `GET /api/v1/cases/{id}?as_of=...` | One consistent snapshot of claims, unresolved links, source coverage, evidence references and recommended checks. |
+| `GET /api/v1/cases/{id}/timeline` | Stable cursor, time range, source filters, event or arrival order and same cutoff as the case. |
+| `GET /api/v1/evidence/{id}` | Normalized view and permitted redacted source fields. Restrict original evidence access separately. |
+| `GET /api/v1/claims/{id}/revisions` | Show exactly which evidence changed the conclusion and what remained stable. |
+| `POST /api/v1/cases/{id}/notes` | Authenticated, validated plain-text note with actor and timestamp. |
+| `POST /api/v1/cases/{id}/exports` | Authorized, audited Markdown or JSON snapshot tied to a cutoff and rule versions. |
+
+Prefer same-origin session authentication through an established library, restricted cookies, CSRF protections on mutations and explicit roles. Define reader, analyst and local administrator permissions. An authenticated identity never selects a workspace merely by supplying its ID. Scope queries, background work, caches, evidence references and downloads. Test every interface with a foreign object ID and a user whose membership has been removed.
+
+## 5. Sixteen-week build sequence
+
+Complete the weeks in order. Each week ends with something another person can inspect. The dates are targets. If a dependency fails, fix it or record the narrower support boundary before proceeding.
+
+### Week 1 · Jan 4–10 · Scope and baseline · 10 h
+
+- [x] Verify the offline fixture exercise and its regression tests.
+- [x] Write the analyst brief in a single page. Include the question, affected service, expected route behavior, two plausible explanations and the evidence needed to distinguish them.
+- [x] Prepare five interview prompts. Ask which evidence is hardest to obtain, how analysts currently join records, what causes false attribution, how they hand off a case and whether exports are allowed.
+- [ ] Aim for feedback from five practitioners or instructors using only fictional examples. Track findings and open assumptions without names or private incident details. Continue with the prepared scenarios if volunteers are unavailable.
+- [x] Draft a threat model covering the importer, database, browser, export, analyst roles, trust boundaries and scope of a malicious or malformed log record.
+
+**Review record.** [Baseline](docs/baseline.md) · [Decision](docs/decisions/001-release-scope.md) · [Analyst brief](docs/analyst-brief.md) · [Interview guide](docs/reviewer-guide.md) · [Threat model](docs/threat-model.md). An independent AI reader checked the paired decision. Human reviews remain pending, so the prepared scenarios are in use.
+
+**Pass when** a second reader can explain why W1 and W2 initially look identical, and why a successful cloud read still leaves customer delivery unresolved.
+
+### Week 2 · Jan 11–17 · Fixtures and evaluation contract · 8 h
+
+- [x] Write versioned manifest, event and expected-result schemas. Define accepted datetimes, nulls, reason codes, resource identities, configurable skew and the fictional policy.
+- [x] Create fictional records for W1–W4 using opaque IDs. Include a deployment snapshot and a separately configured approved gateway. Keep the three original arrival cutoffs.
+- [x] Describe W5–W10 in machine-readable answer files and add the harder cases incrementally in weeks 7–8. For W6 explicitly define the material contradiction that should revoke an earlier link.
+- [x] Build a fixture validator for format, completeness, referential consistency and absence of answer labels. Document which fields must be validated against a vendor export.
+- [x] Reserve one independently authored case until week 14. Give the author the schema and business policy without exposing the reference answers.
+
+**Verification record.** [Contracts and schedule review](docs/fixture-contract.md) · [Generator](benchmarks/web/generate.py) · [Validator](benchmarks/web/validate.py) · [Answer files](benchmarks/web/expected/) · [Reference comparison](tests/reference.test.js). All four bundles reproduced exactly. Six additional cases have answer specifications only. A separate AI author received the input schemas and fictional policy and reserved a private Week 14 exercise.
+
+**Pass when** a fresh run reproduces the same fixture bundle and changes only the intended field between W1 and W2 after aligning synthetic IDs. Review the schedule based on the actual data fields available.
+
+### Week 3 · Jan 18–24 · Local stack and secure skeleton · 12 h
+
+- [ ] Create the backend package, migrations, frontend shell, Compose services and lockfiles. Add a non-secret `.env.example` and documented local setup for Windows and one other supported environment when verified.
+- [ ] Bind the user-facing service to loopback by default, use a private database network and keep test storage separate. Use generated local secrets. Document the transport boundary and require protected transport before any nonlocal pilot.
+- [ ] Implement readiness checks, migration 001, a local bootstrap command and membership lookup. Seed two synthetic organizations with different users and overlapping case labels.
+- [ ] Configure unit tests, linting, type checking and CI. Run the original nine tests as a separate regression job. Start a frontend build check even if the app is still a shell.
+- [ ] Exercise a cold boot, restart and unavailable database. Authentication fails closed. Only the minimal readiness route is public.
+
+**Pass when** one documented setup runs the stack, migrations can run twice safely, the second tenant cannot read the first and CI can execute without cloud credentials.
+
+### Week 4 · Jan 25–31 · Evidence import and provenance · 12 h
+
+- [ ] Implement migrations 002–003 and the importer. Accept only approved file types within a chosen local bundle directory. Enforce file, record, nesting and batch limits. Reject unexpected paths.
+- [ ] Preserve protected raw evidence, digests and versioned projected fields. Restrict source access by organization and role.
+- [ ] Implement an import result with accepted, rejected, duplicate and conflicting counts. Return actionable errors without echoing sensitive input.
+- [ ] Handle interruption using transactional checkpoints. Quarantine malformed records with a safe reason and reference. Keep other supported sources available.
+- [ ] Add tests for duplicate input, changed contents under one identifier, interrupted import, offsets, missing IDs, oversized data, invalid JSON and cross-tenant ID collisions.
+
+**Pass when** importing the same bundle twice yields no additional logical events and a restarted partial import converges on the same stored set as a clean import.
+
+### Week 5 · Feb 1–7 · Source adapters and capability report · 12 h
+
+- [ ] Introduce a shared adapter interface with format identification, parsing, validation, normalization, raw reference, warnings and parser version. Keep detection decisions outside it.
+- [ ] Implement the prepared edge, gateway, SDK span, deployment, advisory, coverage and source-alert contracts. Preserve a final WAF disposition separately from individual rule actions.
+- [ ] Implement the scoped S3 event adapter. Test one synthetic native-format envelope with several records, a denial, an unknown result, missing optional fields and a separate management event. Document all provider-specific assumptions.
+- [ ] Compare fields with the linked official technical documentation. If an approved disposable lab export is available, check compatibility privately and publish only a synthetic equivalent and field-coverage report.
+- [ ] Expose source health as a CLI summary. Distinguish an unavailable source, an empty covered interval, unknown collection settings and an import failure.
+
+**Pass when** W1–W4 load without hand-editing, every normalized record points back to its source, and the support table differentiates simulated, native-format tested and independently verified adapters. If the provider cannot supply a proposed field, narrow the claim immediately.
+
+### Week 6 · Feb 8–14 · First complete investigation · 12 h
+
+- [ ] Add scoped identifier indexes and migration 004. Implement event-time lookup, as-of filtering and candidate matching as pure domain functions.
+- [ ] Build each link independently, starting with the SDK-to-S3 operation, then the gateway-to-application mapping, then the edge decision. Attach the matching fields, rule version, validity and reasons for rejected alternatives.
+- [ ] Add a CLI case summary with supported links, unresolved candidates, evidence references, known limits and next evidence. Use the route policy to explain the significance of an unexpected read.
+- [ ] Compare W1–W4 with the baseline evidence and expected outcomes. Repeat with randomized identifiers, new dates, different arrival orders and unrelated background records. Verify intermediate cutoffs as well as final output.
+
+**Pass when** W1 and W2 differ only after decisive evidence arrives, W3 preserves independent cloud activity, and W4 counts an attempted operation without claiming access. Save the first end-to-end transcript.
+
+### Week 7 · Feb 15–21 · Revisions and conflicting evidence · 12 h
+
+- [ ] Implement migration 005. Generate stable claims and append material changes. Keep prior snapshots reproducible after a replay or a change in rule version.
+- [ ] Build W6. Supply a trusted mapping, then a second equally authoritative mapping incompatible with it. Retain both candidates. Withdraw only the unsupported web link.
+- [ ] Add historical replay and a diff showing added, removed and unchanged claims. Preserve original notes and handoff snapshots. Distinguish viewing the past from rerunning the case with new rules.
+- [ ] Test blank joins, untrusted gateway, different accounts and environments, multiple attempts, clock boundaries, late delivery, reversals, repeated retries and superseded mappings.
+
+**Pass when** the evidence cutoff recreates every W6 decision and the standalone S3 fact survives the withdrawal. Reprocessing identical input produces no new revisions.
+
+### Week 8 · Feb 22–28 · Queue, coverage and policy · 12 h
+
+- [ ] Implement migration 006 and a small versioned rule catalog. Store each rule’s inputs, exclusions, priority, configuration and test cases.
+- [ ] Implement W5 and W7 so independent runtime and cloud alerts can open a case without WAF or vulnerability data. Include one cloud-first sequence.
+- [ ] Implement W8–W10 for legitimate export context, tenant overlap, an old build and unknown S3 coverage. Check coverage per resource, action and interval.
+- [ ] Group repeated deliveries under a stable case and rule key. Preserve original source alerts. Require evidence of shared activity before merging separate incidents. Record a local queue update only on a material transition.
+- [ ] Build a command that replays all ten cases and returns an error exit status when actual results differ from the answer key. Keep the scorer external to the engine.
+
+**Pass when** the automated report includes all W cases, explicit failures and zero duplicate queue entries on an exact replay. A package finding by itself remains an exposure review.
+
+### Week 9 · Mar 1–7 · Investigation API and queue · 11 h
+
+- [ ] Implement the source, queue, snapshot and timeline interfaces in section 4.5. Return stable identifiers, explicit nulls, coverage, rule versions and typed reasons.
+- [ ] Add input validation, maximum page sizes, bounded time ranges, safe errors, basic rate limits and consistent authorization checks.
+- [ ] Render a queue with service, first signal, priority, disposition, changed claims and freshness. Add a source coverage panel with actionable warnings.
+- [ ] Test empty and delayed data, pagination without skips, API contract changes, blocked access and navigation between cases without stale tenant state.
+
+**Pass when** an authenticated reviewer can select an incident from either web or cloud activity and inspect the same snapshot as the CLI.
+
+### Week 10 · Mar 8–14 · Analyst case view · 11 h
+
+- [ ] Put the decision, supporting reason, unresolved impact and next evidence above the timeline. Show priority separately from confidence. Distinguish reported events, derived links and analyst notes with text labels.
+- [ ] Implement a timeline with event versus receipt order, source filters, visible timezone, cutoff selector and a reset to the latest snapshot. Show missing data without hiding observed events.
+- [ ] Add an evidence drawer with normalized fields, authorized redacted source fields, provenance and exact matching attributes. Add a revision comparison for W6.
+- [ ] Test the narrowest supported layout, keyboard navigation, loading and error states, long resource names and malicious-looking log text rendered inertly.
+
+**Pass when** a reviewer can explain W1 versus W2 using only visible evidence, then show which claim W6 withdrew and why. Every evidence reference must resolve within its authorized scope.
+
+### Week 11 · Mar 15–21 · Notes, exports and handoff · 10 h
+
+- [ ] Add authenticated analyst notes with author, timestamp and cited evidence. Keep analyst conclusions separate from computed claims. Append audit events for edits, access to restricted detail and exports.
+- [ ] Generate Markdown and JSON from one snapshot. Include scope, cutoff, supported activity, rejected alternatives, affected keys, denials, gaps, next checks, provenance and versions. Document input exclusions.
+- [ ] Enforce the redaction policy during serialization. Do not rely on hiding fields in the frontend. Make export rendering safe for untrusted text.
+- [ ] Verify a prior handoff remains reproducible after new evidence arrives. Mark superseded reports in the current case history. Compare browser, CLI and exports for semantic equality.
+
+**Pass when** an independent reader can check every important statement against an evidence ID. Freeze feature work and reserve remaining weeks for quality and release.
+
+### Week 12 · Mar 22–28 · Security and reliability review · 11 h
+
+- [ ] Revisit the threat model and test each trust boundary in section 6. Use synthetic secret markers and overlapping object IDs in different tenants. Inspect logs, errors, exports and frontend build output.
+- [ ] Exercise unavailable storage, incomplete files, interrupted transactions, duplicate deliveries, malformed timestamps, disabled accounts and conflicting updates.
+- [ ] Check dependency inventory, lockfiles, configuration defaults, local secret handling and raw evidence retention. Verify application users cannot overwrite audit history.
+- [ ] Time a bounded import and case query on a documented laptop. Record event count, machine details, cold and warm timings, memory and errors. Investigate slow paths using measured evidence.
+
+**Pass when** isolation, redaction and replay tests pass. Fix any data leak or unsupported positive assertion before inviting external evaluation.
+
+### Week 13 · Mar 29–Apr 4 · Benchmark and release candidate · 11 h
+
+- [ ] Freeze the candidate's rule configuration and fixture versions. Record commit, runtime versions, seeds and test hardware.
+- [ ] Run W1–W10 and the comparison methods in section 6. Include repeated inputs, shuffled ordering and withheld evidence. Test both positive and negative examples.
+- [ ] Create `docs/evaluation/results.md` and a machine-readable report. Include denominators, failure examples, known unsupported fields and instructions to reproduce each result.
+- [ ] Prepare matched exercises, a scoring rubric and a short reviewer feedback form. Keep author notes and the answer key out of the reviewer materials.
+
+**Pass when** a second clean run reproduces all deterministic outcomes. Report performance timings separately from correctness results.
+
+### Week 14 · Apr 5–11 · Independent evaluation · 10 h
+
+- [ ] Aim for six to ten volunteers if feasible. Include practitioners and instructors where available. Use the same basic briefing and fictional evidence for all reviewers.
+- [ ] Alternate tool order and case assignment. Record time to a correct handoff, evidence inspected, missed facts, unsupported links and timeouts. Separate data preparation from investigation time.
+- [ ] Run at least one unseen variation from a reviewer if available. Record the initial outcome before changing rules. Obtain consent for any public attribution or quotation.
+- [ ] Turn each confirmed defect into a failing test, apply the smallest correction and rerun the suite. Label previously seen scenarios as regression cases after tuning.
+
+**Pass when** findings and limitations are documented honestly. If reviewers are unavailable, publish technical test results only and mark human evaluation pending.
+
+### Week 15 · Apr 12–18 · Distribution and walkthrough · 8 h
+
+- [ ] Finalize the quickstart, setup troubleshooting, schema reference, support matrix, threat model, sample handoff and contribution guide.
+- [ ] Test the README from a fresh checkout with fresh volumes. Confirm a user needs no cloud account or real credentials. Include start, stop, restart and safe data-reset instructions.
+- [ ] Verify the offline command-line exercise from a fresh checkout. Verify the backend demonstration separately. Record the one-minute walkthrough in section 7.
+- [ ] Review repository contents and history for personal information, third-party data, secrets and generated output. Resolve distribution rights and license before publishing.
+
+**Pass when** a clean install runs the demonstration using only documented instructions and the observed outputs match the published example.
+
+### Week 16 · Apr 19–25 · Release review · 8 h
+
+- [ ] Rerun all checks against the exact candidate commit. Fix only blockers and rerun affected tests plus the complete acceptance suite.
+- [ ] Review every release item in section 7. Produce a versioned changelog, benchmark package, sample report, known limitations and rollback notes.
+- [ ] Prepare the local release candidate and proposed tag `v0.1.0`. Publish to GitHub and share externally only when the project owner chooses to release it.
+- [ ] Triage reviewer feedback. Preserve reproducible issues and schedule the next smallest milestone. Keep the graduation demonstration stable during exams.
+
+**Pass when** the release record states what shipped, what was tested, what remains unverified and how to repeat the result.
+
+## 6. Tests, benchmark and independent review
+
+### W suite — required outcomes
+
+Keep scenario IDs W1–W10 separate from event identifiers. Use namespaced fixture identifiers. Never use a case name, row position, human-readable label or expected outcome as a feature.
+
+| ID | Decisive input | Required assertion | Regression to catch |
+|---|---|---|---|
+| W1 | Trusted late match, successful S3 request on an unexpected route | One linked read, one escalation, cited evidence | Claiming a complete download or exploit |
+| W2 | SDK and S3 service request IDs differ | Application handled request, cloud link unsupported | Matching solely on role or time |
+| W3 | Edge blocked request | Preserve separate cloud event | Treating a block as a successful path |
+| W4 | Operation denied | Linked attempt, zero successful reads in the covered sample | Counting an event name as a success |
+| W5 | Independent runtime alert and cloud activity without CVE | Case opens and gaps are visible | Inventing a zero-day cause |
+| W6 | Later incompatible trusted mapping | Earlier support withdrawn, independent observations intact | Using the latest record as automatic truth |
+| W7 | Cloud arrived first, no network coverage | Investigation starts from cloud evidence | Requiring an edge event |
+| W8 | Approved export, duplicate delivery, two tenants | Context retained, one logical update, no data leakage | Silent closure or duplicate alerts |
+| W9 | Advisory for a retired artifact | Exclude from current exposure | Matching by service name only |
+| W10 | Bucket coverage unverified | Scope unknown, observed records still visible | Reporting zero based on silence |
+
+### Test layers
+
+| Layer | Run | Examples and required evidence |
+|---|---|---|
+| Unit and schema | Every change | Parser fixtures, null identifiers, skew limits, user versus service identity, deployment intervals and outcomes |
+| Database and API | Every pull request | Migrations on clean database, replay, duplicate conflicts, tenant isolation, role changes, audit immutability and pagination |
+| Security and privacy | Every pull request and release | Unauthorized reads and writes, fake trust fields, malformed inputs, sensitive marker leakage, unsafe rendering and export authorization |
+| Browser | Before merge of workflow changes and release | W1–W4 and W6 walkthrough, keyboard use, cutoff changes, export and tenant switch |
+| Benchmark | Engine changes and release | All ten web cases at every specified cutoff, plus randomized identifiers and order permutations |
+| Packaging | Each candidate | Clean setup, cold start, restart with existing records, recovery procedure and sample output |
+
+### Score the product without rewarding guesses
+
+- **Unsupported link rate:** unsupported positive links divided by unsupported or ambiguous link opportunities. Publish both counts. Target zero unsupported positive links on the fixed challenge set.
+- **Supported link recovery:** correctly resolved supported links divided by all resolvable positive links. Require every mandatory supported link in W1–W10. An engine that always returns unknown fails.
+- **Impact accuracy:** compare exact sets of successful objects and separate denied and unknown operation counts. Count unsupported assertions about users, exploitation or theft independently.
+- **Revision correctness:** verify the affected claim, cutoff, reason and supporting references. Require unchanged unrelated observations and reproducible prior snapshots.
+- **Queue noise:** count duplicate queue updates during exact replay and incorrectly merged independent events. Target zero for the fixed suite.
+- **Human result:** report matched case times, accuracy, incomplete cases, timeouts and sample size. Keep student results separate from practitioner results. Avoid a time-saving claim without a fair comparison.
+
+Compare the proposed engine against a conservative exact-identifier baseline and a simple temporal grouping heuristic on identical synthetic inputs. Describe precisely what each can resolve. For human review, provide a searchable timeline with equal evidence access and equal preparation. Give reviewers the same questions about the edge decision, application action, cloud outcome, unresolved impact and next record. Have a second person grade handoffs without tool labels where feasible.
+
+**Sample evaluator output contract.** Store run ID, commit, fixture version, policy version, seed, cutoff, expected and actual claim IDs, false links, missed links, duplicate updates, unresolved claims, citation failures and elapsed time. Report independent scenarios separately from repeated seeds. Mark unavailable denominators as unavailable. Release targets are goals until measured.
+
+## 7. Release and portfolio checklist
+
+### Proposed operator commands
+
+These are targets for the future `compose.yaml` and CLI, not commands implemented in the current workspace. Keep them stable once introduced. All run from the repository root. The seed command creates isolated synthetic workspaces and must refuse to overwrite a non-demo workspace.
+
+```powershell
+docker compose config --quiet
+docker compose build
+docker compose up -d db
+docker compose run --rm api alembic upgrade head
+docker compose run --rm api python -m app.cli seed-demo
+docker compose up -d api web
+docker compose run --rm api python -m app.cli replay --suite web
+docker compose run --rm test
+docker compose stop
+```
+
+Implement the `test` service as an isolated test runner with its own ephemeral test database. Run frontend checks in CI from the pinned frontend environment. Specify the actual local browser address and generated login procedure in the quickstart. A successful replay should list W1–W10, show each outcome and exit nonzero for unmet assertions. Avoid printing secrets to CI logs.
+
+### Release checklist
+
+- [ ] Start from the exact candidate commit and clean test volumes. Verify initial install, safe restart, duplicate import and teardown without deleting unrelated data.
+- [ ] Record the offline exercise and backend workflow as separate deliverables. The screenshots and demonstration must match the tagged build.
+- [ ] Include a support matrix with **synthetic only**, **native format tested**, **authorized lab verified** or **unsupported** for each source. Describe missing configuration, licensing and possible costs for later live connectors.
+- [ ] Include the evaluation method, actual results, known failure cases, CI status, one redacted report and a short architecture decision explaining why IP and time are insufficient.
+- [ ] Include `README.md`, `LICENSE` after choosing the license, `CONTRIBUTING.md`, `SECURITY.md`, a changelog and issue templates requesting synthetic reproductions only.
+- [ ] Review configuration defaults, dependency notices, repository history and sample files. Keep private captures, identity mappings, reviewer identities, secrets and contact information out of the public package.
+- [ ] Record the last known good tag, compatible schema version, backup procedure and restore test. If release verification fails, revert to a compatible known state using tested procedures and preserve evidence.
+- [ ] Provide separate issue categories for incorrect attribution, parser gaps, lost evidence, duplicate findings and usability. Add a regression fixture for every corrected decision error.
+
+### One-minute demonstration
+
+| Time | Show | Point to make |
+|---|---|---|
+| 0–10 s | W1 and W2 at the cloud checkpoint | Same timing and role, insufficient evidence |
+| 10–25 s | Reveal the gateway and SDK records | Explain the trusted mapping and the service request ID |
+| 25–38 s | Compare the different result for W2 | Show why an independent read stays separate |
+| 38–50 s | Replay W6 | Withdraw one claim while preserving the underlying read |
+| 50–60 s | Open the handoff and test report | Show how another reviewer can verify the result |
+
+For GitHub, lead with the question, runnable demo, sample handoff and limitations. For LinkedIn, invite reviewers to explain what evidence would change their conclusion. Share a real failure and correction when one exists. Track independent runs, useful issues and contributed cases alongside engagement. For interviews, prepare to explain the difficult join, a tradeoff, a defect, the test that caught it and your own contributions. Do not promise prevention, seniority or guaranteed hiring.
+
+## 8. Full lab MVP
+
+Begin after the preview is reproducible. Re-estimate by milestone based on semester results and availability of authorized fixtures. This work is outside the 170-hour estimate. Keep W1–W10 green throughout. Use the M1–M5 milestones below for the full lab.
+
+### M1 · Cloud identity and historical context
+
+- [ ] Add read-only CloudTrail management and STS ingestion alongside S3 data events. Keep service credentials and session tokens out of routine views, exports and logs.
+- [ ] Add Entra sign-ins and directory audit exports. Define a separate historical identity mapping source scoped by issuer, subject, directory tenant, validity interval and authority. Verify the supported federation path with current official documentation.
+- [ ] Match temporary credential identifiers only where present and validated, with role-owning account, issuance time, expiration and session context. Keep the issuing account separate from the human operator, exact sign-in and endpoint.
+- [ ] Add bounded S3 policy snapshots and role trust evidence with effective dates. Clearly label unsupported policy features and incomplete history.
+- [ ] Implement P01–P09. The two identical visible bundles receive the same unknown answer. Later evidence can support, conflict with and restore an account mapping without changing S3 observations.
+
+**Exit demonstration.** Reproduce the 02:18, 02:23, 02:31 and 02:35 handoffs. Preserve the earlier decisions and explain the authoritative tie-breaker.
+
+### M2 · Network and endpoint evidence
+
+- [ ] Add Zeek connection and DNS JSON, optional DHCP observations and sensor coverage. Support file checkpoints, rotation and multiple observations per device.
+- [ ] Add Windows Sysmon process creation, enabled network connection and relevant file-creation exports. Preserve process GUID, endpoint ID, parent relationship and original provider fields when available.
+- [ ] Apply time-bounded leases and inventory mappings. Test reassignment, shared egress, VPN, proxy, shared host, clock skew, missing network events and unresolved device ownership.
+- [ ] Correlate a local process with a compatible network flow only with sufficient device, timing, address, port, direction and protocol context. Count two views of the same flow as corroboration. Keep the cloud branch separate unless independently linked.
+- [ ] Implement P14 and add focused tests for an endpoint that merely shares a public address with an unrelated cloud session.
+
+**Exit demonstration.** Show the matching process and network activity and explain why the same records cannot by themselves establish which person operated the cloud credential.
+
+### M3 · Five rules and identity benchmark
+
+Implement the original rules behind one versioned interface. Require a positive fixture, negative fixture, incomplete-data fixture and duplicate replay test for every rule. Save the configuration and exact supporting IDs.
+
+| Rule | Engineering task | Boundary test |
+|---|---|---|
+| R1 · Unusual time | Model expected activity windows in the configured timezone with UTC storage | Legitimate night shift, overnight window and daylight-saving transitions |
+| R2 · Burst reads | Count distinct successful bucket/key pairs per supported credential within a configurable rolling event-time window | Check 19, 20 and 21 keys at the sample threshold of 20 in 10 minutes. Exclude denials, unknowns and duplicate deliveries. |
+| R3 · Process sequence | Evaluate a configured parent-child relationship against existing endpoint logs | Approved administrative activity and missing parent record |
+| R4 · Process to flow | Explain which process and connection attributes matched | Shared address or conflicting hosts must weaken or prevent linkage |
+| R5 · Related signals | Group only sufficiently linked independent signals into a review candidate | Unrelated concurrent alerts, duplicated evidence and missing sources |
+
+- [ ] Complete P10–P13 and P15–P18. Check retries, denial-only activity, absent bucket coverage, approved export, isolation, order permutations, partial retrieval and ambiguous outcomes.
+- [ ] Verify P10 counts 30 unique requests, 26 successes, 24 distinct successful keys and four denials. P12 keeps known issuance but unknown object coverage. P18 separates 19 successful keys, four denials and five unknowns.
+- [ ] Verify all 18 P scenarios with inputs generated separately from labels. Add scoped identifier randomization and repeat P16 with the ten specified seeds.
+
+**Exit demonstration.** Explain a correct burst alert on a legitimate export without turning it into a compromise assertion. Publish the complete rule and test matrix.
+
+### M4 · Multi-source investigations and case ownership
+
+- [ ] Support investigation start by IP and time, device, account, source event, alert or cloud resource. Add indexed pivots and preserve time filters between views.
+- [ ] Complete the overview, integration health, entity detail, timeline, evidence panel and relationship graph. Every edge opens its supporting records, confidence, validity and conflicts.
+- [ ] Add case title, description, severity, owner, team assignment, status, conclusions, next steps, notes, evidence references and append-only application audit history.
+- [ ] Implement the original fictional-company demonstration end to end with safe synthetic events. Include a routine late-night or approved business activity that never becomes a confirmed compromise by default.
+
+**Exit demonstration.** Another analyst can take over a case, reproduce the previous analyst's reasoning and identify unresolved questions without private instructions.
+
+### M5 · Verify all 32 original acceptance checks
+
+Create `docs/acceptance/full-mvp.md` with one row per check across the five groups below. Include check ID, exact requirement, automated test or manual procedure, artifact location, commit, result and limitation. Reconcile the counts below before tagging the full lab.
+
+| Group | Checks | Minimum evidence to attach |
+|---|---:|---|
+| Ingestion | 7 | Four adapter runs, raw and normalized evidence, health and replay proof |
+| Correlation | 6 | Time-bound device attribution, ambiguity, endpoint and identity links, cloud session and evidence rationale |
+| Investigation | 6 | Starting pivots, timeline, source inspection, permission separation, missing telemetry and case history |
+| Detection | 7 | Five rules, positive and negative fixtures, repeatability |
+| Security and quality | 6 | Secrets review, tenant isolation, time, API protections, tests and clean setup |
+| **Total** | **32** | All checked against the same candidate |
+
+Do not describe fixture support as live collection. If a connector is limited to exports, document that limitation against the source contract and its acceptance method. Keep partial implementations explicitly open. Demonstrate the M4 case in addition to the checklist.
+
+## 9. Pilot and longer-term development
+
+After the full lab, choose work based on measured analyst needs. Keep production safeguards in every stage. A pilot using real data requires prior authorization, a documented purpose, privacy and retention review, access controls, protected transport and storage, tested recovery and a named operator. Use dedicated approved accounts. No pilot is authorized by this plan.
+
+| Stage | Sequence | Evidence required to proceed |
+|---|---|---|
+| Read-only pilot | Choose one authorized source, validate permissions and cost, run a small backfill, then checkpointed incremental imports with rate-limit handling and per-source failure isolation. Start in observation mode. | Reconcile sample records with the source. Measure lag, gaps, duplicates and analyst acceptance. Demonstrate stop, credential revocation and restore. |
+| 2 · Identity and access | Add historical memberships, role changes, application and workload identities, then supported permission evidence by provider. | Time-specific policy fixtures, conflicting histories, no unsupported effective-permission claims. |
+| 3 · Network and endpoint | Prioritize one requested Linux workload, EDR, VPN or network inventory export. Validate placement, coverage and reassignment. | Show a previously unresolved attribution improved without increasing false links. |
+| 4 · Detection and response workflow | Add reviewed rule change history, queue ownership, ticket integration, deduplication and approved redacted notifications. | Measured alert accuracy, delivery retries, duplicate suppression, documented escalation and ownership. |
+| 5 · Optional AI assistance | Retrieve authorized structured evidence, cite every factual statement, disclose gaps and evaluate abstention. Keep deterministic decisions independent. | Tests for unsupported claims, untrusted log text and cross-tenant access. Disable assistance without losing investigation functionality. |
+| 6 · Separately approved response | Design separate action permissions, explicit confirmation, preview, audit, idempotency and rollback. Keep all actions disabled during investigation releases. | Approved scope, non-production validation, operator training and recovery rehearsal before any action integration. |
+| 7 · Enterprise readiness | Validate tenant isolation at scale, SSO, key rotation, retention, backup, disaster recovery, monitoring, connector lifecycle and support. | Independent review, capacity report, tested recovery objectives, incident runbook and explicit production sign-off. |
+
+**Pilot rollback.** Stop new collection and external notifications, preserve authorized evidence and audit history, revoke the pilot credential, reconcile the last checkpoint, restore a compatible snapshot if needed and document the incident. Resume only after the source of failure is verified and affected decisions have been reassessed.
+
+## 10. How to run each work session
+
+1. Pick the first unchecked task whose dependencies have passed. Read the relevant source section and inspect current files before editing.
+2. State the expected analyst-visible behavior and one failure case. Write a failing test or a concrete manual check before implementing it.
+3. Make the smallest change that satisfies that behavior. Keep migrations, fixtures, tests and documentation together. Do not pull optional later-stage work into a blocked milestone.
+4. Run focused checks, the relevant regression suite and the existing exercise tests. Inspect the diff for sensitive data and unplanned changes.
+5. Record the outcome using the template below. Check a box only when its exit evidence exists. Recalculate remaining hours and note the next smallest task.
+
+```text
+Milestone and task
+Behavior demonstrated
+Files and migrations changed
+Tests run and results
+Evidence or report location
+Known limitations and unfinished checks
+Time spent and revised estimate
+Next smallest task
+```
+
+**Next implementation assignment.** Start week 3 with the local stack, minimal readiness checks and isolated test data. Keep the paired case regression checks green.

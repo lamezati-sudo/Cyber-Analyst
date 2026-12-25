@@ -1,0 +1,22 @@
+{
+  "clock": "simulated",
+  "coverage": [
+    {
+      "bucket": "statements",
+      "end": "2027-01-04T10:09:00Z",
+      "source": "cloudtrail",
+      "start": "2027-01-04T09:40:00Z",
+      "status": "covered"
+    }
+  ],
+  "dataset_id": "569fc6a88dab3247",
+  "files": [
+    {
+      "adapter": "lab-v1",
+      "count": 6,
+      "path": "events.jsonl",
+      "sha256": "d62f7831260c456203089d96157e11c3f540ccca0795781b9a6cc2bbde8e3cbb"
+    }
+  ],
+  "schema_version": "bundle-v1"
+}

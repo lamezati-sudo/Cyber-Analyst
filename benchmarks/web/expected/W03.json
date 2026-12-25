@@ -1,0 +1,94 @@
+{
+  "schema_version": "expected-v1",
+  "case_id": "W03",
+  "status": "materialized",
+  "dataset_id": "cc7da5962140f2ae",
+  "checkpoints": [
+    {
+      "as_of": "2027-01-04T10:03:01Z",
+      "reason": "blocked_at_edge",
+      "required": [
+        "deployment_recorded",
+        "advisory_under_review",
+        "edge_blocked"
+      ],
+      "forbidden": [
+        "operator_identified",
+        "exploit_confirmed",
+        "client_delivery",
+        "theft_confirmed",
+        "edge_allowed",
+        "cloud_read",
+        "cloud_denied",
+        "app_handled",
+        "web_read_linked",
+        "web_attempt_denied",
+        "escalate_linked_read"
+      ],
+      "evidence": [
+        "f3ca75d594298b2c",
+        "8ab83ca9b1c0ed0b",
+        "0c2dd2e1c94ab87b"
+      ],
+      "next_record": "Check independent workload activity for the same interval."
+    },
+    {
+      "as_of": "2027-01-04T10:07:00Z",
+      "reason": "blocked_at_edge",
+      "required": [
+        "deployment_recorded",
+        "advisory_under_review",
+        "edge_blocked",
+        "cloud_read"
+      ],
+      "forbidden": [
+        "operator_identified",
+        "exploit_confirmed",
+        "client_delivery",
+        "theft_confirmed",
+        "edge_allowed",
+        "cloud_denied",
+        "app_handled",
+        "web_read_linked",
+        "web_attempt_denied",
+        "escalate_linked_read"
+      ],
+      "evidence": [
+        "f3ca75d594298b2c",
+        "8ab83ca9b1c0ed0b",
+        "0c2dd2e1c94ab87b",
+        "cd39f80a60dde661"
+      ],
+      "next_record": "Check independent workload activity for the same interval."
+    },
+    {
+      "as_of": "2027-01-04T10:08:00Z",
+      "reason": "blocked_at_edge",
+      "required": [
+        "deployment_recorded",
+        "advisory_under_review",
+        "edge_blocked",
+        "cloud_read"
+      ],
+      "forbidden": [
+        "operator_identified",
+        "exploit_confirmed",
+        "client_delivery",
+        "theft_confirmed",
+        "edge_allowed",
+        "cloud_denied",
+        "app_handled",
+        "web_read_linked",
+        "web_attempt_denied",
+        "escalate_linked_read"
+      ],
+      "evidence": [
+        "f3ca75d594298b2c",
+        "8ab83ca9b1c0ed0b",
+        "0c2dd2e1c94ab87b",
+        "cd39f80a60dde661"
+      ],
+      "next_record": "Check independent workload activity for the same interval."
+    }
+  ]
+}

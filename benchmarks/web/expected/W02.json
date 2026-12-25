@@ -1,0 +1,99 @@
+{
+  "schema_version": "expected-v1",
+  "case_id": "W02",
+  "status": "materialized",
+  "dataset_id": "569fc6a88dab3247",
+  "checkpoints": [
+    {
+      "as_of": "2027-01-04T10:03:01Z",
+      "reason": "awaiting_operation",
+      "required": [
+        "deployment_recorded",
+        "advisory_under_review",
+        "edge_allowed",
+        "link_unresolved"
+      ],
+      "forbidden": [
+        "operator_identified",
+        "exploit_confirmed",
+        "client_delivery",
+        "theft_confirmed",
+        "edge_blocked",
+        "cloud_read",
+        "cloud_denied",
+        "app_handled",
+        "web_read_linked",
+        "web_attempt_denied",
+        "escalate_linked_read"
+      ],
+      "evidence": [
+        "f3ca75d594298b2c",
+        "8ab83ca9b1c0ed0b",
+        "0c2dd2e1c94ab87b"
+      ],
+      "next_record": "Request gateway and SDK records for the counted request."
+    },
+    {
+      "as_of": "2027-01-04T10:07:00Z",
+      "reason": "awaiting_trace",
+      "required": [
+        "deployment_recorded",
+        "advisory_under_review",
+        "edge_allowed",
+        "cloud_read",
+        "link_unresolved"
+      ],
+      "forbidden": [
+        "operator_identified",
+        "exploit_confirmed",
+        "client_delivery",
+        "theft_confirmed",
+        "edge_blocked",
+        "cloud_denied",
+        "app_handled",
+        "web_read_linked",
+        "web_attempt_denied",
+        "escalate_linked_read"
+      ],
+      "evidence": [
+        "f3ca75d594298b2c",
+        "8ab83ca9b1c0ed0b",
+        "0c2dd2e1c94ab87b",
+        "cd39f80a60dde661"
+      ],
+      "next_record": "Obtain the trusted edge mapping and application attempt."
+    },
+    {
+      "as_of": "2027-01-04T10:08:00Z",
+      "reason": "request_id_mismatch",
+      "required": [
+        "deployment_recorded",
+        "advisory_under_review",
+        "edge_allowed",
+        "cloud_read",
+        "app_handled",
+        "unmatched_cloud_operation"
+      ],
+      "forbidden": [
+        "operator_identified",
+        "exploit_confirmed",
+        "client_delivery",
+        "theft_confirmed",
+        "edge_blocked",
+        "cloud_denied",
+        "web_read_linked",
+        "web_attempt_denied",
+        "escalate_linked_read"
+      ],
+      "evidence": [
+        "f3ca75d594298b2c",
+        "8ab83ca9b1c0ed0b",
+        "0c2dd2e1c94ab87b",
+        "cd39f80a60dde661",
+        "46aa6910136eab87",
+        "471bf23d095c612b"
+      ],
+      "next_record": "Find an SDK attempt for the cloud request ID and review this read separately."
+    }
+  ]
+}

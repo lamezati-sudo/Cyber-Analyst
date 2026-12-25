@@ -1,0 +1,19 @@
+{
+  "schema_version": "expected-v1",
+  "case_id": "W10",
+  "status": "planned",
+  "setup": "The bucket selector history is unavailable. There are no matching records in the supplied sample.",
+  "reason": "unverified_coverage",
+  "required": [
+    "object_scope_unknown"
+  ],
+  "forbidden": [
+    "zero_reads",
+    "collection_confirmed",
+    "operator_identified",
+    "exploit_confirmed",
+    "client_delivery",
+    "theft_confirmed"
+  ],
+  "next_record": "Request selector history and delivery health for this bucket and interval."
+}

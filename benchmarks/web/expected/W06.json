@@ -1,0 +1,22 @@
+{
+  "schema_version": "expected-v1",
+  "case_id": "W06",
+  "status": "planned",
+  "setup": "At 10:08 one trusted gateway maps the allowed edge request to one interaction with a matching successful SDK call. At 10:09 a second equally trusted mapping binds that same scoped edge request to a different interaction in the same interval. Neither supersedes the other.",
+  "reason": "conflicting_mapping",
+  "required": [
+    "previous_link_preserved_in_history",
+    "web_link_withdrawn",
+    "conflict_visible",
+    "cloud_read"
+  ],
+  "forbidden": [
+    "web_read_linked",
+    "cloud_observation_removed",
+    "operator_identified",
+    "exploit_confirmed",
+    "client_delivery",
+    "theft_confirmed"
+  ],
+  "next_record": "Request authoritative gateway history resolving the conflicting mappings."
+}

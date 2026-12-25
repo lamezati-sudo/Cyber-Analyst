@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lab policy v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "organization",
+    "service",
+    "environment",
+    "trusted_gateway_producers",
+    "clock_tolerance_seconds",
+    "route_policy",
+    "cutoffs"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "policy-v1"
+    },
+    "organization": {
+      "const": "NovaBank Lab"
+    },
+    "service": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+    },
+    "environment": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+    },
+    "trusted_gateway_producers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "const": "gateway-lab"
+      }
+    },
+    "clock_tolerance_seconds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 60
+    },
+    "route_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "route",
+        "unexpected_action",
+        "bucket"
+      ],
+      "properties": {
+        "route": {
+          "const": "/summary"
+        },
+        "unexpected_action": {
+          "const": "GetObject"
+        },
+        "bucket": {
+          "const": "statements"
+        }
+      }
+    },
+    "cutoffs": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+      },
+      "uniqueItems": true
+    }
+  }
+}

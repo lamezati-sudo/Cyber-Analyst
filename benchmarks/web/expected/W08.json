@@ -1,0 +1,22 @@
+{
+  "schema_version": "expected-v1",
+  "case_id": "W08",
+  "status": "planned",
+  "setup": "A scoped authorized export coincides with late duplicate deliveries and overlapping identifiers in two organizations.",
+  "reason": "approved_export",
+  "required": [
+    "approval_context_retained",
+    "one_logical_update",
+    "tenant_scoped"
+  ],
+  "forbidden": [
+    "cross_tenant_reference",
+    "duplicate_alert",
+    "automatic_closure",
+    "operator_identified",
+    "exploit_confirmed",
+    "client_delivery",
+    "theft_confirmed"
+  ],
+  "next_record": "Check ticket scope, owner and validity for the observed resource."
+}
