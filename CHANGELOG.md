@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased · Full MVP acceptance
+
+- Published a [32-check acceptance matrix](docs/acceptance/full-mvp.md) for one pinned synthetic candidate, including per-check limits, evidence and a reproducible NovaBank handoff.
+- Added CI checks for the original requirement text, raw and normalized provenance, source health, timeline ordering, finding references, conflicting identity history and absent coverage.
+
 ## Unreleased · Multi-source investigation and case ownership
 
 - Open [NovaBank](docs/runbooks/investigations.md) from an IP, device, account, event, alert or resource. Follow time-bounded links to their supporting records and conflicts.

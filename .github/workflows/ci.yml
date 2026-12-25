@@ -34,6 +34,7 @@ jobs:
       - run: python -m benchmarks.endpoint.generate --check
       - run: python -m benchmarks.endpoint.score
       - run: python -m benchmarks.detection.score
+      - run: python scripts/check_acceptance.py
       - run: python -m unittest discover -s tests
       - run: node --test tests/reference.test.js
 
@@ -126,6 +127,7 @@ jobs:
       - name: Allow the prior browser suite's rate window to expire
         run: sleep 61
       - run: python3 scripts/check_investigations.py
+      - run: python3 scripts/check_mvp_lab.py
       - run: python3 scripts/check_restore.py
       - if: always()
         run: docker compose --profile test --profile tools down --volumes

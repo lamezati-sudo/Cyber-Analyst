@@ -8,7 +8,9 @@ Cyber-Analyst is a local investigation lab. Compare two nearly identical inciden
 
 **Can a laptop be tied to a cloud session by its IP?** · [Compare Sysmon and Zeek](docs/runbooks/endpoint.md) · [Read the P14 handoff](docs/evaluation/endpoint-handoff.md)
 
-**New investigation workspace** · [Trace a sign-in, inspect 14 relationships and hand a case to another analyst](docs/runbooks/investigations.md)
+**[Full MVP acceptance record](docs/acceptance/full-mvp.md)** · 32 checks on a pinned synthetic lab, including the four fixture adapters and two-analyst handoff. [Inspect the measurements](docs/acceptance/lab-evidence.json).
+
+**Investigation workspace** · [Trace a sign-in, inspect 14 relationships and hand a case to another analyst](docs/runbooks/investigations.md)
 
 **Cloud identity exercise** · [Replay a disputed SAML attribution](docs/runbooks/cloud-identity.md) · [Compare four saved handoffs](docs/evaluation/identity-handoffs.md)
 
@@ -77,6 +79,8 @@ Look for `Readiness, login, isolation and logout passed.` The initial investigat
 docker compose --profile tools build importer
 python scripts/demo_reviews.py
 ~~~
+
+The walkthrough uses six examples. The extended browser regression suite also uses the W3 and W4 controls prepared by the [disposable stack job](.github/workflows/ci.yml).
 
 The loader prints six bundle IDs, decision reasons and analysis IDs. Open [http://127.0.0.1:8080/](http://127.0.0.1:8080/) and sign in as `north` with the same password.
 

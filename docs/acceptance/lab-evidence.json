@@ -1,0 +1,115 @@
+{
+  "actions": {
+    "bucket": {
+      "bucket": 1
+    },
+    "cloud": {
+      "AssumeRoleWithSAML": 1,
+      "GetBucketLocation": 1,
+      "GetObject": 28
+    },
+    "conn": {
+      "conn": 2
+    },
+    "dhcp": {
+      "dhcp": 1
+    },
+    "directory": {
+      "directory": 1
+    },
+    "dns": {
+      "dns": 1
+    },
+    "inventory": {
+      "inventory": 1
+    },
+    "mapping": {
+      "mapping": 2
+    },
+    "resolution": {
+      "resolution": 1
+    },
+    "sensor": {
+      "sensor": 1
+    },
+    "signins": {
+      "signin": 2
+    },
+    "sysmon": {
+      "file": 1,
+      "network": 1,
+      "process": 2
+    },
+    "trust": {
+      "trust": 1
+    }
+  },
+  "browser": {
+    "controls": [
+      "P04",
+      "P12",
+      "P13"
+    ],
+    "events": 49,
+    "feeds": [
+      "bucket",
+      "cloud",
+      "conn",
+      "dhcp",
+      "directory",
+      "dns",
+      "inventory",
+      "mapping",
+      "registry",
+      "selector",
+      "sensor",
+      "signins",
+      "sysmon",
+      "trust"
+    ],
+    "findings": 5,
+    "handoff": true,
+    "links": 14,
+    "supports": 71
+  },
+  "health": {
+    "endpoint-1.0": {
+      "checkpoint": 2,
+      "counts": {
+        "conn": 2,
+        "dhcp": 1,
+        "dns": 1,
+        "inventory": 1,
+        "sensor": 1,
+        "sysmon": 4
+      },
+      "rejected": 0
+    },
+    "saml-lab-1.0": {
+      "checkpoint": 38,
+      "counts": {
+        "bucket": 1,
+        "cloud": 30,
+        "directory": 1,
+        "mapping": 2,
+        "resolution": 1,
+        "signins": 2,
+        "trust": 1
+      },
+      "rejected": 0
+    }
+  },
+  "imports": {
+    "endpoint-1.0": {
+      "accepted": 10,
+      "batches": 8,
+      "duplicates": 1
+    },
+    "saml-lab-1.0": {
+      "accepted": 38,
+      "batches": 3,
+      "duplicates": 74
+    }
+  },
+  "verified_pairs": 48
+}
