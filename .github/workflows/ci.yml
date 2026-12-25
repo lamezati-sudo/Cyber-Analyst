@@ -122,6 +122,9 @@ jobs:
       - run: npm --prefix frontend ci --no-fund --no-audit
       - run: npm --prefix frontend run test:browser
       - run: node frontend/detections-smoke.mjs
+      # The preceding smoke suites share north's 120 review requests per minute.
+      - name: Allow the prior browser suite's rate window to expire
+        run: sleep 61
       - run: python3 scripts/check_investigations.py
       - run: python3 scripts/check_restore.py
       - if: always()
