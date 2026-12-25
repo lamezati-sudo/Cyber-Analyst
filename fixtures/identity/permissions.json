@@ -1,0 +1,24 @@
+{
+  "rows": [
+    {
+      "id": "e84f0e9f-29e8-57ca-97cf-c5e1ca913c55",
+      "policy": {
+        "Statement": [
+          {
+            "Action": "s3:GetObject",
+            "Effect": "Allow",
+            "Principal": {
+              "AWS": "arn:aws:iam::111122223333:role/Reports"
+            },
+            "Resource": "arn:aws:s3:::fictional-report-store/reports/*"
+          }
+        ],
+        "Version": "2012-10-17"
+      },
+      "recordedAt": "2027-01-04T02:08:00Z",
+      "resource": "fictional-report-store",
+      "validFrom": "2027-01-01T00:00:00Z",
+      "validTo": "2027-02-01T00:00:00Z"
+    }
+  ]
+}

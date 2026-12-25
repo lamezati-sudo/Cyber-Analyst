@@ -1,0 +1,28 @@
+{
+  "rows": [
+    {
+      "id": "ac38e2e7-bfb2-5118-9e20-ab493393a5e7",
+      "policy": {
+        "Statement": [
+          {
+            "Action": "sts:AssumeRoleWithSAML",
+            "Condition": {
+              "StringEquals": {
+                "SAML:aud": "https://signin.aws.amazon.com/saml"
+              }
+            },
+            "Effect": "Allow",
+            "Principal": {
+              "Federated": "arn:aws:iam::111122223333:saml-provider/Training"
+            }
+          }
+        ],
+        "Version": "2012-10-17"
+      },
+      "recordedAt": "2027-01-04T02:08:00Z",
+      "resource": "arn:aws:iam::111122223333:role/Reports",
+      "validFrom": "2027-01-01T00:00:00Z",
+      "validTo": "2027-02-01T00:00:00Z"
+    }
+  ]
+}

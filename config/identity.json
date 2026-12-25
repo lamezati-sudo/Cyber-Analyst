@@ -1,0 +1,162 @@
+{
+  "pages": [
+    {
+      "confirmedReads": [
+        "5fb6afd7-175c-55c4-8dcd-9a85f509877f",
+        "8b56bf74-389e-5bfd-a137-7309714fb4e3",
+        "5853ddd0-4b5c-5ef8-b60a-8ae2ef41d6a7",
+        "db230a47-0f35-5d2b-b06b-0438ba5e4d22",
+        "ecb14e90-ee5b-53fa-9a81-a54c2b542fab",
+        "97fea2bb-ef54-5a6c-91dc-c74b2f4f7336",
+        "52e05d93-a510-5137-a2c7-4272a46c81e3",
+        "a04aea35-9f96-52f6-a68c-3e9d8d22892c",
+        "dd9aa481-9b16-5c66-8bee-3def979d0b0d",
+        "e5b0a47b-488a-56f8-b4bc-5e17927a363d",
+        "685b2d91-f7b9-546e-8463-7041106fcb19",
+        "e3d8dd7d-f780-56bf-9086-42cf61d9cf75",
+        "6d65719d-d138-5451-abdb-23cf64075a21",
+        "eea566d1-4213-522b-b8b0-678bf1066777",
+        "6701b242-28f8-5b57-836d-dbbf14cdc6b8",
+        "99967bf6-72b8-549f-bd96-6d9de23aa79f",
+        "e79eb255-3e7b-549d-8908-6abc5ae5ae7e",
+        "1581e4e7-0062-57a0-8664-b9aa68404ea7",
+        "17596c47-7dad-5972-8ba5-c4dc0e2ec9bd",
+        "0d4c7ebd-c7e0-5708-82b8-42f5c3c5bd09",
+        "4569deb0-b224-5d98-9dcc-0124c7d2b804",
+        "e9fe04dc-55c3-5c9e-932d-59f3b49554dc",
+        "7f887286-eee4-5529-96b1-1b4171deaa64",
+        "580c8ca2-f746-536c-8aa8-2fa7ffbf51fb"
+      ],
+      "file": "access.json",
+      "labels": {
+        "0a7438e6-e3c0-51c3-88ca-ff0898b6c3f3": "C26",
+        "0d4c7ebd-c7e0-5708-82b8-42f5c3c5bd09": "C20",
+        "1581e4e7-0062-57a0-8664-b9aa68404ea7": "C18",
+        "17596c47-7dad-5972-8ba5-c4dc0e2ec9bd": "C19",
+        "359f0f60-191c-565c-913b-9b9a37bc0b36": "C28",
+        "4569deb0-b224-5d98-9dcc-0124c7d2b804": "C21",
+        "52e05d93-a510-5137-a2c7-4272a46c81e3": "C7",
+        "580c8ca2-f746-536c-8aa8-2fa7ffbf51fb": "C24",
+        "5853ddd0-4b5c-5ef8-b60a-8ae2ef41d6a7": "C3",
+        "5fb6afd7-175c-55c4-8dcd-9a85f509877f": "C1",
+        "6701b242-28f8-5b57-836d-dbbf14cdc6b8": "C15",
+        "685b2d91-f7b9-546e-8463-7041106fcb19": "C11",
+        "6d65719d-d138-5451-abdb-23cf64075a21": "C13",
+        "73b15bb8-ddc8-5241-8915-31a38b2cbe03": "C27",
+        "7f887286-eee4-5529-96b1-1b4171deaa64": "C23",
+        "8b56bf74-389e-5bfd-a137-7309714fb4e3": "C2",
+        "90963ee2-529c-5c78-b6f7-ea5dae86f33e": "C25",
+        "97fea2bb-ef54-5a6c-91dc-c74b2f4f7336": "C6",
+        "99967bf6-72b8-549f-bd96-6d9de23aa79f": "C16",
+        "a04aea35-9f96-52f6-a68c-3e9d8d22892c": "C8",
+        "a1de8f42-fa00-5b1f-9035-415732c62094": "G1",
+        "db230a47-0f35-5d2b-b06b-0438ba5e4d22": "C4",
+        "dd9aa481-9b16-5c66-8bee-3def979d0b0d": "C9",
+        "e3d8dd7d-f780-56bf-9086-42cf61d9cf75": "C12",
+        "e5b0a47b-488a-56f8-b4bc-5e17927a363d": "C10",
+        "e79eb255-3e7b-549d-8908-6abc5ae5ae7e": "C17",
+        "e9fe04dc-55c3-5c9e-932d-59f3b49554dc": "C22",
+        "ecb14e90-ee5b-53fa-9a81-a54c2b542fab": "C5",
+        "eea566d1-4213-522b-b8b0-678bf1066777": "C14"
+      },
+      "received": "2027-01-04T02:18:00Z",
+      "sha256": "7a3ec4716c62fdb73bb3e7a6eff77afb590e707c425a535b48f1b52f7f7b02b3",
+      "source": "cloud"
+    },
+    {
+      "file": "signin.json",
+      "labels": {
+        "1d909480-5b54-5b92-837a-326d1fe62e5e": "E1",
+        "b274b1e9-f3cb-527a-af18-3406d5a6a689": "E2"
+      },
+      "received": "2027-01-04T02:12:00Z",
+      "sha256": "4bcd712e5009162087f2400ddf0ae0c43f1b81c4d871368ae740eeb0884c8646",
+      "source": "signins",
+      "tenant": "d6e393c8-631b-5c1c-a0d6-d5af5ae7463d"
+    },
+    {
+      "file": "audit.json",
+      "labels": {
+        "5a27255e-2121-5d25-9bd3-932c91c46396": "D1"
+      },
+      "received": "2027-01-04T02:11:00Z",
+      "sha256": "d29ae4aabc4504caf96a226645417c2397741061384e32ec9c635b9b6a70aa6b",
+      "source": "directory",
+      "tenant": "d6e393c8-631b-5c1c-a0d6-d5af5ae7463d"
+    },
+    {
+      "file": "initial.json",
+      "labels": {
+        "b927b579-772f-56d1-b612-5da60612eece": "M1"
+      },
+      "received": "2027-01-04T02:12:00Z",
+      "sha256": "563915c60b106f6796543023560bcba2f1207734c9067131183fc42863349ae3",
+      "source": "mapping"
+    },
+    {
+      "file": "permissions.json",
+      "labels": {
+        "e84f0e9f-29e8-57ca-97cf-c5e1ca913c55": "B1"
+      },
+      "received": "2027-01-04T02:10:00Z",
+      "sha256": "f3f812b6b29d0f1b54a0b0c767ad8ac442cd17d5bdb812d742e3963dc77d55f3",
+      "source": "bucket"
+    },
+    {
+      "file": "relationship.json",
+      "labels": {
+        "ac38e2e7-bfb2-5118-9e20-ab493393a5e7": "R1"
+      },
+      "received": "2027-01-04T02:10:00Z",
+      "sha256": "5fd5fe77e2c77a2bc5036b04dd052cea77edb689e0a438c866df5c98546bb7a2",
+      "source": "trust"
+    },
+    {
+      "file": "session.json",
+      "labels": {
+        "d0a2af13-5330-54b7-ae8a-ccc9bf725eba": "T1"
+      },
+      "received": "2027-01-04T02:23:00Z",
+      "sha256": "a865fcdc91f49278549cfca0497a43a0aaa89eac8483709d0760b8a6f3654179",
+      "source": "cloud"
+    },
+    {
+      "file": "revision.json",
+      "labels": {
+        "6889293e-c68a-5a14-bf55-aaa39fc62db3": "M2"
+      },
+      "received": "2027-01-04T02:31:00Z",
+      "sha256": "545b7b1826efd0e2d33933e807e1c9d208870d0da45816403716d7930b42df94",
+      "source": "mapping"
+    },
+    {
+      "file": "adjudication.json",
+      "labels": {
+        "bdd520e5-cb05-5efb-988d-5fab90f21276": "A1"
+      },
+      "received": "2027-01-04T02:35:00Z",
+      "sha256": "4eba7966015ab871ab54e945dfa2f47bb39c33c5c332e04007709675ef031c58",
+      "source": "resolution"
+    }
+  ],
+  "scope": {
+    "credentials": {
+      "cb20d34a7adda2f5d2043836051e242fd4c2b233e02c80c91fe9d5af9b100574": "K7"
+    },
+    "issuer": "https://sts.windows.net/d6e393c8-631b-5c1c-a0d6-d5af5ae7463d/",
+    "issuer_alias": "L",
+    "owner": "111122223333",
+    "provider": "arn:aws:iam::111122223333:saml-provider/Training",
+    "role": "arn:aws:iam::111122223333:role/Reports",
+    "subjects": {
+      "S1": "S1",
+      "S2": "S2"
+    },
+    "tenant": "d6e393c8-631b-5c1c-a0d6-d5af5ae7463d",
+    "users": {
+      "0df1939d-d492-555c-9a93-b9bbc547053d": "Ben",
+      "bb2adff3-d233-5654-9a54-f829ef156f2d": "Asha"
+    }
+  },
+  "version": "saml-lab-1.0"
+}

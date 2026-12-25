@@ -34,7 +34,7 @@ The first release succeeds when an independent reviewer can import the records, 
 
 **Decision on scope.** The more recent web-to-cloud preview supersedes the earlier recommendation to build full Entra federation first. Both investigations belong in the project. Build them in sequence. The full lab must still meet all 32 checks in section 8. No genuine customer data, public deployment, live cloud subscription or operational response permission is needed to start.
 
-**Current state.** The [local lab](docs/runbooks/local-lab.md) includes authenticated workspaces, PostgreSQL and a [browser queue and case view](docs/runbooks/review-api.md). Reviewers can change cutoffs, inspect redacted records, compare claim revisions, cite evidence in notes and [export a frozen handoff](docs/runbooks/handoffs.md). The [Week 12 security review](docs/evaluation/security-review.md) covers isolation, recovery and a bounded performance measurement. The [frozen benchmark](docs/evaluation/results.md) reproduced across two clean runs. The [walkthrough](docs/walkthrough.mp4) and [reviewer kit](docs/evaluation/review.md) are ready. The [0.1.0 local candidate](docs/releases/0.1.0.md) passed the release checks. Human evaluation and licensing remain pending. The [import CLI](docs/runbooks/evidence-import.md) stores versioned observations and reports source health. The [queue and scorer](docs/runbooks/queue.md) support all ten synthetic investigations, scoped evidence and repeat delivery checks. Live collection and external alert delivery remain planned work.
+**Current state.** The [local lab](docs/runbooks/local-lab.md) includes authenticated workspaces, PostgreSQL and a [browser queue and case view](docs/runbooks/review-api.md). Reviewers can change cutoffs, inspect redacted records, compare claim revisions, cite evidence in notes and [export a frozen handoff](docs/runbooks/handoffs.md). The [Week 12 security review](docs/evaluation/security-review.md) covers isolation, recovery and a bounded performance measurement. The [frozen benchmark](docs/evaluation/results.md) reproduced across two clean runs. The [walkthrough](docs/walkthrough.mp4) and [reviewer kit](docs/evaluation/review.md) are ready. The [identity replay](docs/runbooks/cloud-identity.md) reconstructs a disputed directory binding from read-only synthetic exports and archives four revisions in PostgreSQL. The [0.1.0 local candidate](docs/releases/0.1.0.md) passed the release checks. Human evaluation and licensing remain pending. The [import CLI](docs/runbooks/evidence-import.md) stores versioned observations and reports source health. The [queue and scorer](docs/runbooks/queue.md) support all ten synthetic investigations, scoped evidence and repeat delivery checks. Live collection and external alert delivery remain planned work.
 
 ### Start here — first 90 minutes of week 1
 
@@ -597,13 +597,17 @@ Begin after the preview is reproducible. Re-estimate by milestone based on semes
 
 ### M1 · Cloud identity and historical context
 
-- [ ] Add read-only CloudTrail management and STS ingestion alongside S3 data events. Keep service credentials and session tokens out of routine views, exports and logs.
-- [ ] Add Entra sign-ins and directory audit exports. Define a separate historical identity mapping source scoped by issuer, subject, directory tenant, validity interval and authority. Verify the supported federation path with current official documentation.
-- [ ] Match temporary credential identifiers only where present and validated, with role-owning account, issuance time, expiration and session context. Keep the issuing account separate from the human operator, exact sign-in and endpoint.
-- [ ] Add bounded S3 policy snapshots and role trust evidence with effective dates. Clearly label unsupported policy features and incomplete history.
-- [ ] Implement P01–P09. The two identical visible bundles receive the same unknown answer. Later evidence can support, conflict with and restore an account mapping without changing S3 observations.
+- [x] Add read-only CloudTrail management and STS ingestion alongside S3 data events. Keep service credentials and session tokens out of routine views, exports and logs.
+- [x] Add Entra sign-ins and directory audit exports. Define a separate historical identity mapping source scoped by issuer, subject, directory tenant, validity interval and authority. Verify the supported federation path with current official documentation.
+- [x] Match temporary credential identifiers only where present and validated, with role-owning account, issuance time, expiration and session context. Keep the issuing account separate from the human operator, exact sign-in and endpoint.
+- [x] Add bounded S3 policy snapshots and role trust evidence with effective dates. Clearly label unsupported policy features and incomplete history.
+- [x] Implement P01–P09. The two identical visible bundles receive the same unknown answer. Later evidence can support, conflict with and restore an account mapping without changing S3 observations.
 
 **Exit demonstration.** Reproduce the 02:18, 02:23, 02:31 and 02:35 handoffs. Preserve the earlier decisions and explain the authoritative tie-breaker.
+
+**Verification record.** Run `python -m backend.identity` for the [four handoffs](docs/evaluation/identity-handoffs.md) and `python -m benchmarks.identity.score` for the nine controls. The two identical inputs returned the same unresolved decision. The 02:12 issuance arrived at 02:23. M1 supported Ben's account, M2 forced withdrawal at 02:31 and issuer audit A1 explicitly confirmed M1 and superseded M2 at 02:35. Every revision preserved 24 distinct successful keys and four denials. The operator, endpoint, exact sign-in, effective permissions and completed delivery remain unknown.
+
+**Storage and limits.** The [authenticated check](scripts/check_identity.py) saved 38 observations and four revisions, denied the reader, reproduced the earlier handoffs after the correction and added no duplicate observations on replay. [Source contracts and official references](docs/runbooks/cloud-identity.md) cover the direct SAML path, synthetic outcome attestations and partial policy history. M1 uses a CLI and pinned fictional exports. The existing web workflow and its ten cases remain separate. No live provider account or authorized tenant export was used.
 
 ### M2 · Network and endpoint evidence
 
@@ -692,4 +696,4 @@ Time spent and revised estimate
 Next smallest task
 ```
 
-**Next implementation assignment.** Keep the graduation demo stable through exams. Then test a [two-operation follow-up checklist](docs/releases/0.1.0.md#feedback-and-next-milestone) with W2 and a new synthetic control before starting M1. Volunteer evaluation and licensing remain open. Do not tag a release without the owner's decision.
+**Next implementation assignment.** M2 adds network and endpoint evidence. Start with synthetic Zeek connections, DNS and coverage records. Keep the [W2 follow-up checklist](docs/releases/0.1.0.md#feedback-and-next-milestone) open as a separate usability task. Volunteer evaluation and licensing remain open. Do not tag a release without the owner's decision.

@@ -1,0 +1,21 @@
+{
+  "value": [
+    {
+      "activityDateTime": "2027-01-04T02:10:00Z",
+      "activityDisplayName": "Update user",
+      "id": "5a27255e-2121-5d25-9bd3-932c91c46396",
+      "initiatedBy": {
+        "user": {
+          "id": "c595f3f3-9de4-5ab7-9951-ff08432c0c08"
+        }
+      },
+      "result": "success",
+      "targetResources": [
+        {
+          "id": "bb2adff3-d233-5654-9a54-f829ef156f2d",
+          "type": "User"
+        }
+      ]
+    }
+  ]
+}

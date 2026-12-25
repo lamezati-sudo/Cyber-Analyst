@@ -20,6 +20,7 @@ OFFLINE = (
 BENCHMARK = (
     "backend/",
     "benchmarks/web/expected/",
+    "benchmarks/identity/",
     "compose.yaml",
     "config/",
     "fixtures/",

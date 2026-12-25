@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased · Cloud identity and historical context
+
+- Reconstruct an account binding across four [historical handoffs](docs/evaluation/identity-handoffs.md) using fictional CloudTrail and Entra exports. Save and reread each revision through the authenticated importer.
+- Separate direct SAML issuance, directory history, role trust and bucket policy evidence. Keep the operator, endpoint, exact sign-in and effective permissions unresolved.
+- Run [P01–P09](docs/runbooks/cloud-identity.md) independently of the frozen web benchmark. Live collection and a browser identity view remain outside this milestone.
+
 ## 0.1.0 · Local release candidate
 
 The [release review](docs/releases/0.1.0.md) records the tested scope, recovery procedure and remaining decisions. The proposed tag is `v0.1.0`. No public release or license has been approved.

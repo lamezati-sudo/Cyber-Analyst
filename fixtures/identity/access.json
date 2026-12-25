@@ -1,0 +1,1001 @@
+{
+  "Records": [
+    {
+      "awsRegion": "us-east-1",
+      "eventCategory": "Management",
+      "eventID": "a1de8f42-fa00-5b1f-9035-415732c62094",
+      "eventName": "GetBucketLocation",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:09:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": true,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "17776af1-4c8b-51fc-ab72-02d9ef882bf6"
+    },
+    {
+      "awsRegion": "us-east-1",
+      "eventCategory": "Data",
+      "eventID": "5fb6afd7-175c-55c4-8dcd-9a85f509877f",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:13:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "664d4989-4e40-52eb-ab96-f48bd14f97d3",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/01.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    },
+    {
+      "awsRegion": "us-east-1",
+      "eventCategory": "Data",
+      "eventID": "8b56bf74-389e-5bfd-a137-7309714fb4e3",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:13:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "c891155c-7c0c-5b15-a594-0542b3ff1040",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/02.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    },
+    {
+      "awsRegion": "us-east-1",
+      "eventCategory": "Data",
+      "eventID": "5853ddd0-4b5c-5ef8-b60a-8ae2ef41d6a7",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:13:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "1b773de5-2b85-5fa6-a406-3f42ae8da0ad",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/03.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    },
+    {
+      "awsRegion": "us-east-1",
+      "eventCategory": "Data",
+      "eventID": "db230a47-0f35-5d2b-b06b-0438ba5e4d22",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:13:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "9633b2c1-b260-51ac-8774-8cd3fedac23e",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/04.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    },
+    {
+      "awsRegion": "us-east-1",
+      "eventCategory": "Data",
+      "eventID": "ecb14e90-ee5b-53fa-9a81-a54c2b542fab",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:13:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "993d20c9-6864-57e7-9435-50c468ebab3b",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/05.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    },
+    {
+      "awsRegion": "us-east-1",
+      "eventCategory": "Data",
+      "eventID": "97fea2bb-ef54-5a6c-91dc-c74b2f4f7336",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:14:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "291446ba-22a6-543a-ac16-97ad0865f295",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/06.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    },
+    {
+      "awsRegion": "us-east-1",
+      "eventCategory": "Data",
+      "eventID": "52e05d93-a510-5137-a2c7-4272a46c81e3",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:14:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "c52e7695-ede8-53c8-a470-439a887ef498",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/07.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    },
+    {
+      "awsRegion": "us-east-1",
+      "eventCategory": "Data",
+      "eventID": "a04aea35-9f96-52f6-a68c-3e9d8d22892c",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:14:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "cbc0c393-dd27-5811-afbd-9065b1509d24",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/08.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    },
+    {
+      "awsRegion": "us-east-1",
+      "eventCategory": "Data",
+      "eventID": "dd9aa481-9b16-5c66-8bee-3def979d0b0d",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:14:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "336281f8-f27f-5877-a473-8911787dd7d1",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/09.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    },
+    {
+      "awsRegion": "us-east-1",
+      "eventCategory": "Data",
+      "eventID": "e5b0a47b-488a-56f8-b4bc-5e17927a363d",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:14:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "0c57f86b-ce98-569c-9640-471fb5f05a02",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/10.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    },
+    {
+      "awsRegion": "us-east-1",
+      "eventCategory": "Data",
+      "eventID": "685b2d91-f7b9-546e-8463-7041106fcb19",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:14:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "48c6eb25-2032-5954-893d-eb40f1b4b9ae",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/11.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    },
+    {
+      "awsRegion": "us-east-1",
+      "eventCategory": "Data",
+      "eventID": "e3d8dd7d-f780-56bf-9086-42cf61d9cf75",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:15:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "573be537-9efa-5dc9-bd9b-1eac93418795",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/12.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    },
+    {
+      "awsRegion": "us-east-1",
+      "eventCategory": "Data",
+      "eventID": "6d65719d-d138-5451-abdb-23cf64075a21",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:15:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "008ed933-3cd3-5854-8e96-9e1f2eccff7b",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/13.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    },
+    {
+      "awsRegion": "us-east-1",
+      "eventCategory": "Data",
+      "eventID": "eea566d1-4213-522b-b8b0-678bf1066777",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:15:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "ad9a689b-5a04-562f-aeed-9116d520f87b",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/14.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    },
+    {
+      "awsRegion": "us-east-1",
+      "eventCategory": "Data",
+      "eventID": "6701b242-28f8-5b57-836d-dbbf14cdc6b8",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:15:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "fd1c74de-fb4e-56f5-83df-e2d1cb52810d",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/15.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    },
+    {
+      "awsRegion": "us-east-1",
+      "eventCategory": "Data",
+      "eventID": "99967bf6-72b8-549f-bd96-6d9de23aa79f",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:15:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "ab7799bf-0392-5fab-a057-422c4320c9db",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/16.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    },
+    {
+      "awsRegion": "us-east-1",
+      "eventCategory": "Data",
+      "eventID": "e79eb255-3e7b-549d-8908-6abc5ae5ae7e",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:15:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "d899bfc9-0d39-56bc-bd98-e0c95f4a6f8a",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/17.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    },
+    {
+      "awsRegion": "us-east-1",
+      "eventCategory": "Data",
+      "eventID": "1581e4e7-0062-57a0-8664-b9aa68404ea7",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:16:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "bfb28099-94e9-5388-afc1-13a6607c5e41",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/18.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    },
+    {
+      "awsRegion": "us-east-1",
+      "eventCategory": "Data",
+      "eventID": "17596c47-7dad-5972-8ba5-c4dc0e2ec9bd",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:16:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "236631d2-a355-51a9-b220-147913bae4b4",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/19.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    },
+    {
+      "awsRegion": "us-east-1",
+      "eventCategory": "Data",
+      "eventID": "0d4c7ebd-c7e0-5708-82b8-42f5c3c5bd09",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:16:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "815e40c1-180f-5730-8f8c-128bd8acfefd",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/20.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    },
+    {
+      "awsRegion": "us-east-1",
+      "eventCategory": "Data",
+      "eventID": "4569deb0-b224-5d98-9dcc-0124c7d2b804",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:16:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "f1bf1818-0689-5be6-aaa2-73eb462a20eb",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/21.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    },
+    {
+      "awsRegion": "us-east-1",
+      "eventCategory": "Data",
+      "eventID": "e9fe04dc-55c3-5c9e-932d-59f3b49554dc",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:16:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "d3c45890-6671-5439-a6d3-12e1acf965d5",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/22.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    },
+    {
+      "awsRegion": "us-east-1",
+      "eventCategory": "Data",
+      "eventID": "7f887286-eee4-5529-96b1-1b4171deaa64",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:16:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "fcd63f61-2535-52f1-ab1b-6d2a204a8e85",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/23.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    },
+    {
+      "awsRegion": "us-east-1",
+      "eventCategory": "Data",
+      "eventID": "580c8ca2-f746-536c-8aa8-2fa7ffbf51fb",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:17:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "62a8a4a8-127a-579c-a264-35c944c97407",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/24.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    },
+    {
+      "awsRegion": "us-east-1",
+      "errorCode": "AccessDenied",
+      "eventCategory": "Data",
+      "eventID": "90963ee2-529c-5c78-b6f7-ea5dae86f33e",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:17:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "c89bfe0d-b910-5074-8d8b-350379470d79",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/25.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    },
+    {
+      "awsRegion": "us-east-1",
+      "errorCode": "AccessDenied",
+      "eventCategory": "Data",
+      "eventID": "0a7438e6-e3c0-51c3-88ca-ff0898b6c3f3",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:17:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "5bf0691f-826c-557c-8dbf-9570012fe669",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/26.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    },
+    {
+      "awsRegion": "us-east-1",
+      "errorCode": "AccessDenied",
+      "eventCategory": "Data",
+      "eventID": "73b15bb8-ddc8-5241-8915-31a38b2cbe03",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:17:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "cf70bbcd-3deb-54fa-b895-b471ed476bb7",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/27.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    },
+    {
+      "awsRegion": "us-east-1",
+      "errorCode": "AccessDenied",
+      "eventCategory": "Data",
+      "eventID": "359f0f60-191c-565c-913b-9b9a37bc0b36",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2027-01-04T02:17:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": false,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "04892705-e421-517f-911b-21c4375cced1",
+      "requestParameters": {
+        "bucketName": "fictional-report-store",
+        "key": "reports/28.csv"
+      },
+      "userIdentity": {
+        "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "accountId": "111122223333",
+        "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+        "principalId": "AROAEXAMPLE000000001:shared",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2027-01-04T02:12:00Z"
+          },
+          "sessionIssuer": {
+            "accountId": "111122223333",
+            "arn": "arn:aws:iam::111122223333:role/Reports",
+            "principalId": "AROAEXAMPLE000000001",
+            "type": "Role"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    }
+  ]
+}

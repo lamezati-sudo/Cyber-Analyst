@@ -1,0 +1,32 @@
+{
+  "value": [
+    {
+      "appId": "82e884d0-6289-51bc-bc9d-c9f3dcd40aab",
+      "correlationId": "07e9968f-15ba-5e51-b135-d1c568cd0afb",
+      "createdDateTime": "2027-01-04T02:11:00Z",
+      "deviceDetail": {
+        "deviceId": "9493cc45-fe56-5a71-85fe-71ca3685c506"
+      },
+      "id": "1d909480-5b54-5b92-837a-326d1fe62e5e",
+      "ipAddress": "192.0.2.64",
+      "status": {
+        "errorCode": 0
+      },
+      "userId": "bb2adff3-d233-5654-9a54-f829ef156f2d"
+    },
+    {
+      "appId": "82e884d0-6289-51bc-bc9d-c9f3dcd40aab",
+      "correlationId": "0ff62aee-16fc-53e0-a33b-2848f8137a06",
+      "createdDateTime": "2027-01-04T02:11:00Z",
+      "deviceDetail": {
+        "deviceId": "870a013f-a20c-594c-b17d-e5e146aa7415"
+      },
+      "id": "b274b1e9-f3cb-527a-af18-3406d5a6a689",
+      "ipAddress": "192.0.2.64",
+      "status": {
+        "errorCode": 0
+      },
+      "userId": "0df1939d-d492-555c-9a93-b9bbc547053d"
+    }
+  ]
+}

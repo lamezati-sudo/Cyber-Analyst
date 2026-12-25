@@ -1,0 +1,15 @@
+{
+  "rows": [
+    {
+      "id": "6889293e-c68a-5a14-bf55-aaa39fc62db3",
+      "issuer": "https://sts.windows.net/d6e393c8-631b-5c1c-a0d6-d5af5ae7463d/",
+      "provider": "arn:aws:iam::111122223333:saml-provider/Training",
+      "recordedAt": "2027-01-04T02:30:00Z",
+      "subject": "S2",
+      "tenant": "d6e393c8-631b-5c1c-a0d6-d5af5ae7463d",
+      "user": "bb2adff3-d233-5654-9a54-f829ef156f2d",
+      "validFrom": "2027-01-01T00:00:00Z",
+      "validTo": "2027-02-01T00:00:00Z"
+    }
+  ]
+}

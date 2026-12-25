@@ -1,0 +1,38 @@
+{
+  "Records": [
+    {
+      "awsRegion": "us-east-1",
+      "eventCategory": "Management",
+      "eventID": "d0a2af13-5330-54b7-ae8a-ccc9bf725eba",
+      "eventName": "AssumeRoleWithSAML",
+      "eventSource": "sts.amazonaws.com",
+      "eventTime": "2027-01-04T02:12:00Z",
+      "eventVersion": "1.11",
+      "managementEvent": true,
+      "readOnly": true,
+      "recipientAccountId": "111122223333",
+      "requestID": "08d30015-e862-5a23-a670-ecc72e403fae",
+      "requestParameters": {
+        "principalArn": "arn:aws:iam::111122223333:saml-provider/Training",
+        "roleArn": "arn:aws:iam::111122223333:role/Reports"
+      },
+      "responseElements": {
+        "assumedRoleUser": {
+          "arn": "arn:aws:sts::111122223333:assumed-role/Reports/shared",
+          "assumedRoleId": "AROAEXAMPLE000000001:shared"
+        },
+        "audience": "https://signin.aws.amazon.com/saml",
+        "credentials": {
+          "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+          "expiration": "2027-01-04T03:12:00Z"
+        },
+        "issuer": "https://sts.windows.net/d6e393c8-631b-5c1c-a0d6-d5af5ae7463d/",
+        "subject": "S2",
+        "subjectType": "persistent"
+      },
+      "userIdentity": {
+        "type": "SAMLUser"
+      }
+    }
+  ]
+}
