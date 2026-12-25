@@ -1,0 +1,11 @@
+{
+  "base": "2a1768c3bb90e94970e28a0bc30b115cfc9fe2cf",
+  "base_app": "2ce41f5fb10ad7b4080f689f6745a90f13ec7c00",
+  "objects": {
+    "backend/app": "3d2fa28f4912afa4d14f96ccfbb96899ec95d41b",
+    "backend/endpoint": "6e3af4ca2059710dcd51f228c77abd850c83fb5a",
+    "benchmarks/endpoint": "8664803b84633a341526fe480db33339279b92e7",
+    "config/endpoint.json": "ae346b381c80cfc61e641b49394b3f636d1b2c80",
+    "fixtures/endpoint": "12783fd4b8b0db37a9dfb5653310f422d5d9de90"
+  }
+}

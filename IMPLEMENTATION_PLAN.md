@@ -34,7 +34,7 @@ The first release succeeds when an independent reviewer can import the records, 
 
 **Decision on scope.** The more recent web-to-cloud preview supersedes the earlier recommendation to build full Entra federation first. Both investigations belong in the project. Build them in sequence. The full lab must still meet all 32 checks in section 8. No genuine customer data, public deployment, live cloud subscription or operational response permission is needed to start.
 
-**Current state.** The [local lab](docs/runbooks/local-lab.md) includes authenticated workspaces, PostgreSQL and a [browser queue and case view](docs/runbooks/review-api.md). Reviewers can change cutoffs, inspect redacted records, compare claim revisions, cite evidence in notes and [export a frozen handoff](docs/runbooks/handoffs.md). The [Week 12 security review](docs/evaluation/security-review.md) covers isolation, recovery and a bounded performance measurement. The [frozen benchmark](docs/evaluation/results.md) reproduced across two clean runs. The [walkthrough](docs/walkthrough.mp4) and [reviewer kit](docs/evaluation/review.md) are ready. The [identity replay](docs/runbooks/cloud-identity.md) reconstructs a disputed directory binding from read-only synthetic exports and archives four revisions in PostgreSQL. The [0.1.0 local candidate](docs/releases/0.1.0.md) passed the release checks. Human evaluation and licensing remain pending. The [import CLI](docs/runbooks/evidence-import.md) stores versioned observations and reports source health. The [queue and scorer](docs/runbooks/queue.md) support all ten synthetic investigations, scoped evidence and repeat delivery checks. Live collection and external alert delivery remain planned work.
+**Current state.** The [local lab](docs/runbooks/local-lab.md) includes authenticated workspaces, PostgreSQL and a [browser queue and case view](docs/runbooks/review-api.md). Reviewers can change cutoffs, inspect redacted records, compare claim revisions, cite evidence in notes and [export a frozen handoff](docs/runbooks/handoffs.md). The [Week 12 security review](docs/evaluation/security-review.md) covers isolation, recovery and a bounded performance measurement. The [frozen benchmark](docs/evaluation/results.md) reproduced across two clean runs. The [walkthrough](docs/walkthrough.mp4) and [reviewer kit](docs/evaluation/review.md) are ready. The [network and endpoint replay](docs/runbooks/endpoint.md) checks one local process against Zeek evidence while preserving the separate cloud decision. The [identity replay](docs/runbooks/cloud-identity.md) reconstructs a disputed directory binding from read-only synthetic exports and archives four revisions in PostgreSQL. The [0.1.0 local candidate](docs/releases/0.1.0.md) passed the release checks. Human evaluation and licensing remain pending. The [import CLI](docs/runbooks/evidence-import.md) stores versioned observations and reports source health. The [queue and scorer](docs/runbooks/queue.md) support all ten synthetic investigations, scoped evidence and repeat delivery checks. Live collection and external alert delivery remain planned work.
 
 ### Start here — first 90 minutes of week 1
 
@@ -611,13 +611,17 @@ Begin after the preview is reproducible. Re-estimate by milestone based on semes
 
 ### M2 · Network and endpoint evidence
 
-- [ ] Add Zeek connection and DNS JSON, optional DHCP observations and sensor coverage. Support file checkpoints, rotation and multiple observations per device.
-- [ ] Add Windows Sysmon process creation, enabled network connection and relevant file-creation exports. Preserve process GUID, endpoint ID, parent relationship and original provider fields when available.
-- [ ] Apply time-bounded leases and inventory mappings. Test reassignment, shared egress, VPN, proxy, shared host, clock skew, missing network events and unresolved device ownership.
-- [ ] Correlate a local process with a compatible network flow only with sufficient device, timing, address, port, direction and protocol context. Count two views of the same flow as corroboration. Keep the cloud branch separate unless independently linked.
-- [ ] Implement P14 and add focused tests for an endpoint that merely shares a public address with an unrelated cloud session.
+- [x] Add Zeek connection and DNS JSON, optional DHCP observations and sensor coverage. Support file checkpoints, rotation and multiple observations per device.
+- [x] Add Windows Sysmon process creation, enabled network connection and relevant file-creation exports. Preserve process GUID, endpoint ID, parent relationship and original provider fields when available.
+- [x] Apply time-bounded leases and inventory mappings. Test reassignment, shared egress, VPN, proxy, shared host, clock skew, missing network events and unresolved device ownership.
+- [x] Correlate a local process with a compatible network flow only with sufficient device, timing, address, port, direction and protocol context. Count two views of the same flow as corroboration. Keep the cloud branch separate unless independently linked.
+- [x] Implement P14 and add focused tests for an endpoint that merely shares a public address with an unrelated cloud session.
 
 **Exit demonstration.** Show the matching process and network activity and explain why the same records cannot by themselves establish which person operated the cloud credential.
+
+**Verification record.** Run `python -m backend.endpoint` to reproduce the [02:23 handoff](docs/evaluation/endpoint-handoff.md). The [P14 scorer](benchmarks/endpoint/score.py) checks the whole cloud result against independent P03 evidence. Sysmon and Zeek saw one outbound connection 400 ms apart. Asha is the laptop's listed owner. Ben's account remains supported at issuance, with 24 distinct successful keys and four denials. The person, device behind the cloud requests and completed delivery remain unknown.
+
+**Storage and limits.** The [archive check](scripts/check_endpoint.py) stopped after seven rows, withheld the unfinished handoff and resumed with three new records and one duplicate. Replay preserved the two saved cutoffs. The reader could not save or retrieve them. [Source tests](tests/test_endpoint_sources.py) and [correlation controls](tests/test_endpoint.py) exercise missing coverage, ambiguity, rotation and changes to the match. The [runbook](docs/runbooks/endpoint.md) documents the synthetic exports, scope and commands. Only feed counts and delivery health appear in the browser. The decisions are available through the CLI.
 
 ### M3 · Five rules and identity benchmark
 
@@ -696,4 +700,4 @@ Time spent and revised estimate
 Next smallest task
 ```
 
-**Next implementation assignment.** M2 adds network and endpoint evidence. Start with synthetic Zeek connections, DNS and coverage records. Keep the [W2 follow-up checklist](docs/releases/0.1.0.md#feedback-and-next-milestone) open as a separate usability task. Volunteer evaluation and licensing remain open. Do not tag a release without the owner's decision.
+**Next implementation assignment.** M3 adds five versioned rules and completes the P01–P18 benchmark. Start with the time-window rule and its timezone controls. Keep the [W2 follow-up checklist](docs/releases/0.1.0.md#feedback-and-next-milestone) open as a separate usability task. Volunteer evaluation and licensing remain open. Do not tag a release without the owner's decision.

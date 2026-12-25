@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased · Network and endpoint evidence
+
+- Replay [P14](docs/runbooks/endpoint.md) across synthetic Zeek and Sysmon exports. Compare the local process and flow evidence with a separately established cloud account.
+- Checkpoint bounded files, deduplicate rotated records and save the handoff in the authenticated lab. Display source counts without publishing command lines or file paths.
+- Withhold attribution when leases, sensor coverage, direction or competing observations prevent an unambiguous match.
+
 ## Unreleased · Cloud identity and historical context
 
 - Reconstruct an account binding across four [historical handoffs](docs/evaluation/identity-handoffs.md) using fictional CloudTrail and Entra exports. Save and reread each revision through the authenticated importer.

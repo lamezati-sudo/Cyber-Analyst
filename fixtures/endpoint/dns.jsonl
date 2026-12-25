@@ -1,0 +1,1 @@
+{"TTLs":[60.0],"answers":["198.51.100.52"],"id.orig_h":"10.22.0.15","id.orig_p":53221,"id.resp_h":"10.22.0.2","id.resp_p":53,"proto":"udp","qtype":1,"query":"archive.example.invalid","rcode":0,"trans_id":172,"ts":1799028677.0,"uid":"CResolverExample"}

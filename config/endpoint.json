@@ -1,0 +1,72 @@
+{
+  "files": [
+    {
+      "feed": "inventory",
+      "file": "inventory.jsonl",
+      "generation": "inventory",
+      "received": "2027-01-04T02:01:00Z",
+      "sha256": "3f7e67192ba50c724e3b9c3f33700338e60a344b9cc1c46475e8514abbe6d417",
+      "source": "assets",
+      "zone": "office"
+    },
+    {
+      "feed": "sensor",
+      "file": "coverage.jsonl",
+      "generation": "coverage",
+      "received": "2027-01-04T02:02:00Z",
+      "sha256": "ca295bdf46f119398cf5b3925f6e73a5dc8313d8caf9cda551035e28d7b8b7c9",
+      "source": "collector",
+      "zone": "office"
+    },
+    {
+      "feed": "dhcp",
+      "file": "leases.jsonl",
+      "generation": "leases",
+      "received": "2027-01-04T02:03:00Z",
+      "sha256": "aed2415c5edc7a4dfa3cffd0a49713b937cc943833c061e856c859a1e6cd97ce",
+      "source": "internal-1",
+      "zone": "office"
+    },
+    {
+      "feed": "conn",
+      "file": "conn-previous.jsonl",
+      "generation": "conn-previous",
+      "received": "2027-01-04T02:11:10Z",
+      "sha256": "50dece77061244886540533692683f03cde8ff40b858995d220086138802264b",
+      "source": "internal-1",
+      "zone": "office"
+    },
+    {
+      "feed": "dns",
+      "file": "dns.jsonl",
+      "generation": "dns",
+      "received": "2027-01-04T02:11:19Z",
+      "sha256": "01bb6c95421d5734b5bcaf3f8b77f16d6671fe49631ee4618ec91e260d16ffc0",
+      "source": "internal-1",
+      "zone": "office"
+    },
+    {
+      "computer": "LAPTOP-15.lab.invalid",
+      "endpoint": "laptop-15",
+      "feed": "sysmon",
+      "file": "windows.jsonl",
+      "generation": "windows",
+      "network_enabled": true,
+      "received": "2027-01-04T02:11:35Z",
+      "sha256": "d68acfcf931ed5bc3d74a332374e64911d891f4e29c3e0c3dcc9ec75966f730f",
+      "source": "windows-15",
+      "zone": "office"
+    },
+    {
+      "feed": "conn",
+      "file": "conn.jsonl",
+      "generation": "conn",
+      "received": "2027-01-04T02:12:00Z",
+      "sha256": "dcae5bb639f128ab15dbcb53ced0b12069ea6a16320e5bc5930e7e8a222b8030",
+      "source": "internal-1",
+      "zone": "office"
+    }
+  ],
+  "public_egress": "192.0.2.64",
+  "version": "endpoint-1.0"
+}
